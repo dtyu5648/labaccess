@@ -8,7 +8,7 @@
     "preview": "vite preview",
     "check": "tsc --noEmit",
     "test": "vitest run",
-    "e2e": "node tests/e2e/slow.mjs && node tests/e2e/lab.mjs && node tests/e2e/data.mjs && node tests/e2e/packages.mjs && node tests/e2e/verify.mjs"
+    "e2e": "node tests/e2e/slow.mjs && node tests/e2e/lab.mjs && node tests/e2e/film.mjs && node tests/e2e/data.mjs && node tests/e2e/packages.mjs && node tests/e2e/verify.mjs"
   },
   "license": "ISC",
   "dependencies": {

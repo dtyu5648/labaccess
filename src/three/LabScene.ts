@@ -5,6 +5,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { evaluate } from '../core/expr';
 import { drawDisplay, norm, nudge, show, snap } from '../core/control';
+import type { P2, Pose } from '../core/film';
 import type { Control, Part, Pkg, Scalar, SimResult, State, Variable, Vec3, Wire } from '../core/types';
 
 export interface SceneEvents {
@@ -258,7 +259,7 @@ export class LabScene {
     const d = q.from.clone().sub(at), cm = Math.hypot(d.x, d.z); q.speed = cm < 0.5 ? 0 : Number(snap(v, cm * l.c.perCm!, l.c.step ?? v.step));
     const deg = cm < 0.5 ? Number(this.state[w.id]) : Number(snap(w, Math.atan2(-d.z, d.x) / RAD)), len = q.speed / l.c.perCm!; q.off.set(-Math.cos(deg * RAD) * len, 0, Math.sin(deg * RAD) * len);
     if (q.speed !== this.state[v.id]) this.ev.control(v.id, q.speed); if (deg !== this.state[w.id]) this.ev.control(w.id, deg);
-    const name = (l.o.userData.part as Part).label ?? v.label; this.ev.hint(q.speed > 0 ? `${name}: ${show(v, q.speed)}, 방향 ${show(w, deg)}. 놓으면 ${l.c.arm ? '이 속도로 준비됩니다' : '출발합니다'}` : `${name}: 더 당기세요`);
+    const name = (l.o.userData.part as Part).label ?? v.label; this.ev.hint(q.speed > 0 ? `${name}: ${len.toFixed(1)} cm 당김, 방향 ${show(w, deg)}. 놓으면 ${l.c.arm ? '출발 준비가 됩니다' : '출발합니다'}` : `${name}: 더 당기세요`);
     this.state = { ...this.state, [v.id]: q.speed, [w.id]: deg, [l.c.start!]: false }; this.aim();
   }
   private letGo() {
@@ -273,8 +274,34 @@ export class LabScene {
     if (h.kind === 'wire') return '전선: 누르면 뽑힙니다';
     return p?.label ?? this.pkg.interaction.terminals?.find(t => t.id === h.id)?.label ?? h.id;
   }
+  /** 화면 높이를 1로, 가운데를 원점으로 본 좌표. 창 크기가 바뀌어도 같은 점을 가리킨다. */
+  private screenAt(e: { clientX: number; clientY: number }): P2 { const b = this.r.domElement.getBoundingClientRect(); return [(e.clientX - b.left - b.width / 2) / b.height, (b.height / 2 - (e.clientY - b.top)) / b.height]; }
+  /** 삼각대에 올린 것처럼 카메라를 고정한다. */
+  hold(on: boolean) { this.held = on; this.tween = null; this.orbit.enabled = !on && !this.tap; }
+  pose(): Pose { return { p: this.cam.position.toArray() as Pose['p'], q: this.orbit.target.toArray() as Pose['q'] }; }
+  /** 촬영한 자리에서 영상을 본다. tap은 화면을 누른 자리를 받는다. */
+  film(pose: Pose | null, tap?: (p: P2, e: { clientX: number; clientY: number }) => void) {
+    if (pose) { this.before ??= this.pose(); this.cam.position.set(...pose.p); this.orbit.target.set(...pose.q); } else if (this.before) { this.cam.position.set(...this.before.p); this.orbit.target.set(...this.before.q); this.before = null; }
+    this.tap = pose ? tap ?? (() => {}) : null; this.tween = null; this.orbit.enabled = !pose && !this.held; this.orbit.update(); this.r.domElement.style.cursor = pose ? 'crosshair' : ''; this.ev.hint(''); this.dirty = true;
+  }
+  private before: Pose | null = null; private held = false; private tap: ((p: P2, e: { clientX: number; clientY: number }) => void) | null = null;
+  /** 누른 자리에 있는 움직이는 물체의 표면 점을 잡아 모든 프레임에서 따라간다. 화면을 벗어나면 끊긴다. */
+  follow(e: { clientX: number; clientY: number }, from: number, frames: SimResult[], show: (i: number) => void): (P2 | null)[] | null {
+    const b = this.r.domElement.getBoundingClientRect(), ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2), this.cam); this.scene.updateMatrixWorld(true);
+    let best: { o: THREE.Object3D; p: THREE.Vector3; d: number } | null = null; for (const m of this.movers) { const q = ray.intersectObject(m.o, true).find(k => (k.object as THREE.Mesh).isMesh); if (q && (!best || q.distance < best.d)) best = { o: m.o, p: q.point, d: q.distance }; }
+    if (!best) return null; const local = best.o.worldToLocal(best.p.clone()), aspect = b.width / b.height, out: (P2 | null)[] = [];
+    for (let i = 0; i < frames.length; i++) { show(i); this.scene.updateMatrixWorld(true); const q = best.o.localToWorld(local.clone()).project(this.cam); out.push(Math.abs(q.x) < 1 && Math.abs(q.y) < 1 ? [(q.x * aspect) / 2, q.y / 2] : null); }
+    show(from); return out;
+  }
+  /** 움직임이 카메라 앞뒤 방향으로 얼마나 기울었는지(도). 0이면 화면과 나란하다. */
+  depthTilt(frames: SimResult[]) {
+    const d = new THREE.Vector3().subVectors(this.orbit.target, this.cam.position).normalize(); let most = 0, len = 0;
+    for (const m of this.movers) for (const f of [frames[0]]) { const at = (s: SimResult) => { const v = new THREE.Vector3(); for (const k of m.m) if (k.target.startsWith('pos')) v[k.target.slice(3).toLowerCase() as 'x' | 'y' | 'z'] = s.motion?.[k.value] ?? 0; return v; }, a = at(f); for (const g of frames) { const s = at(g).sub(a), n = s.length(); if (n > 1) { len = Math.max(len, n); most = Math.max(most, Math.abs(s.dot(d)) / n); } } }
+    return len ? Math.asin(Math.min(1, most)) / RAD : 0;
+  }
   private onDown = (e: PointerEvent) => {
     if (e.button !== 0 || this.pull) return;
+    if (this.tap) { e.stopImmediatePropagation(); this.tap(this.screenAt(e), e); return; }
     const h = this.hitAt(e), g = h?.hit.kind === 'control' ? null : this.launchAt(e); this.down = { x: e.clientX, y: e.clientY, hit: h?.hit ?? null }; this.tween = null;
     if (g) { // 누르기만 하면 평소처럼 고리를 놓거나 빼고, 끌면 당기기가 된다.
       e.stopImmediatePropagation(); this.r.domElement.setPointerCapture(e.pointerId);
@@ -287,6 +314,7 @@ export class LabScene {
     }
   };
   private onMove = (e: PointerEvent) => {
+    if (this.tap) return;
     if (this.pull) { if (this.pull.back === undefined) this.pullTo(e); return; }
     if (this.drag) {
       const { c, v, x, y, start } = this.drag, d = e.clientX - x - (e.clientY - y); if (Math.abs(d) > 2) this.drag.moved = true;
@@ -352,15 +380,18 @@ export class LabScene {
     this.dirty = true;
   }
   private onWheel = (e: WheelEvent) => {
+    if (this.tap) return;
     const h = this.hitAt(e); if (h?.hit.kind !== 'control') return; const c = this.controls.get(h.hit.id), v = c && this.vars.get(c.variable); if (!c || !v || (c.gesture !== 'knob' && c.gesture !== 'slide')) return;
     e.preventDefault(); e.stopImmediatePropagation(); const val = nudge(v, this.state[v.id], e.deltaY < 0 ? 1 : -1, c.step ?? v.step); this.ev.control(v.id, val); this.ev.hint(`${v.label}: ${show(v, val)}`);
   };
   /** 화면 좌표. 자동 시험에서 실제 포인터로 조작할 때 쓴다. */
-  locate(id: string) {
+  locate(id: string | Vec3) {
+    if (typeof id !== 'string') { const b = this.r.domElement.getBoundingClientRect(), p = new THREE.Vector3(...id).project(this.cam); return { x: b.left + ((p.x + 1) / 2) * b.width, y: b.top + ((1 - p.y) / 2) * b.height }; }
     this.scene.updateMatrixWorld(true); const o = this.pickables.find(p => p.userData.hit.id === id) ?? this.launchers.get(id)?.o; if (!o) return null; const b = this.r.domElement.getBoundingClientRect(), p = o.getWorldPosition(new THREE.Vector3()).project(this.cam);
     return { x: b.left + ((p.x + 1) / 2) * b.width, y: b.top + ((1 - p.y) / 2) * b.height };
   }
   setView(id: string) {
+    if (this.held || this.tap) return;
     const v = this.pkg.scene.views.find(q => q.id === id); if (!v) return; const target = new THREE.Vector3(...v.target), pos = new THREE.Vector3(...v.position).sub(target);
     const k = Math.max(1, 1.9 / this.cam.aspect); pos.multiplyScalar(k).add(target); // 좁은 화면에서는 뒤로 물러난다.
     if (this.reduced) { this.cam.position.copy(pos); this.orbit.target.copy(target); this.orbit.update(); this.dirty = true; } else this.tween = { t: 0, p0: this.cam.position.clone(), p1: pos, q0: this.orbit.target.clone(), q1: target };

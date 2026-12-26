@@ -1,0 +1,28 @@
+// 학생이 하는 순서 그대로: 촬영을 켜고 원판을 당겼다 놓은 뒤, 영상에서 기준 길이와 위치를 찍어 속도를 구하고 표에 적는다.
+import { open } from './common.mjs';
+const t = await open({ exact: false }), { page, ok, press, until } = t; await t.go('lab/billiards-mechanics/pre'); await page.waitForFunction(() => window.__lab); await page.waitForTimeout(700);
+const S = () => page.evaluate(() => ({ ...window.__lab.state })), view = async l => { await page.locator('.v-top .seg').first().getByRole('button', { name: l }).click(); await page.waitForTimeout(250); }, B = n => page.getByRole('button', { name: n, exact: true });
+const spot = p => page.evaluate(q => window.__lab.locate(q), p), pull = async (id, dx, dy) => { const p = await spot(id); await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(p.x + dx, p.y + dy, { steps: 6 }); await page.waitForTimeout(100); await page.mouse.up(); await page.waitForTimeout(200); };
+ok('정확한 계산값은 처음에 숨김', !(await page.locator('[data-out]').count()));
+await page.locator('.runs button').nth(2).click(); await page.waitForTimeout(300); await view('전체 장치'); await press('air.power'); await until(async () => (await S()).blower); await view(/수직 위/);
+await B('촬영 시작').click(); await B('촬영 끝내기').click(); await page.waitForTimeout(300); ok('움직임이 없으면 영상이 남지 않음', !(await page.getByTestId('film').count()));
+await B('촬영 시작').click(); await pull('puck1', -55, 5); const s = await S(); ok('촬영이 저절로 끝나고 분석이 열림', await until(async () => page.getByTestId('film').count(), 15000)); await t.shot('film-open');
+const n = Number((await page.getByTestId('frame').innerText()).split('/')[1]); ok('60 fps로 저장', n > 20, `${n + 1}프레임`);
+for (const p of [[9, 9.8, 19.8], [19, 9.8, 19.8]]) { const q = await spot(p); await page.mouse.click(q.x, q.y); await page.waitForTimeout(80); }
+ok('기준 길이 두 점', await page.locator('.film-svg path.rul').count() === 2);
+{ const q = await spot('puck1'); await page.mouse.click(q.x, q.y); } ok('자동 추적', await until(async () => (await page.locator('.film-svg circle').count()) > 20));
+const T = await page.evaluate(async () => 0), val = async () => parseFloat((await page.getByTestId('fit').locator('b').innerText())), at = async f => page.getByRole('slider', { name: '프레임' }).fill(String(f));
+ok('충돌이 섞인 구간이면 알려 줌', await page.getByText(/벗어났습니다/).count() === 1); void T;
+await at(7); await B('지금부터').click(); await at(7 + Math.floor(0.13 / s.speed1 * 60)); await B('지금까지').click(); await page.waitForTimeout(100);
+const v = await val(), want = s.speed1 * Math.cos(s.angle1 * Math.PI / 180); ok('기울기에서 구한 속도가 실제 속도와 5% 안에서 같음', Math.abs(v / want - 1) < 0.05, `${v} / ${want.toFixed(3)} m/s`); await t.shot('film-fit');
+await page.getByLabel('넣을 칸').selectOption({ label: '원판 1 충돌 전 x 속도' }); await B('칸에 넣기').click(); ok('표의 칸에 들어감', Number(await page.locator('[data-col=u1x]').inputValue()) === v);
+await B('직접 찍기').click(); await B('질점 추가').click(); await at(0); const c = await page.locator('.film-svg circle').count(); for (const k of [0, 1, 2]) { const q = await spot('puck2'); await page.mouse.click(q.x + k * 0, q.y); await page.waitForTimeout(60); } ok('직접 찍으면 다음 프레임으로 넘어감', (await page.getByTestId('frame').innerText()).startsWith('3 ') && await page.locator('.film-svg circle').count() === c + 3);
+await page.locator('[data-col=m1]').fill('0.05'); await B('이 줄을 표에 저장').click(); await B('닫기').click(); ok('영상을 닫으면 실험으로 돌아감', await B('영상 분석').count() === 1);
+await t.go('lab/billiards-mechanics/in'); await page.getByRole('button', { name: /^가상 측정값/ }).click(); ok('측정 기록에 한 줄', (await page.locator('table.data tbody tr').count()) === 1 && (await page.locator('table.data tbody tr').innerText()).length > 0); await t.shot('film-table');
+await t.go('lab/billiards-mechanics/pre'); await page.waitForFunction(() => window.__lab); await page.waitForTimeout(500); ok('다녀와도 영상이 남음', await B('영상 분석').count() === 1);
+// 늦게 켠 촬영
+await view('전체 장치'); await press('timer.reset'); await view(/수직 위/); await pull('puck1', -14, 1); await page.waitForTimeout(300); await B('촬영 시작').click(); await until(async () => page.getByTestId('film').count(), 15000); { const a = await page.evaluate(() => window.__lab.outputs.elapsed); ok('늦게 켜면 앞부분이 없음', a > 0.15, `${a.toFixed(2)}초부터`); }
+// 계기를 읽어 적는 실험
+await t.go('lab/magnetic-field/pre'); await page.waitForFunction(() => window.__lab?.pkg.manifest.id === 'magnetic-field'); ok('움직임이 없는 실험에는 촬영이 없음', !(await B('촬영 시작').count()));
+await page.getByRole('button', { name: /읽은 값 적기/ }).click(); await page.locator('.rowform input').first().fill('10'); await page.locator('.rowform input').last().fill('0.8'); await t.shot('read'); await B('이 줄을 표에 저장').click(); ok('읽은 값이 저장됨', await page.getByRole('button', { name: '읽은 값 적기 (1)' }).count() === 1);
+ok('콘솔 오류 없음', !t.errors.length, t.errors.join()); await t.close();

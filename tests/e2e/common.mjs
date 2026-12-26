@@ -6,7 +6,7 @@ import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const DIST = fileURLToPath(new URL('../../dist', import.meta.url)), TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2' };
-export async function open({ calm = true, ...options } = {}) {
+export async function open({ calm = true, exact = true, ...options } = {}) {
   const hits = [], bad = [];
   const srv = createServer((q, r) => {
     const u = decodeURIComponent(q.url.split('?')[0]); hits.push(u); const f = join(DIST, u.replace(/^\/labaccess\//, '/').replace(/\/$/, '/index.html'));
@@ -17,6 +17,7 @@ export async function open({ calm = true, ...options } = {}) {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true, ...options }), page = await ctx.newPage(), errors = [];
   if (calm) await ctx.addInitScript(() => { try { localStorage.setItem('la-calm', '1'); } catch { /* 격리된 iframe */ } });
+  if (exact) await ctx.addInitScript(() => { try { localStorage.setItem('la-exact', '1'); } catch { /* 격리된 iframe */ } });
   page.on('pageerror', e => errors.push(e.message)); page.on('console', m => m.type() === 'error' && errors.push(m.text()));
   const base = `http://localhost:${srv.address().port}/labaccess/`; let failed = 0;
   const ok = (name, v, more = '') => { if (!v) failed++; console.log(`${v ? 'PASS' : 'FAIL'} ${name}${more !== '' ? ` (${more})` : ''}`); };

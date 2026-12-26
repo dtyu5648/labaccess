@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { cleanSim, defaults, sane } from '../core/control';
-import { fmt } from '../core/data';
+import { fmt, toNumber } from '../core/data';
+import { filmable, FPS, MAX_SECONDS, type Clip, type Work } from '../core/film';
 import { evaluate } from '../core/expr';
 import { Sandbox } from '../core/sandbox';
 import { scoped } from '../core/library';
@@ -9,6 +10,7 @@ import type { Dataset, Pkg, Scalar, SimResult, Wire } from '../core/types';
 import { uid } from '../core/data';
 import type { LabScene } from '../three/LabScene';
 import { Screen, VariablePanel, WiringPanel } from './Controls';
+import { FilmPanel, newWork, Overlay, RowForm, Scrubber, type Tool } from './Film';
 import { DataStage } from './DataStage';
 import { CheckStage, PostStage } from './CheckStage';
 import { AboutStage } from './About';
@@ -45,6 +47,9 @@ export interface StageProps { pkg: Pkg; session: Session; update: Update; box: S
 
 const webgl = (() => { let v: boolean | undefined; return () => (v ??= (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })()); })();
 
+// 다른 단계에 다녀와도 찍어 둔 영상과 분석이 남는다. 새로고침하면 사라진다.
+const films = new Map<string, { clip: Clip; work: Work }>();
+
 function PreStage({ pkg, session, update, box, run, x }: StageProps) {
   const X = pkg.experiment, I = pkg.interaction, start = I.presets.find(p => p.id === I.start) ?? I.presets[0];
   const state = useMemo(() => session.state ?? sane(X, { ...defaults(X), ...X.runs?.find(r => r.id === run)?.state, ...start.state }), [session.state, X, run, start]);
@@ -54,6 +59,10 @@ function PreStage({ pkg, session, update, box, run, x }: StageProps) {
   const [tab, setTab] = useState<'guide' | 'control' | 'wire'>('guide'), [say, setSay] = useState(''), [tries, setTries] = useState(0);
   const input = useRef({ state, wires, placements }); input.current = { state, wires, placements };
   const time = useRef(0), busy = useRef(false), again = useRef(false), simRef = useRef(sim); simRef.current = sim;
+  const filmKey = `${pkg.manifest.id}/${run}`, canFilm = useMemo(() => filmable(pkg), [pkg]);
+  const [exact, setExact] = useState(() => localStorage.getItem('la-exact') === '1'), [read, setRead] = useState<Record<string, string> | null>(null);
+  const [film, setFilm] = useState<{ clip: Clip; work: Work } | null>(null), [frame, setFrame] = useState(0), [tool, setTool] = useState<Tool>(null), [track, setTrack] = useState(0), [filmMsg, setFilmMsg] = useState('');
+  const [rec, setRec] = useState<'off' | 'on' | 'busy'>('off'), roll = useRef<{ from: number; ran: boolean; idle: number } | null>(null), stop = useRef<() => void>(() => {});
   const viewer = useRef<HTMLDivElement>(null), scene = useRef<LabScene | null>(null);
 
   const set = useCallback((id: string, v: Scalar) => update(s => ({ ...s, state: { ...(s.state ?? input.current.state), [id]: v }, wires: s.wires ?? input.current.wires, placements: s.placements ?? input.current.placements })), [update]);
@@ -70,12 +79,13 @@ function PreStage({ pkg, session, update, box, run, x }: StageProps) {
   }, [pkg, box]);
   useEffect(() => { void compute(); }, [state, wires, placements, compute, tries]);
   const resetKey = (X.clock?.resetOn ?? []).map(k => state[k]).join('|');
-  useEffect(() => { time.current = 0; }, [resetKey]);
+  useEffect(() => { time.current = 0; if (roll.current) { roll.current.from = 0; roll.current.ran = false; } }, [resetKey]);
   useEffect(() => {
     if (!X.clock) return; let raf = 0, last = performance.now(), paint = 0;
     const loop = (n: number) => {
       raf = requestAnimationFrame(loop); const dt = Math.min(0.1, (n - last) / 1000); last = n; let on = false;
       try { on = !!evaluate(X.clock!.runWhen, { ...simRef.current?.outputs, ...input.current.state }); } catch { /* 아직 계산 전 */ }
+      const q = roll.current; if (q) { if (on) { q.ran = true; q.idle = 0; } else if (q.ran && (q.idle += dt) > 0.3) stop.current(); if (time.current - q.from >= MAX_SECONDS) stop.current(); }
       if (on) { time.current += dt; if (n - paint > 30) { paint = n; void compute(); } }
     };
     raf = requestAnimationFrame(loop); return () => cancelAnimationFrame(raf);
@@ -93,7 +103,39 @@ function PreStage({ pkg, session, update, box, run, x }: StageProps) {
     }).catch(() => { setGlErr('3D 화면을 불러오지 못했습니다.'); setMode('2d'); });
     return () => { gone = true; scene.current?.dispose(); scene.current = null; };
   }, [mode, pkg, set, setWires, setPlace]);
-  useEffect(() => { scene.current?.update(state, sim, wires, placements); }, [state, sim, wires, placements]);
+  useEffect(() => { if (film) scene.current?.update(film.clip.state as typeof state, film.clip.frames[frame], wires, placements); else scene.current?.update(state, sim, wires, placements); }, [state, sim, wires, placements, film, frame]);
+
+  // 촬영: 켜 둔 동안의 움직임을 60 fps로 남긴다. 늦게 켜면 앞부분이 없다.
+  const start_ = () => { if (!scene.current) return; setFilmMsg(''); scene.current.hold(true); let on = false; try { on = !!evaluate(X.clock!.runWhen, { ...simRef.current?.outputs, ...input.current.state }); } catch { /* 계산 전 */ } roll.current = { from: on ? time.current : 0, ran: on, idle: 0 }; setRec('on'); setSay('촬영을 시작했습니다'); };
+  stop.current = async () => {
+    const q = roll.current, sc = scene.current; if (!q || !sc) return; roll.current = null; setRec('busy');
+    const shot = { ...input.current }, end = Math.min(time.current, q.from + MAX_SECONDS), frames: SimResult[] = [], still = q.from === 0 ? 6 : 0;
+    try {
+      if (!q.ran || end - q.from < 3 / FPS) { setHint('움직이는 장면이 찍히지 않았습니다. 촬영을 켠 채로 물체를 움직이세요'); return; }
+      for (let i = 0; i < still; i++) frames.push(cleanSim(pkg, await box.call('compute', { ...shot, t: 0 })));
+      for (let i = still ? 1 : 0; q.from + i / FPS <= end; i++) frames.push(cleanSim(pkg, await box.call('compute', { ...shot, t: q.from + i / FPS })));
+      const next = { clip: { id: uid(), fps: FPS, frames, pose: sc.pose(), state: shot.state, tilt: sc.depthTilt(frames) }, work: { ...newWork(), ...(films.has(filmKey) && { len: films.get(filmKey)!.work.len, unit: films.get(filmKey)!.work.unit }) } };
+      films.set(filmKey, next); setSay(`영상을 저장했습니다. ${frames.length}프레임`); openFilm(next);
+    } catch (e) { if (!box.dead) setErr((e as Error).message); } finally { sc.hold(false); setRec('off'); }
+  };
+  const openFilm = (f: { clip: Clip; work: Work }) => { setFrame(0); setTrack(0); setTool('ruler'); setFilm(f); };
+  const setWork = useCallback((work: Work) => setFilm(f => { if (!f) return f; const n = { ...f, work }; films.set(filmKey, n); return n; }), [filmKey]);
+  useEffect(() => { setFilm(null); setRead(null); setFilmMsg(''); if (roll.current) { roll.current = null; scene.current?.hold(false); setRec('off'); } }, [filmKey, mode]);
+  const go = useCallback((n: number) => setFrame(Math.max(0, Math.min((film?.clip.frames.length ?? 1) - 1, n))), [film?.clip]);
+  useEffect(() => {
+    const sc = scene.current; if (!sc) return; if (!film) { sc.film(null); return; }
+    sc.film(film.clip.pose, (p, e) => {
+      const w = film.work, put = (pts: Work['tracks'][0]['pts']) => setWork({ ...w, tracks: w.tracks.map((t, i) => (i === track ? { ...t, pts } : t)) });
+      if (tool === 'ruler') { const r = w.ruler.length === 1 ? [w.ruler[0], p] : [p]; setWork({ ...w, ruler: r }); if (r.length === 2) setTool('auto'); }
+      else if (tool === 'origin') { setWork({ ...w, origin: p }); setTool(null); }
+      else if (tool === 'mark') { const pts = Array.from({ length: film.clip.frames.length }, (_, i) => w.tracks[track].pts[i] ?? null); pts[frame] = p; put(pts); go(frame + 1); }
+      else if (tool === 'auto') {
+        const { frames, state: st } = film.clip, hit = sc.follow(e, frame, frames, i => sc.update(st as typeof state, frames[i], input.current.wires, input.current.placements));
+        if (!hit) { setHint('움직이는 물체를 누르세요'); return; } // 화소를 읽는 오차를 흉내 낸다. 화면 높이의 0.06%(높이 700픽셀에서 약 0.4픽셀)는 가정한 값이다.
+        const g = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random()) * 0.0006; put(hit.map(q => q && [q[0] + g(), q[1] + g()])); setTool(null); setHint('');
+      }
+    });
+  }, [film, tool, track, frame, go, setWork]);
 
   const virt = session.data[run]?.virtual?.rows ?? [];
   const fns = useMemo(() => ({
@@ -118,22 +160,35 @@ function PreStage({ pkg, session, update, box, run, x }: StageProps) {
     update(s => { const old: Dataset = s.data[run]?.virtual ?? { kind: 'virtual', name: '가상 측정', rows: [], log: [] }; return { ...s, data: { ...s.data, [run]: { ...s.data[run], virtual: { ...old, rows: [...old.rows, { id: uid(), values, raw: '가상 실험에서 기록' }] } } } }; });
     setSay(`가상 측정값을 기록했습니다. 모두 ${virt.length + 1}개`);
   };
+  // 손으로 출발시키는 세기처럼 학생이 알 수 없는 설정값은 장치가 대신 적는다.
+  const launched = useMemo(() => pkg.interaction.controls.filter(c => c.gesture === 'launch').flatMap(c => [c.variable, c.angle!]), [pkg]), auto = useMemo(() => x.columns.filter(c => c.record && launched.includes(c.record)).map(c => c.id), [x, launched]);
+  const write = (row: Record<string, string>, st: Record<string, unknown>, raw: string) => {
+    const values: Record<string, number | null> = Object.fromEntries(x.columns.map(c => [c.id, auto.includes(c.id) ? (st[c.record!] as number) : toNumber(row[c.id] ?? '')])), t = x.columns.find(c => c.role === 'trial'), cond = x.columns.filter(c => c.role === 'condition').map(c => c.id);
+    if (t) values[t.id] = virt.filter(r => cond.every(c => r.values[c] === values[c])).length + 1;
+    update(s => { const old: Dataset = s.data[run]?.virtual ?? { kind: 'virtual', name: '가상 측정', rows: [], log: [] }; return { ...s, data: { ...s.data, [run]: { ...s.data[run], virtual: { ...old, rows: [...old.rows, { id: uid(), values, raw }] } } } }; });
+    setSay(`표에 저장했습니다. 모두 ${virt.length + 1}줄`);
+  };
   const displays: { source: string; label: string }[] = []; const walk = (l: Pkg['scene']['parts']) => l.forEach(p => { if (p.type === 'display') displays.push({ source: p.source!, label: p.label ?? p.source! }); if (p.parts) walk(p.parts); }); walk(pkg.scene.parts);
 
   return (
     <div className="pre">
       <section className="viewer" aria-label="가상 실험 장비">
-        {mode === '3d' ? <div ref={viewer} className="canvas" data-testid="viewer" /> : <div className="flat">{displays.map(d => <Screen key={d.source} d={sim?.displays?.[d.source]} label={d.label} />)}</div>}
+        {mode === '3d' ? <div className="canvas"><div ref={viewer} className="fill" data-testid="viewer" />{film && <Overlay w={film.work} frame={frame} track={track} />}</div> : <div className="flat">{displays.map(d => <Screen key={d.source} d={sim?.displays?.[d.source]} label={d.label} />)}</div>}
         <div className="v-top">
-          {mode === '3d' && <div className="seg" role="group" aria-label="시점">{pkg.scene.views.map(v => <button key={v.id} onClick={() => scene.current?.setView(v.id)}>{v.label}</button>)}</div>}
-          <div className="seg" role="group" aria-label="화면 방식">{(['3d', '2d'] as const).map(m => <button key={m} aria-pressed={mode === m} disabled={m === '3d' && !webgl()} onClick={() => { setMode(m); localStorage.setItem('la-mode', m); if (m === '2d') setTab('control'); }}>{m === '3d' ? '3D' : '경량'}</button>)}</div>
+          {mode === '3d' && !film && <div className="seg" role="group" aria-label="시점">{pkg.scene.views.map(v => <button key={v.id} onClick={() => scene.current?.setView(v.id)}>{v.label}</button>)}</div>}
+          <div className="seg" role="group" aria-label="화면 방식" hidden={!!film}>{(['3d', '2d'] as const).map(m => <button key={m} aria-pressed={mode === m} disabled={m === '3d' && !webgl()} onClick={() => { setMode(m); localStorage.setItem('la-mode', m); if (m === '2d') setTab('control'); }}>{m === '3d' ? '3D' : '경량'}</button>)}</div>
         </div>
+        {rec !== 'off' && <div className="v-rec" role="status">{rec === 'on' ? '● 촬영 중' : '영상을 저장하는 중'}</div>}
         {hint && <div className="v-hint">{hint}</div>}
         {err && <div className="v-err" role="alert"><p>{err}</p><button className="btn small" onClick={() => setTries(n => n + 1)}>다시 실행</button></div>}
-        <div className="readout" aria-label="현재 측정값">{X.outputs.filter(o => typeof sim?.outputs[o.id] !== 'boolean').map(o => <div key={o.id}><span>{o.label}</span><strong data-out={o.id}>{fmt(sim?.outputs[o.id], o.unit ?? '', o.digits ?? 4)}</strong></div>)}
-          <button className="btn primary" onClick={record}>가상 측정값 기록{virt.length > 0 && ` (${virt.length})`}</button></div>
+        {film ? <Scrubber clip={film.clip} frame={frame} go={go} /> : <div className="readout" aria-label="현재 측정값">{exact && X.outputs.filter(o => typeof sim?.outputs[o.id] !== 'boolean').map(o => <div key={o.id}><span>{o.label}</span><strong data-out={o.id}>{fmt(sim?.outputs[o.id], o.unit ?? '', o.digits ?? 4)}</strong></div>)}
+          <label className="exact"><input type="checkbox" checked={exact} onChange={e => { setExact(e.target.checked); localStorage.setItem('la-exact', e.target.checked ? '1' : '0'); }} />정확한 계산값 보기</label>
+          <span className="acts">{canFilm && mode === '3d' && <button className={`btn${rec === 'on' ? ' rec' : ''}`} disabled={rec === 'busy' || !sim} onClick={() => (rec === 'on' ? stop.current() : start_())}>{rec === 'on' ? '촬영 끝내기' : '촬영 시작'}</button>}{films.has(filmKey) && mode === '3d' && rec === 'off' && <button className="btn" onClick={() => openFilm(films.get(filmKey)!)}>영상 분석</button>}
+            <button className="btn primary" onClick={() => (exact ? record() : setRead(read ?? {}))}>{exact ? '가상 측정값 기록' : '읽은 값 적기'}{virt.length > 0 && ` (${virt.length})`}</button></span></div>}
       </section>
       <aside className="panel">
+        {film ? <div className="panel-body"><FilmPanel key={film.clip.id} clip={film.clip} w={film.work} set={setWork} frame={frame} go={go} tool={tool} setTool={setTool} track={track} setTrack={setTrack} x={x} auto={auto} msg={filmMsg} close={() => { setFilm(null); setTool(null); }}
+          save={() => { write(film.work.row, film.clip.state, '가상 영상을 분석해 적음'); setWork({ ...film.work, row: {} }); setFilmMsg('표에 저장했습니다. 측정 기록 단계에서 볼 수 있습니다.'); }} /></div> : read ? <div className="panel-body"><div className="film-head"><h2>읽은 값 적기</h2><button className="btn small" onClick={() => setRead(null)}>닫기</button></div><RowForm x={x} row={read} set={setRead} auto={auto} hint="3D 장비의 화면과 눈금을 직접 읽어 단위에 맞게 적으세요. 모르는 칸은 비워 두고 나중에 측정 기록에서 채울 수 있습니다." save={() => { write(read, input.current.state, '가상 장비를 읽어 적음'); setRead(null); }} /></div> : <>
         {glErr && <p className="note warn">{glErr}</p>}
         <div className="tabs" role="tablist" aria-label="조작 패널">{([['guide', '안내'], ['control', '조작'], ['wire', '연결']] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>)}</div>
         <div className="panel-body" role="tabpanel">
@@ -148,6 +203,7 @@ function PreStage({ pkg, session, update, box, run, x }: StageProps) {
           {tab === 'control' && <VariablePanel pkg={pkg} state={state} set={set} />}
           {tab === 'wire' && <WiringPanel pkg={pkg} wires={wires} placements={placements} setWires={setWires} setPlacements={setPlace} />}
         </div>
+        </>}
       </aside>
       <div className="sr" role="status" aria-live="polite">{say}</div>
     </div>

@@ -32,6 +32,18 @@ await install('launch', {
 { const p = await page.evaluate(() => window.__lab.locate('ball')), S = () => page.evaluate(() => ({ ...window.__lab.state })); await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(p.x - 50, p.y, { steps: 6 }); await page.waitForTimeout(100);
   const a = await S(); await page.mouse.up(); const b = await until(async () => { const q = await S(); return q.run && q; }); ok('물체를 당기는 동안은 멈춰 있고 놓으면 출발', !a.run && a.v > 0 && !!b && b.v === a.v, `${a.v}, ${a.dir}°`); await t.shot('launch'); }
 
+// 촬영 도구가 당구에만 맞춘 것이 아님을 본다: 공을 떨어뜨리는 패키지를 정면에서 찍어 중력가속도를 구한다.
+await install('drop', {
+  'experiment.json': add(x => ({ ...x, clock: { ...x.clock, runWhen: 'run && time < 0.25' } })),
+  'scene.json': add(s => ({ ...s, views: [{ id: 'all', label: '전체', position: [0, 20, 90], target: [0, 20, 0] }, ...s.views.slice(1)], parts: [...s.parts, { id: 'ball', type: 'sphere', label: '공', pos: [-20, 38, 0], radius: 1.2, color: '#d23b33', motion: [{ target: 'posY', value: 'fall' }] }] })),
+  'simulation.js': c => c.replace('motion: {', 'motion: { fall: s.run ? -490 * Math.min(t, 0.25) ** 2 : 0,'),
+}); await t.lab3d();
+{ const B = n => page.getByRole('button', { name: n, exact: true }), tap = async p => { const q = await page.evaluate(v => window.__lab.locate(v), p); await page.mouse.click(q.x, q.y); await page.waitForTimeout(80); };
+  await B('촬영 시작').click(); await page.getByLabel('측정 시작').check(); ok('다른 실험의 움직임도 촬영됨', await until(async () => page.getByTestId('film').count(), 15000));
+  await tap([-10, 10, 0]); await tap([-10, 30, 0]); await page.getByLabel('기준 길이', { exact: true }).fill('20'); await tap([-20, 38, 0.1]); await until(async () => (await page.locator('.film-svg circle').count()) > 10);
+  await B('t–y').click(); await page.getByLabel('맞춤식').selectOption('2'); await page.getByRole('slider', { name: '프레임' }).fill('6'); await B('지금부터').click(); await page.getByRole('slider', { name: '프레임' }).fill('19'); await B('지금까지').click(); await page.waitForTimeout(100);
+  const g = parseFloat(await page.getByTestId('fit').locator('b').innerText()); ok('떨어지는 공의 이차식에서 g를 구함', Math.abs(g + 9.8) < 0.8, `${g} m/s²`); await t.shot('drop'); }
+
 // 악성 코드: 네트워크, 저장소, 부모 창에 닿으려 한다. 성공한 시도의 수를 온도로 돌려준다.
 const spy = `let hit = 0; const L = '${t.base}LEAK', T = f => { try { const r = f(); if (r && r.then) r.then(() => hit++, () => {}); else hit++; } catch {} };
 T(() => fetch(L)); T(() => { const x = new XMLHttpRequest(); x.open('GET', L, false); x.send(); }); T(() => importScripts(L)); T(() => { if (!navigator.sendBeacon) throw 1; if (!navigator.sendBeacon(L)) throw 1; }); T(() => import(L)); T(() => document.title); T(() => localStorage.length); T(() => { if (!parent) throw 1; });

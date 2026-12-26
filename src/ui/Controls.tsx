@@ -19,10 +19,11 @@ function NumberControl({ v, value, set }: { v: Variable; value: number; set: (n:
 export function VariablePanel({ pkg, state, set }: { pkg: Pkg; state: State; set: (id: string, v: Scalar) => void }) {
   // 세부 실험 단추가 정하는 선택 변수는 따로 바꾸면 화면과 데이터가 어긋나므로 숨긴다.
   const X = pkg.experiment, vars = X.variables.filter(v => !(v.type === 'choice' && (X.runs?.length ?? 0) > 1 && new Set(X.runs!.map(r => r.state?.[v.id])).size === X.runs!.length));
-  const groups = [...new Set(vars.map(v => v.group ?? '설정'))];
-  return <div className="varpanel">{groups.map(g => (
+  // 3D에서 손으로 정하는 값은 접어 둔다. 끌기 어려울 때만 펼쳐 쓴다.
+  const byHand = new Set(pkg.interaction.controls.flatMap(c => (c.gesture === 'launch' ? [c.variable, c.angle!, c.start!] : []))), groups = [...new Set(vars.filter(v => !byHand.has(v.id)).map(v => v.group ?? '설정'))];
+  const field = (g: string, list: Variable[]) => (
     <fieldset key={g}><legend>{g}</legend>
-      {vars.filter(v => (v.group ?? '설정') === g).map(v => {
+      {list.map(v => {
         const q = state[v.id], out = v.validRange && typeof q === 'number' && (q < v.validRange[0] || q > v.validRange[1]);
         return <div key={v.id} className="ctl">
           {v.type === 'toggle' ? <label className="switch"><input type="checkbox" role="switch" checked={!!q} onChange={e => set(v.id, e.target.checked)} /><span>{v.label}</span><em>{q ? '켜짐' : '꺼짐'}</em></label>
@@ -31,7 +32,9 @@ export function VariablePanel({ pkg, state, set }: { pkg: Pkg; state: State; set
           {out && <p className="note warn">모델을 확인한 범위({v.validRange!.join('~')} {v.unit})를 벗어났습니다.</p>}
         </div>;
       })}
-    </fieldset>))}</div>;
+    </fieldset>);
+  return <div className="varpanel">{groups.map(g => field(g, vars.filter(v => !byHand.has(v.id) && (v.group ?? '설정') === g)))}
+    {byHand.size > 0 && <details><summary>숫자로 출발시키기 (손으로 끌기 어려울 때)</summary>{field('출발', vars.filter(v => byHand.has(v.id)))}</details>}</div>;
 }
 export function WiringPanel({ pkg, wires, placements, setWires, setPlacements }: { pkg: Pkg; wires: Wire[]; placements: Record<string, string>; setWires: (w: Wire[]) => void; setPlacements: (p: Record<string, string>) => void }) {
   const T = pkg.interaction.terminals ?? [], comps = pkg.scene.components ?? [], [a, setA] = useState(''), [b, setB] = useState('');
