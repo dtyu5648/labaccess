@@ -12,13 +12,15 @@ const n = Number((await page.getByTestId('frame').innerText()).split('/')[1]); o
 for (const p of [[9, 9.8, 19.8], [19, 9.8, 19.8]]) { const q = await spot(p); await page.mouse.click(q.x, q.y); await page.waitForTimeout(80); }
 ok('기준 길이 두 점', await page.locator('.film-svg path.rul').count() === 2);
 { const q = await spot('puck1'); await page.mouse.click(q.x, q.y); } ok('자동 추적', await until(async () => (await page.locator('.film-svg circle').count()) > 20));
-const T = await page.evaluate(async () => 0), val = async () => parseFloat((await page.getByTestId('fit').locator('b').innerText())), at = async f => page.getByRole('slider', { name: '프레임' }).fill(String(f));
+const T = await page.evaluate(async () => 0), val = async () => parseFloat((await page.getByTestId('fit-x').locator('b').innerText())), at = async f => page.getByRole('slider', { name: '프레임' }).fill(String(f));
 ok('충돌이 섞인 구간이면 알려 줌', await page.getByText(/벗어났습니다/).count() === 1); void T;
 await at(7); await B('지금부터').click(); await at(7 + Math.floor(0.13 / s.speed1 * 60)); await B('지금까지').click(); await page.waitForTimeout(100);
 const v = await val(), want = s.speed1 * Math.cos(s.angle1 * Math.PI / 180); ok('기울기에서 구한 속도가 실제 속도와 5% 안에서 같음', Math.abs(v / want - 1) < 0.05, `${v} / ${want.toFixed(3)} m/s`); await t.shot('film-fit');
-await page.getByLabel('넣을 칸').selectOption({ label: '원판 1 충돌 전 x 속도' }); await B('칸에 넣기').click(); ok('표의 칸에 들어감', Number(await page.locator('[data-col=u1x]').inputValue()) === v);
+ok('x와 y를 함께 구하고 맞는 칸을 권함', await page.getByLabel('x 값을 넣을 칸').inputValue() === 'u1x' && await page.getByLabel('y 값을 넣을 칸').inputValue() === 'u1y', await page.getByTestId('fit-y').locator('b').innerText());
+await B('표의 칸에 넣기').click(); ok('두 칸에 한 번에 들어감', Number(await page.locator('[data-col=u1x]').inputValue()) === v && (await page.locator('[data-col=u1y]').inputValue()) !== '');
 await B('직접 찍기').click(); await B('질점 추가').click(); await at(0); const c = await page.locator('.film-svg circle').count(); for (const k of [0, 1, 2]) { const q = await spot('puck2'); await page.mouse.click(q.x + k * 0, q.y); await page.waitForTimeout(60); } ok('직접 찍으면 다음 프레임으로 넘어감', (await page.getByTestId('frame').innerText()).startsWith('3 ') && await page.locator('.film-svg circle').count() === c + 3);
-await page.locator('[data-col=m1]').fill('0.05'); await B('이 줄을 표에 저장').click(); await B('닫기').click(); ok('영상을 닫으면 실험으로 돌아감', await B('영상 분석').count() === 1);
+await page.locator('[data-col=m1]').fill('0.05'); await B('이 줄을 표에 저장').click(); { const s = await page.getByTestId('saved').innerText(); ok('저장하자마자 빈칸을 알려 줌', s.includes('원판 1 충돌 후 x 속도') && !s.includes('원판 1 질량'), s.replaceAll('\n', ' ')); await t.shot('film-saved'); } await page.getByRole('link', { name: 'Exit Check로 확인' }).first().click(); await page.waitForSelector('.verdict'); ok('Exit Check가 가상 측정값을 보여 줌', await page.getByRole('button', { name: /^가상 측정값/ }).getAttribute('aria-pressed') === 'true');
+await t.go('lab/billiards-mechanics/pre'); await page.waitForFunction(() => window.__lab); await page.waitForTimeout(500); ok('영상을 닫으면 실험으로 돌아감', await B('영상 분석').count() === 1);
 await t.go('lab/billiards-mechanics/in'); await page.getByRole('button', { name: /^가상 측정값/ }).click(); ok('측정 기록에 한 줄', (await page.locator('table.data tbody tr').count()) === 1 && (await page.locator('table.data tbody tr').innerText()).length > 0); await t.shot('film-table');
 await t.go('lab/billiards-mechanics/pre'); await page.waitForFunction(() => window.__lab); await page.waitForTimeout(500); ok('다녀와도 영상이 남음', await B('영상 분석').count() === 1);
 // 늦게 켠 촬영

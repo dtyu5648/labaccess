@@ -42,7 +42,7 @@ await install('drop', {
   await B('촬영 시작').click(); await page.getByLabel('측정 시작').check(); ok('다른 실험의 움직임도 촬영됨', await until(async () => page.getByTestId('film').count(), 15000));
   await tap([-10, 10, 0]); await tap([-10, 30, 0]); await page.getByLabel('기준 길이', { exact: true }).fill('20'); await tap([-20, 38, 0.1]); await until(async () => (await page.locator('.film-svg circle').count()) > 10);
   await B('t–y').click(); await page.getByLabel('맞춤식').selectOption('2'); await page.getByRole('slider', { name: '프레임' }).fill('6'); await B('지금부터').click(); await page.getByRole('slider', { name: '프레임' }).fill('19'); await B('지금까지').click(); await page.waitForTimeout(100);
-  const g = parseFloat(await page.getByTestId('fit').locator('b').innerText()); ok('떨어지는 공의 이차식에서 g를 구함', Math.abs(g + 9.8) < 0.8, `${g} m/s²`); await t.shot('drop'); }
+  const g = parseFloat(await page.getByTestId('fit-y').locator('b').innerText()); ok('떨어지는 공의 이차식에서 g를 구함', Math.abs(g + 9.8) < 0.8, `${g} m/s²`); await t.shot('drop'); }
 
 // 악성 코드: 네트워크, 저장소, 부모 창에 닿으려 한다. 성공한 시도의 수를 온도로 돌려준다.
 const spy = `let hit = 0; const L = '${t.base}LEAK', T = f => { try { const r = f(); if (r && r.then) r.then(() => hit++, () => {}); else hit++; } catch {} };

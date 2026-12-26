@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { at, intoUnit, polyfit, toMeters, type Clip, type Fit, type P2, type Work } from '../core/film';
 import { fmt, toNumber } from '../core/data';
-import type { Experiment } from '../core/types';
+import { exitCheck, STATUS_LABEL } from '../core/exit';
+import type { Column, Experiment, Pkg, Row } from '../core/types';
 
 const COLORS = ['#e0322b', '#0f7a4a', '#7a3fc0', '#b35c00'];
 export const newWork = (): Work => ({ ruler: [], len: 10, unit: 'cm', origin: [0, 0], angle: 0, tracks: [{ name: '질점 1', pts: [] }], row: {} });
@@ -39,19 +40,34 @@ export function RowForm({ x, row, set, auto, save, hint }: { x: Experiment; row:
     <button className="btn primary" disabled={none || bad.length > 0}>이 줄을 표에 저장</button></form>;
 }
 
+/** 빈칸 가운데 축 이름과 질점 번호가 맞는 칸을 먼저 권한다. 이름으로 알 수 없으면 빈칸 순서대로 권하고, 바꾸는 것은 학생이 한다. */
+export function suggest(cols: Column[], row: Record<string, string>, track: number, picked: Record<number, string>): [string, string] {
+  const named = (c: Column, k: string) => new RegExp(`(^|[^a-z])${k}([^a-z]|$)`, 'i').test(c.label) || new RegExp(`${k}$`).test(c.id), any = cols.some(c => named(c, 'x') || named(c, 'y')), out: string[] = [];
+  for (const k of [0, 1]) { const own = cols.filter(c => !(row[c.id] ?? '').trim() && !out.includes(c.id) && (!any || named(c, k ? 'y' : 'x'))); out.push(picked[k] ?? (own.find(c => c.label.includes(String(track + 1))) ?? (any && track ? undefined : own[0]))?.id ?? ''); }
+  return out as [string, string];
+}
+/** 한 줄을 저장한 자리에서 바로 빠진 것을 알려 준다. 자세한 판단은 Exit Check가 한다. */
+export function Saved({ x, rules, rows, id }: { x: Experiment; rules: Pkg['validation']['rules']; rows: Row[]; id: string }) {
+  const last = rows.at(-1); if (!last) return null;
+  const blank = x.columns.filter(c => c.required && last.values[c.id] == null), more = exitCheck(x, rules, rows, null, {}).findings.filter(f => f.status !== 'ok' && f.status !== 'unknown' && f.type !== 'required');
+  return <div className={`note ${blank.length || more.length ? 'warn' : 'ok'} saved`} role="status" data-testid="saved"><p><b>{rows.length}번째 줄을 저장했습니다.</b>{blank.length > 0 && ` 꼭 필요한 빈칸: ${blank.map(c => c.label).join(', ')}.`}</p>
+    {more.length > 0 && <ul>{more.slice(0, 3).map(f => <li key={f.label}>{STATUS_LABEL[f.status]}: {f.label}</li>)}{more.length > 3 && <li>그 밖에 {more.length - 3}가지</li>}</ul>}
+    <div className="btns"><a className="btn small primary" href={`#/lab/${id}/exit`} onClick={() => sessionStorage.setItem('la-kind', 'virtual')}>Exit Check로 확인</a>{blank.length > 0 && <a className="btn small" href={`#/lab/${id}/in`} onClick={() => sessionStorage.setItem('la-kind', 'virtual')}>빈칸 채우기</a>}</div></div>;
+}
+
 export function FilmPanel({ clip, w, set, frame, go, tool, setTool, track, setTrack, x, auto, save, close, msg }: {
-  clip: Clip; w: Work; set: (w: Work) => void; frame: number; go: (n: number) => void; tool: Tool; setTool: (t: Tool) => void; track: number; setTrack: (n: number) => void; x: Experiment; auto: string[]; save: () => void; close: () => void; msg: string;
+  clip: Clip; w: Work; set: (w: Work) => void; frame: number; go: (n: number) => void; tool: Tool; setTool: (t: Tool) => void; track: number; setTrack: (n: number) => void; x: Experiment; auto: string[]; save: () => void; close: () => void; msg: ReactNode;
 }) {
-  const [axis, setAxis] = useState<0 | 1>(0), [deg, setDeg] = useState<1 | 2>(1), [from, setFrom] = useState(0), [to, setTo] = useState(clip.frames.length - 1), [col, setCol] = useState('');
-  const pts = useMemo(() => (w.tracks[track]?.pts ?? []).flatMap((p, i) => { const m = p && toMeters(w, p); return m ? [{ x: i / clip.fps, y: m[axis] }] : []; }), [w, track, axis, clip.fps]);
-  const range: [number, number] = [from / clip.fps, to / clip.fps], sel = pts.filter(p => p.x >= range[0] - 1e-9 && p.x <= range[1] + 1e-9), fit = useMemo(() => (sel.length >= 3 ? polyfit(sel, deg) : null), [pts, from, to, deg]);
-  const val = fit && (deg === 1 ? fit.c[1] : 2 * fit.c[2]), se = fit && (deg === 1 ? fit.se[1] : 2 * fit.se[2]), kind = deg === 1 ? 'v' : 'a', fits = x.columns.filter(c => intoUnit(kind, 1, c.unit) !== null && !auto.includes(c.id)), into = fits.some(c => c.id === col) ? col : fits.find(c => !w.row[c.id])?.id ?? fits[0]?.id ?? '';
+  const [axis, setAxis] = useState<0 | 1>(0), [deg, setDeg] = useState<1 | 2>(1), [from, setFrom] = useState(0), [to, setTo] = useState(clip.frames.length - 1), [col, setCol] = useState<Record<number, string>>({});
+  const both = useMemo(() => ([0, 1] as const).map(k => (w.tracks[track]?.pts ?? []).flatMap((p, i) => { const m = p && toMeters(w, p); return m ? [{ x: i / clip.fps, y: m[k] }] : []; })), [w, track, clip.fps]), pts = both[axis];
+  const range: [number, number] = [from / clip.fps, to / clip.fps], inside = (l: typeof pts) => l.filter(p => p.x >= range[0] - 1e-9 && p.x <= range[1] + 1e-9), sel = inside(pts), pair = useMemo(() => both.map(l => { const q = inside(l); return q.length >= 3 ? polyfit(q, deg) : null; }), [both, from, to, deg]), fit = pair[axis];
+  const kind = deg === 1 ? 'v' : 'a', value = (f: Fit | null) => f && (deg === 1 ? f.c[1] : 2 * f.c[2]), error = (f: Fit | null) => f && (deg === 1 ? f.se[1] : 2 * f.se[2]), fits = x.columns.filter(c => intoUnit(kind, 1, c.unit) !== null && !auto.includes(c.id)), into = suggest(fits, w.row, track, col);
   const span = sel.length ? Math.max(...sel.map(p => p.y)) - Math.min(...sel.map(p => p.y)) : 0, bent = fit && fit.rms > 0.002 && fit.rms > span * 0.03, scaled = toMeters(w, [0, 0]) !== null;
-  const put = () => { const c = fits.find(q => q.id === into); if (!c || val === null) return; const v = intoUnit(kind, val, c.unit)!; set({ ...w, row: { ...w.row, [c.id]: String(Number(v.toPrecision(3))) } }); setCol(''); };
+  const put = () => { const row = { ...w.row }; pair.forEach((f, k) => { const c = fits.find(q => q.id === into[k]), v = value(f); if (c && v !== null) row[c.id] = String(Number(intoUnit(kind, v, c.unit)!.toPrecision(3))); }); set({ ...w, row }); setCol({}); };
   const T = ({ id, children }: { id: Tool; children: string }) => <button type="button" className={`btn small${tool === id ? ' primary' : ''}`} aria-pressed={tool === id} onClick={() => setTool(tool === id ? null : id)}>{children}</button>;
   return <div className="film" data-testid="film">
     <div className="film-head"><h2>영상 분석</h2><button className="btn small" onClick={close}>닫기</button></div>
-    {msg && <p className="note ok" role="status">{msg}</p>}
+    {msg}
     {clip.tilt > 6 && <p className="note warn">카메라가 움직임과 나란하지 않습니다(약 {clip.tilt.toFixed(0)}°). 자리마다 길이가 다르게 보여 속도가 틀어질 수 있습니다. 바로 위나 정면에서 다시 찍으세요.</p>}
     <section><h3>1. 기준 길이</h3><p>영상에서 길이를 아는 두 점을 누르고 실제 길이를 적으세요.</p><div className="btns"><T id="ruler">두 점 누르기</T><input className="num" aria-label="기준 길이" inputMode="decimal" defaultValue={w.len} onChange={e => set({ ...w, len: toNumber(e.target.value) ?? 0 })} /><select aria-label="기준 길이 단위" value={w.unit} onChange={e => set({ ...w, unit: e.target.value })}>{['cm', 'm', 'mm'].map(u => <option key={u}>{u}</option>)}</select></div></section>
     <section><h3>2. 좌표축</h3><div className="btns"><T id="origin">원점 옮기기</T><label>기울기 <input className="num" aria-label="x축 기울기" inputMode="decimal" defaultValue={w.angle} onChange={e => set({ ...w, angle: toNumber(e.target.value) ?? 0 })} />°</label></div></section>
@@ -62,9 +78,9 @@ export function FilmPanel({ clip, w, set, frame, go, tool, setTool, track, setTr
       <div className="btns"><div className="seg light" role="group" aria-label="그래프">{(['t–x', 't–y'] as const).map((l, i) => <button key={l} aria-pressed={axis === i} onClick={() => setAxis(i as 0 | 1)}>{l}</button>)}</div><select aria-label="맞춤식" value={deg} onChange={e => setDeg(Number(e.target.value) as 1 | 2)}><option value={1}>일차식 (속도)</option><option value={2}>이차식 (가속도)</option></select></div>
       <Graph pts={pts} fit={fit} range={range} now={frame / clip.fps} label={`${w.tracks[track]?.name} ${axis ? 'y' : 'x'} (m)`} />
       <div className="btns range"><button className="btn small" onClick={() => { setFrom(frame); if (frame > to) setTo(clip.frames.length - 1); }}>지금부터</button><button className="btn small" onClick={() => { setTo(frame); if (frame < from) setFrom(0); }}>지금까지</button><span>{from}–{to}번 프레임, 점 {sel.length}개</span></div>
-      {fit && val !== null && <p className="film-val" data-testid="fit">{deg === 1 ? '기울기(속도)' : '가속도'} <b>{fmt(val, deg === 1 ? 'm/s' : 'm/s²', 3)}</b> ± {fmt(se, '', 2)}</p>}
+      {pair.some(Boolean) && <><p>{deg === 1 ? '기울기(속도)' : '가속도'}와 넣을 칸</p>{pair.map((f, k) => <div key={k} className="film-val" data-testid={`fit-${k ? 'y' : 'x'}`}><span>{k ? 'y' : 'x'}</span><b>{fmt(value(f), deg === 1 ? 'm/s' : 'm/s²', 3)}</b><small>± {fmt(error(f), '', 2)}</small>{fits.length > 0 && <select aria-label={`${k ? 'y' : 'x'} 값을 넣을 칸`} value={into[k]} onChange={e => setCol({ ...into, [k]: e.target.value })}><option value="">넣지 않음</option>{fits.map(c => <option key={c.id} value={c.id}>{c.label}{w.row[c.id] ? ` (${w.row[c.id]})` : ''}</option>)}</select>}</div>)}</>}
       {bent && <p className="note warn">점들이 {deg === 1 ? '직선' : '곡선'}에서 벗어났습니다. 멈춰 있을 때나 충돌한 순간이 구간에 섞였는지 확인하세요.</p>}
-      {fit && (fits.length ? <div className="btns"><select aria-label="넣을 칸" value={into} onChange={e => setCol(e.target.value)}>{fits.map(c => <option key={c.id} value={c.id}>{c.label}{w.row[c.id] ? ` (${w.row[c.id]})` : ''}</option>)}</select><button className="btn small primary" onClick={put}>칸에 넣기</button></div> : <p className="note">이 표에는 {deg === 1 ? '속도' : '가속도'}를 적는 칸이 없습니다. 값을 보고 직접 계산에 쓰세요.</p>)}</>}</section>
+      {pair.some(Boolean) && (fits.length ? <button className="btn small primary put" disabled={!into[0] && !into[1]} onClick={put}>표의 칸에 넣기</button> : <p className="note">이 표에는 {deg === 1 ? '속도' : '가속도'}를 적는 칸이 없습니다. 값을 보고 직접 계산에 쓰세요.</p>)}</>}</section>
     <section><h3>5. 표에 저장</h3><RowForm x={x} row={w.row} set={row => set({ ...w, row })} auto={auto} save={save} /></section>
   </div>;
 }

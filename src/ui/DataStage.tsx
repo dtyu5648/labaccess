@@ -8,6 +8,8 @@ import type { Update } from './Lab';
 
 export type Kind = Dataset['kind'];
 export const KIND: Record<Kind, string> = { measured: '실측값', virtual: '가상 측정값', test: '시험용 가상 데이터' };
+/** 저장 알림에서 넘어왔으면 그 데이터 종류를 한 번만 먼저 보여 준다. */
+export const asked = (): Kind | null => { const k = sessionStorage.getItem('la-kind') as Kind | null; if (k) setTimeout(() => sessionStorage.removeItem('la-kind')); return k && k in KIND ? k : null; };
 export const dataOf = (s: Session, run: string, k: Kind): Dataset => s.data[run]?.[k] ?? { kind: k, name: KIND[k], rows: [], log: [] };
 export const putData = (s: Session, run: string, d: Dataset): Session => ({ ...s, data: { ...s.data, [run]: { ...s.data[run], [d.kind]: d } } });
 export function KindTabs({ session, run, kind, set }: { session: Session; run: string; kind: Kind; set: (k: Kind) => void }) {
@@ -19,7 +21,7 @@ export const seriesOf = (x: Experiment, d: Dataset, out: Record<string, string> 
 export const colOf = (x: Experiment, id: string) => x.columns.find(c => c.id === id) ?? x.derived!.find(c => c.id === id)!;
 
 export function DataStage({ pkg, session, update, run, x }: { pkg: Pkg; session: Session; update: Update; run: string; x: Experiment }) {
-  const [kind, setKind] = useState<Kind>('measured'), d = dataOf(session, run, kind), file = useRef<HTMLInputElement>(null);
+  const [kind, setKind] = useState<Kind>(() => asked() ?? 'measured'), d = dataOf(session, run, kind), file = useRef<HTMLInputElement>(null);
   const [imp, setImp] = useState<{ name: string; text: string; head: string[]; body: string[][]; map: Record<string, Mapping>; to: Kind } | null>(null), [msg, setMsg] = useState('');
   const save = (n: Dataset) => update(s => putData(s, run, n));
   const samples = useMemo(() => Object.keys(pkg.files).filter(f => /^assets\/.*\.csv$/i.test(f) && (!pkg.experiment.runs || f.includes(run))), [pkg, run]);

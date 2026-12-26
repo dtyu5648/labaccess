@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { csv, download, fmt, derive } from '../core/data';
 import { designNote, mustX, exitCheck, screen, STATUS_LABEL, type Report, type Status } from '../core/exit';
 import type { DesignResult, FitResult } from '../core/types';
 import { Chart } from './Chart';
-import { colOf, dataOf, KIND, KindTabs, seriesOf, type Kind } from './DataStage';
+import { asked, colOf, dataOf, KIND, KindTabs, seriesOf, type Kind } from './DataStage';
 import type { StageProps } from './Lab';
 
 const ICON: Record<Status, string> = { ok: '✓', missing: '＋', error: '!', check: '?', unknown: '–' };
@@ -11,11 +11,11 @@ export const Badge = ({ s }: { s: Status }) => <span className={`badge ${s}`}><i
 
 export function CheckStage({ pkg, session, update, box, run, x, rules }: StageProps) {
   const first = (['measured', 'test', 'virtual'] as Kind[]).find(k => dataOf(session, run, k).rows.length) ?? 'measured';
-  const [kind, setKind] = useState<Kind>(first), d = dataOf(session, run, kind);
+  const [kind, setKind] = useState<Kind>(() => asked() ?? first), d = dataOf(session, run, kind);
   const [min, setMin] = useState(15), [per, setPer] = useState(2), [cap, setCap] = useState(6);
   const [res, setRes] = useState<{ report: Report; fit: FitResult | null; design: DesignResult | null } | null>(null), [err, setErr] = useState('');
   const budget = Math.max(0, Math.min(30, cap, Math.floor(min / Math.max(0.1, per))));
-  useEffect(() => { setKind(first); }, [run]);
+  const shown = useRef(run); useEffect(() => { if (shown.current !== run) { shown.current = run; setKind(first); } }, [run]);
   useEffect(() => {
     let on = true; setErr('');
     (async () => {
