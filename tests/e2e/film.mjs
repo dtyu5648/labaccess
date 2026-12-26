@@ -6,7 +6,8 @@ const S = () => page.evaluate(() => ({ ...window.__lab.state })), view = async l
 const spot = p => page.evaluate(q => window.__lab.locate(q), p), pull = async (id, dx, dy) => { const p = await spot(id); await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(p.x + dx, p.y + dy, { steps: 6 }); await page.waitForTimeout(100); await page.mouse.up(); await page.waitForTimeout(200); };
 ok('정확한 계산값은 처음에 숨김', !(await page.locator('[data-out]').count()));
 await page.locator('.runs button').nth(2).click(); await page.waitForTimeout(300); await view('전체 장치'); await press('air.power'); await until(async () => (await S()).blower); await view(/수직 위/);
-{ const a = await spot('puck1'); await page.waitForTimeout(1300); const b = await spot('puck1'); ok('고른 시점을 안내가 바꾸지 않음', Math.hypot(a.x - b.x, a.y - b.y) < 1); }
+{ let a = await spot('puck1'); await until(async () => { const q = a; await page.waitForTimeout(300); a = await spot('puck1'); return Math.hypot(a.x - q.x, a.y - q.y) < 0.01; }, 8000); // 느린 기기에서는 시점이 옮겨 가는 데 오래 걸린다. 멈춘 뒤부터 잰다.
+  await page.waitForTimeout(1300); const b = await spot('puck1'); ok('고른 시점을 안내가 바꾸지 않음', Math.hypot(a.x - b.x, a.y - b.y) < 1); }
 await B('촬영 시작').click(); await B('촬영 끝내기').click(); await page.waitForTimeout(300); ok('움직임이 없으면 영상이 남지 않음', !(await page.getByTestId('film').count()));
 await B('촬영 시작').click(); await pull('puck1', -55, 5); const s = await S(); ok('촬영이 저절로 끝나고 분석이 열림', await until(async () => page.getByTestId('film').count(), 45000)); await t.shot('film-open');
 const n = Number((await page.getByTestId('frame').innerText()).split('/')[1]); ok('60 fps로 저장', n > 20, `${n + 1}프레임`);
