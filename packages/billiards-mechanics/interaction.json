@@ -233,7 +233,7 @@
     {
       "id": "g8",
       "text": "첫 충돌의 속도 성분과 저울에서 읽은 질량을 표에 저장하세요.",
-      "hint": "IV에서는 영상으로 질량을 추정한 뒤 저울에서 밀봉 원판의 질량을 확인하세요.",
+      "hint": "III에서는 산란각 합을 90°와 비교합니다. IV에서는 추정 후 밀봉 원판을 저울에서 확인하고, V에서는 철선 법선 기준의 입사각과 반사각을 비교하세요.",
       "done": "recorded() >= 1",
       "view": "all"
     }
@@ -257,7 +257,7 @@
     {
       "when": "playing && airReady && ringsReady && speed1 < 0.1",
       "level": "warn",
-      "text": "다시 놓은 뒤 원판 1을 더 많이 당겨 0.10 m/s 이상으로 출발시키세요."
+      "text": "다시 놓은 뒤 원판 1을 약 1 cm 이상 당겨 출발시키세요."
     },
     {
       "when": "playing && canRun && (mode == 'equal' || mode == 'unequal' || mode == 'unknown') && speed2 == 0",

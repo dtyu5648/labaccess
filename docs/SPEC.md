@@ -77,7 +77,7 @@
 
 ### 식
 
-`runWhen`, `expr`, `done`, `when`, 규칙의 `min`·`max`·`center`에 씁니다. 숫자, 이름, `'문자열'`, `+ - * / ^`, 비교 `== != < > <= >=`, `&& || !`, 괄호와 함수 `abs sqrt log10 ln exp sin cos tan min max round pow`만 됩니다. JavaScript 문법은 쓸 수 없습니다.
+`runWhen`, `expr`, `done`, `when`, 규칙의 `min`·`max`·`center`에 씁니다. 숫자, 이름, `'문자열'`, `+ - * / ^`, 비교 `== != < > <= >=`, `&& || !`, 괄호와 함수 `abs sqrt log10 ln exp sin cos tan asin acos atan2 min max round pow`만 됩니다. 각은 라디안입니다. `acos`와 `asin`에는 `min(1, max(-1, …))`로 범위를 지켜 넣으세요. JavaScript 문법은 쓸 수 없습니다.
 
 ## 4. scene.json
 

@@ -1,11 +1,11 @@
 {
   "spec": "labaccess/1",
   "id": "billiards-mechanics",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "title": "당구의 역학",
   "field": "물리",
   "modelType": "approx",
   "summary": "공기 테이블에서 원판과 철선의 충돌을 관찰하고 플랫폼 영상 분석에서 구한 속도로 운동량과 에너지를 비교합니다.",
   "generator": "Codex (ChatGPT Edu)",
-  "notice": "플랫폼 영상 분석에서 10 cm 자를 보정하고, 원판 질량과 첫 충돌 전후의 속도 성분을 표에 적습니다."
+  "notice": "측정 I–V를 지원합니다. 영상에서 10 cm를 보정하고 첫 충돌 전후 속도 성분을 기록해 운동량, 에너지, 각도를 비교합니다."
 }

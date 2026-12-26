@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { defaults } from '../src/core/control';
+import { derive } from '../src/core/data';
 import { load, runner } from './helpers';
 
 // ChatGPT Edu가 만든 패키지를 패키지 밖에서 검사한다. 위치의 차분과 따로 만든 수치 적분으로 비교한다.
@@ -41,4 +42,17 @@ test('당구의 역학: 어느 방향으로 놓아도 겹치거나 테이블을 
     for (let t = 0; t < 4; t += 0.1) { const o = await at(t); for (const [k, l] of [['pos1X', W], ['pos1Y', H], ['pos2X', W], ['pos2Y', H]] as const) if (o[k] !== null) expect(Math.abs(o[k])).toBeLessThanOrEqual(l + 1e-8); if (o.pos2X !== null) expect(Math.hypot(o.pos1X - o.pos2X, o.pos1Y - o.pos2Y)).toBeGreaterThan(0.06 - 1e-8); }
   }
   expect(missed).toBeGreaterThan(20); expect(long).toBeGreaterThan(20);
+});
+test('당구의 역학: 표가 계산하는 변화율, 각도, 반발계수, 미지 질량을 따로 계산한 값과 비교', () => {
+  const rnd = (() => { let s = 7; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; })(), deg = (c: number) => (Math.acos(Math.min(1, Math.max(-1, c))) * 180) / Math.PI;
+  for (let i = 0; i < 400; i++) {
+    const r = Object.fromEntries(['u1x', 'u1y', 'u2x', 'u2y', 'v1x', 'v1y', 'v2x', 'v2y'].map(k => [k, 2 * rnd() - 1])), q: Record<string, number> = { ...r, m1: 0.05, m2: 0.06, trial: 1, launchSetting: 0.5 };
+    if (i % 4 === 0) { q.v2x = -q.v1x * 1.3; q.v2y = -q.v1y * 1.3; } if (i % 4 === 1) { q.v2x = q.v1x; q.v2y = q.v1y; }
+    q.u1x = Math.abs(q.u1x); q.v1x = i % 2 ? -Math.abs(q.v1x) : q.v1x;
+    const d = derive(p.experiment, { id: '', raw: '', values: q }), K = (a: string) => 0.05 * (q[`${a}1x`] ** 2 + q[`${a}1y`] ** 2) + 0.06 * (q[`${a}2x`] ** 2 + q[`${a}2y`] ** 2), P = (a: string, k: string) => 0.05 * q[`${a}1${k}`] + 0.06 * q[`${a}2${k}`], u = Math.hypot(q.u1x, q.u1y), v = Math.hypot(q.v1x, q.v1y), w = Math.hypot(q.v2x, q.v2y);
+    const want: Record<string, number> = { energyChangePct: 100 * (K('v') / K('u') - 1), pxChangePct: 100 * (P('v', 'x') / P('u', 'x') - 1), pyChangePct: 100 * (P('v', 'y') / P('u', 'y') - 1), scatterDeg: deg((q.v1x * q.v2x + q.v1y * q.v2y) / v / w), wallSpeedRatio: v / u, wallRestitution: -q.v1x / q.u1x };
+    if (i % 2) { want.wallIncidenceDeg = deg(q.u1x / u); want.wallReflectionDeg = deg(-q.v1x / v); }
+    if (Math.abs(q.v2x - q.u2x) > 0.021) want.massFromx = (0.05 * (q.u1x - q.v1x)) / (q.v2x - q.u2x);
+    for (const [k, x] of Object.entries(want)) expect(Math.abs(d[k]! - x) / Math.max(1, Math.abs(x)), `${k} ${i} ${d[k]} ${x}`).toBeLessThan(k.endsWith('Deg') ? 0.02 : 1e-6);
+  }
 });

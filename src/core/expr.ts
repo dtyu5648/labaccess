@@ -2,7 +2,7 @@
 type Env = { vars: Record<string, unknown>; fns?: Record<string, (...a: any[]) => unknown> };
 type Node = (e: Env) => any;
 const FN: Record<string, (...a: number[]) => number> = {
-  abs: Math.abs, sqrt: Math.sqrt, log10: Math.log10, ln: Math.log, exp: Math.exp, sin: Math.sin, cos: Math.cos,
+  abs: Math.abs, sqrt: Math.sqrt, log10: Math.log10, ln: Math.log, exp: Math.exp, sin: Math.sin, cos: Math.cos, asin: Math.asin, acos: Math.acos, atan2: Math.atan2,
   tan: Math.tan, min: Math.min, max: Math.max, round: Math.round, pow: Math.pow,
 };
 const TOKEN = /\s*(?:(\d+\.?\d*(?:[eE][+-]?\d+)?|\.\d+)|([A-Za-z_가-힣][\w.가-힣]*)|'([^']*)'|(<=|>=|==|!=|&&|\|\||[-+*/^()<>!,]))/y;
