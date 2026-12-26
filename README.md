@@ -25,8 +25,8 @@ npm run e2e                      # dist를 실제 브라우저로 조작하는 �
 
 ## 누가 만들었나
 
-- 플랫폼과 기본 실험 3개: Claude Code
-- 매뉴얼에서 만든 새 실험 패키지: ChatGPT Edu. 각 패키지의 `manifest.json` `generator`에 만든 도구를 적습니다.
+- 플랫폼, 전류가 만드는 자기장, 개발용 견본(RLC, 물의 냉각): Claude Code
+- 매뉴얼에서 만든 실험 패키지(당구의 역학): ChatGPT Edu. Claude Code가 시험하고 고칠 점을 알려 주면 ChatGPT Edu가 고쳤습니다. 각 패키지의 `manifest.json` `generator`에 만든 도구를 적습니다.
 
 ## 문서
 

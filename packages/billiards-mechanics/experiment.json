@@ -1,0 +1,930 @@
+{
+  "objectives": [
+    {
+      "id": "equal",
+      "text": "두 원판을 움직인다. 같은 질량을 맞추고 운동량과 병진 운동에너지를 각각 비교한다.",
+      "source": "6쪽 실험 노트 측정 I"
+    },
+    {
+      "id": "unequal",
+      "text": "두 원판을 움직인다. 서로 다른 질량을 맞추고 운동량과 병진 운동에너지를 각각 비교한다.",
+      "source": "6–7쪽 실험 노트 측정 II"
+    },
+    {
+      "id": "stationary",
+      "text": "같은 질량의 원판 2를 정지시킨다. 충돌 뒤 두 속도 벡터의 코사인을 0과 비교한다.",
+      "source": "7쪽 실험 노트 측정 III"
+    },
+    {
+      "id": "unknown",
+      "text": "밀봉된 원판 2의 질량을 속도로 먼저 추정한다. 충돌 뒤 저울을 눌러 비교 질량을 확인한다.",
+      "source": "7–8쪽 실험 노트 측정 IV"
+    },
+    {
+      "id": "wall",
+      "text": "원판 1만 사용한다. x축은 철선을 향하는 법선, y축은 철선과 평행하게 정한다.",
+      "source": "8쪽 실험 노트 측정 V"
+    }
+  ],
+  "background": "공기 테이블 위에서 원판 중심을 추적해 충돌 전후의 운동량과 병진 운동에너지를 비교한다. 가상 장면과 실제 Tracker 측정값을 모두 이용할 수 있다.",
+  "variables": [
+    {
+      "id": "mode",
+      "type": "choice",
+      "label": "가상 충돌 배치",
+      "group": "모델 조건",
+      "values": [
+        {
+          "value": "equal",
+          "label": "측정 I. 같은 질량"
+        },
+        {
+          "value": "unequal",
+          "label": "측정 II. 다른 질량"
+        },
+        {
+          "value": "stationary",
+          "label": "측정 III. 정지 원판"
+        },
+        {
+          "value": "unknown",
+          "label": "측정 IV. 미지 질량"
+        },
+        {
+          "value": "wall",
+          "label": "측정 V. 철선 충돌"
+        }
+      ],
+      "default": "equal"
+    },
+    {
+      "id": "blower",
+      "label": "송풍 전원",
+      "type": "toggle",
+      "default": false,
+      "group": "공기 테이블"
+    },
+    {
+      "id": "playing",
+      "label": "재생 / 초기화",
+      "type": "toggle",
+      "default": false,
+      "group": "공기 테이블"
+    },
+    {
+      "id": "weigh",
+      "label": "질량 확인",
+      "type": "toggle",
+      "default": false,
+      "group": "전자저울"
+    },
+    {
+      "id": "speed1",
+      "label": "원판 1 출발 속력",
+      "unit": "m/s",
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.45,
+      "group": "모델 조건"
+    },
+    {
+      "id": "offset",
+      "label": "빗맞는 정도",
+      "unit": "",
+      "type": "number",
+      "min": -0.9,
+      "max": 0.9,
+      "step": 0.1,
+      "default": 0.5,
+      "group": "모델 조건"
+    },
+    {
+      "id": "wallAngle",
+      "label": "철선 법선 기준 입사각",
+      "unit": "°",
+      "type": "number",
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "default": 30,
+      "group": "모델 조건"
+    },
+    {
+      "id": "diskE",
+      "label": "원판 사이 법선 반발계수",
+      "unit": "",
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 1,
+      "group": "모델 조건"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "elapsed",
+      "label": "경과 시간",
+      "unit": "s",
+      "digits": 3
+    },
+    {
+      "id": "impactTime",
+      "label": "충돌 시각",
+      "unit": "s",
+      "digits": 3
+    },
+    {
+      "id": "pos1X",
+      "label": "원판 1의 x 위치",
+      "unit": "m",
+      "digits": 3
+    },
+    {
+      "id": "pos1Y",
+      "label": "원판 1의 y 위치",
+      "unit": "m",
+      "digits": 3
+    },
+    {
+      "id": "pos2X",
+      "label": "원판 2의 x 위치",
+      "unit": "m",
+      "digits": 3
+    },
+    {
+      "id": "pos2Y",
+      "label": "원판 2의 y 위치",
+      "unit": "m",
+      "digits": 3
+    },
+    {
+      "id": "hoseReady",
+      "label": "호스 연결"
+    },
+    {
+      "id": "airReady",
+      "label": "공기 공급"
+    },
+    {
+      "id": "ringsReady",
+      "label": "질량 설정 확인"
+    },
+    {
+      "id": "canRun",
+      "label": "촬영 가능"
+    },
+    {
+      "id": "hasHit",
+      "label": "충돌 확인"
+    },
+    {
+      "id": "finished",
+      "label": "가상 촬영 종료"
+    },
+    {
+      "id": "revealed",
+      "label": "가상 저울 표시"
+    }
+  ],
+  "clock": {
+    "runWhen": "playing && canRun && !finished",
+    "resetOn": [
+      "playing",
+      "mode",
+      "blower",
+      "speed1",
+      "offset",
+      "wallAngle",
+      "diskE"
+    ]
+  },
+  "procedure": [
+    {
+      "id": "p1",
+      "text": "장치를 수평으로 맞추고 송풍기 호스를 연결한다. 원판 중심 스티커를 확인한다. Tracker의 기준 길이는 자나 직접 잰 모서리 길이로 보정한다.",
+      "source": "3쪽 실험 방법 A"
+    },
+    {
+      "id": "p2",
+      "text": "실험을 선택하고 원판 윗면에 고리를 직접 놓아 질량을 맞춘다. 원판과 고리의 질량은 저울로 확인한다. 실제 촬영은 위에서 수직으로 하고 FHD·60 fps가 권장된다. 가상 장치는 수직 위 보기와 10 cm 기준선을 이용한다.",
+      "source": "3쪽 실험 방법 A"
+    },
+    {
+      "id": "p3",
+      "text": "충돌 전후가 담기게 촬영한다. 철선 실험은 원판 1만 쓰고 Tracker에서 x축을 철선 법선, y축을 철선과 평행하게 정한다. 입사 쪽을 +x로 잡으면 화면 추천값의 부호를 그대로 쓸 수 있다. 가상 실험은 위 보기와 기준선이 보이게 화면을 녹화한다.",
+      "source": "3–4쪽 실험 방법 B; 5쪽 실험 방법 E"
+    },
+    {
+      "id": "p4",
+      "text": "Tracker에서 프레임률과 기준 길이를 설정하고 원판 중심을 추적한다. 충돌 프레임과 두 번째 충돌은 제외한다. 충돌 직전과 직후에 각각 깨끗한 직선 구간을 고른다. 각 구간의 t–x와 t–y에 일차 추세선을 맞추고 기울기를 부호와 함께 m/s로 적는다.",
+      "source": "3–4쪽 실험 방법 B"
+    },
+    {
+      "id": "p5",
+      "text": "표의 한 줄은 충돌 한 번이다. 질량은 kg, 속도는 m/s로 입력한다. III에서도 원판 2가 정지했는지 전 구간 기울기로 확인한다. V는 원판 1을 기록한다.",
+      "source": "6–8쪽 실험 노트 측정 I–V"
+    },
+    {
+      "id": "p6",
+      "text": "IV에서는 두 축의 질량을 먼저 계산한다. 원판 2의 속도 변화가 잘 드러나는 충돌을 고른다. 가상 저울의 질량 확인 버튼은 충돌 장면이 끝난 뒤 사용한다. 저울값을 m2 열에 적고 추정값과 비교한다.",
+      "source": "5쪽 실험 방법 D; 7–8쪽 실험 노트 측정 IV"
+    },
+    {
+      "id": "p7",
+      "text": "I·II는 x·y 총운동량과 에너지 비를 비교한다. III는 산란 코사인을 0과 비교한다. V는 에너지 비와 입사·반사 코사인을 비교한다. 철선의 법선 반발계수를 추정할 때는 철선 조건을 고정하고 다른 입사 속도에서 측정한다.",
+      "source": "10–12쪽 배경 이론 식 (1)–(10); 13–14쪽 배경 이론 식 (11)–(15)"
+    }
+  ],
+  "columns": [
+    {
+      "id": "u1x",
+      "label": "원판 1 충돌 전 x 속도",
+      "role": "condition",
+      "unit": "m/s",
+      "required": true,
+      "altUnits": {
+        "cm/s": 0.01,
+        "mm/s": 0.001
+      }
+    },
+    {
+      "id": "launchSetting",
+      "label": "가상 출발 속력 설정",
+      "role": "condition",
+      "unit": "m/s",
+      "altUnits": {
+        "cm/s": 0.01,
+        "mm/s": 0.001
+      },
+      "record": "speed1"
+    },
+    {
+      "id": "trial",
+      "label": "충돌 회차",
+      "role": "trial"
+    },
+    {
+      "id": "m1",
+      "label": "원판 1 질량",
+      "role": "measured",
+      "unit": "kg",
+      "required": true,
+      "altUnits": {
+        "g": 0.001
+      }
+    },
+    {
+      "id": "m2",
+      "label": "원판 2 저울 질량",
+      "role": "measured",
+      "unit": "kg",
+      "altUnits": {
+        "g": 0.001
+      },
+      "runs": [
+        "equal",
+        "unequal",
+        "stationary",
+        "unknown"
+      ]
+    },
+    {
+      "id": "u1y",
+      "label": "원판 1 충돌 전 y 속도",
+      "role": "measured",
+      "unit": "m/s",
+      "required": true,
+      "altUnits": {
+        "cm/s": 0.01,
+        "mm/s": 0.001
+      }
+    },
+    {
+      "id": "v1x",
+      "label": "원판 1 충돌 후 x 속도",
+      "role": "measured",
+      "unit": "m/s",
+      "required": true,
+      "altUnits": {
+        "cm/s": 0.01,
+        "mm/s": 0.001
+      }
+    },
+    {
+      "id": "v1y",
+      "label": "원판 1 충돌 후 y 속도",
+      "role": "measured",
+      "unit": "m/s",
+      "required": true,
+      "altUnits": {
+        "cm/s": 0.01,
+        "mm/s": 0.001
+      }
+    },
+    {
+      "id": "u2x",
+      "label": "원판 2 충돌 전 x 속도",
+      "role": "measured",
+      "unit": "m/s",
+      "altUnits": {
+        "cm/s": 0.01,
+        "mm/s": 0.001
+      },
+      "runs": [
+        "equal",
+        "unequal",
+        "stationary",
+        "unknown"
+      ]
+    },
+    {
+      "id": "u2y",
+      "label": "원판 2 충돌 전 y 속도",
+      "role": "measured",
+      "unit": "m/s",
+      "altUnits": {
+        "cm/s": 0.01,
+        "mm/s": 0.001
+      },
+      "runs": [
+        "equal",
+        "unequal",
+        "stationary",
+        "unknown"
+      ]
+    },
+    {
+      "id": "v2x",
+      "label": "원판 2 충돌 후 x 속도",
+      "role": "measured",
+      "unit": "m/s",
+      "altUnits": {
+        "cm/s": 0.01,
+        "mm/s": 0.001
+      },
+      "runs": [
+        "equal",
+        "unequal",
+        "stationary",
+        "unknown"
+      ]
+    },
+    {
+      "id": "v2y",
+      "label": "원판 2 충돌 후 y 속도",
+      "role": "measured",
+      "unit": "m/s",
+      "altUnits": {
+        "cm/s": 0.01,
+        "mm/s": 0.001
+      },
+      "runs": [
+        "equal",
+        "unequal",
+        "stationary",
+        "unknown"
+      ]
+    }
+  ],
+  "derived": [
+    {
+      "id": "p1BeforeX",
+      "label": "원판 1 충돌 전 x 운동량",
+      "expr": "m1*u1x",
+      "unit": "kg·m/s",
+      "runs": [
+        "equal",
+        "unequal",
+        "stationary",
+        "unknown"
+      ]
+    },
+    {
+      "id": "p1BeforeY",
+      "label": "원판 1 충돌 전 y 운동량",
+      "expr": "m1*u1y",
+      "unit": "kg·m/s",
+      "runs": [
+        "equal",
+        "unequal",
+        "stationary",
+        "unknown"
+      ]
+    },
+    {
+      "id": "p1AfterX",
+      "label": "원판 1 충돌 후 x 운동량",
+      "expr": "m1*v1x",
+      "unit": "kg·m/s",
+      "runs": [
+        "equal",
+        "unequal",
+        "stationary",
+        "unknown"
+      ]
+    },
+    {
+      "id": "p1AfterY",
+      "label": "원판 1 충돌 후 y 운동량",
+      "expr": "m1*v1y",
+      "unit": "kg·m/s",
+      "runs": [
+        "equal",
+        "unequal",
+        "stationary",
+        "unknown"
+      ]
+    },
+    {
+      "id": "pBeforeX",
+      "label": "두 원판 충돌 전 x 총운동량",
+      "expr": "p1BeforeX + m2*u2x",
+      "unit": "kg·m/s",
+      "runs": [
+        "equal",
+        "unequal",
+        "stationary",
+        "unknown"
+      ]
+    },
+    {
+      "id": "pBeforeY",
+      "label": "두 원판 충돌 전 y 총운동량",
+      "expr": "p1BeforeY + m2*u2y",
+      "unit": "kg·m/s",
+      "runs": [
+        "equal",
+        "unequal",
+        "stationary",
+        "unknown"
+      ]
+    },
+    {
+      "id": "pAfterX",
+      "label": "두 원판 충돌 후 x 총운동량",
+      "expr": "p1AfterX + m2*v2x",
+      "unit": "kg·m/s",
+      "runs": [
+        "equal",
+        "unequal",
+        "stationary",
+        "unknown"
+      ]
+    },
+    {
+      "id": "pAfterY",
+      "label": "두 원판 충돌 후 y 총운동량",
+      "expr": "p1AfterY + m2*v2y",
+      "unit": "kg·m/s",
+      "runs": [
+        "equal",
+        "unequal",
+        "stationary",
+        "unknown"
+      ]
+    },
+    {
+      "id": "deltaPX",
+      "label": "두 원판 x 총운동량 변화량",
+      "expr": "pAfterX - pBeforeX",
+      "unit": "kg·m/s",
+      "runs": [
+        "equal",
+        "unequal",
+        "stationary",
+        "unknown"
+      ]
+    },
+    {
+      "id": "deltaPY",
+      "label": "두 원판 y 총운동량 변화량",
+      "expr": "pAfterY - pBeforeY",
+      "unit": "kg·m/s",
+      "runs": [
+        "equal",
+        "unequal",
+        "stationary",
+        "unknown"
+      ]
+    },
+    {
+      "id": "k1Before",
+      "label": "원판 1 충돌 전 병진 운동에너지",
+      "expr": "0.5*m1*(u1x^2 + u1y^2)",
+      "unit": "J"
+    },
+    {
+      "id": "k1After",
+      "label": "원판 1 충돌 후 병진 운동에너지",
+      "expr": "0.5*m1*(v1x^2 + v1y^2)",
+      "unit": "J"
+    },
+    {
+      "id": "kBefore",
+      "label": "두 원판 충돌 전 총 병진 운동에너지",
+      "expr": "k1Before + 0.5*m2*(u2x^2 + u2y^2)",
+      "unit": "J",
+      "runs": [
+        "equal",
+        "unequal",
+        "stationary",
+        "unknown"
+      ]
+    },
+    {
+      "id": "kAfter",
+      "label": "두 원판 충돌 후 총 병진 운동에너지",
+      "expr": "k1After + 0.5*m2*(v2x^2 + v2y^2)",
+      "unit": "J",
+      "runs": [
+        "equal",
+        "unequal",
+        "stationary",
+        "unknown"
+      ]
+    },
+    {
+      "id": "fPair",
+      "label": "두 원판 병진 에너지 비",
+      "expr": "kAfter/kBefore",
+      "runs": [
+        "equal",
+        "unequal",
+        "stationary",
+        "unknown"
+      ]
+    },
+    {
+      "id": "fWall",
+      "label": "원판 1 병진 에너지 비",
+      "expr": "k1After/k1Before",
+      "runs": [
+        "wall"
+      ]
+    },
+    {
+      "id": "speedIn1",
+      "label": "원판 1 충돌 전 속력",
+      "expr": "sqrt(u1x^2 + u1y^2)",
+      "unit": "m/s",
+      "runs": [
+        "wall"
+      ]
+    },
+    {
+      "id": "speedOut1",
+      "label": "원판 1 충돌 후 속력",
+      "expr": "sqrt(v1x^2 + v1y^2)",
+      "unit": "m/s",
+      "runs": [
+        "stationary",
+        "wall"
+      ]
+    },
+    {
+      "id": "speedOut2",
+      "label": "원판 2 충돌 후 속력",
+      "expr": "sqrt(v2x^2 + v2y^2)",
+      "unit": "m/s",
+      "runs": [
+        "stationary"
+      ]
+    },
+    {
+      "id": "cosScatter",
+      "label": "두 산란 방향 사이 코사인",
+      "expr": "(v1x*v2x+v1y*v2y)/(speedOut1*speedOut2)",
+      "runs": [
+        "stationary"
+      ]
+    },
+    {
+      "id": "cosIncidence",
+      "label": "철선 입사각 코사인",
+      "expr": "abs(u1x)/speedIn1",
+      "runs": [
+        "wall"
+      ]
+    },
+    {
+      "id": "cosReflection",
+      "label": "철선 반사각 코사인",
+      "expr": "abs(v1x)/speedOut1",
+      "runs": [
+        "wall"
+      ]
+    },
+    {
+      "id": "dv2x",
+      "label": "원판 2의 x 속도 변화",
+      "expr": "v2x-u2x",
+      "unit": "m/s",
+      "runs": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "massAxisx",
+      "label": "x축 속도 변화 기준 충족 여부 (1 충족, 0 재측정)",
+      "expr": "round(min(1,abs(dv2x)/0.04))",
+      "runs": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "massFromx",
+      "label": "x축 미지 질량 추정",
+      "expr": "m1*(u1x-v1x)/dv2x",
+      "unit": "kg",
+      "runs": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "dv2y",
+      "label": "원판 2의 y 속도 변화",
+      "expr": "v2y-u2y",
+      "unit": "m/s",
+      "runs": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "massAxisy",
+      "label": "y축 속도 변화 기준 충족 여부 (1 충족, 0 재측정)",
+      "expr": "round(min(1,abs(dv2y)/0.04))",
+      "runs": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "massFromy",
+      "label": "y축 미지 질량 추정",
+      "expr": "m1*(u1y-v1y)/dv2y",
+      "unit": "kg",
+      "runs": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "massEstimate",
+      "label": "두 축의 평균 미지 질량",
+      "expr": "(massFromx+massFromy)/2",
+      "unit": "kg",
+      "runs": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "massErrorPct",
+      "label": "추정 질량의 절대 상대오차",
+      "expr": "100*abs(massEstimate-m2)/m2",
+      "unit": "%",
+      "runs": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "pBeforeMagnitude",
+      "label": "충돌 전 총운동량 크기",
+      "expr": "sqrt(pBeforeX^2+pBeforeY^2)",
+      "runs": [
+        "equal",
+        "unequal",
+        "stationary",
+        "unknown"
+      ],
+      "unit": "kg·m/s"
+    },
+    {
+      "id": "pAfterMagnitude",
+      "label": "충돌 후 총운동량 크기",
+      "expr": "sqrt(pAfterX^2+pAfterY^2)",
+      "runs": [
+        "equal",
+        "unequal",
+        "stationary",
+        "unknown"
+      ],
+      "unit": "kg·m/s"
+    },
+    {
+      "id": "momentumRelativeChange",
+      "label": "총운동량 상대 변화",
+      "expr": "sqrt(deltaPX^2+deltaPY^2)/(m1*sqrt(u1x^2+u1y^2)+m2*sqrt(u2x^2+u2y^2))",
+      "runs": [
+        "equal",
+        "unequal",
+        "stationary",
+        "unknown"
+      ]
+    },
+    {
+      "id": "momentumUncertaintyMultiple",
+      "label": "총운동량 상대 변화의 표준불확도 배수",
+      "expr": "momentumRelativeChange/(sqrt(4*0.01^2*(m1^2+m2^2)+0.001^2*((v1x-u1x)^2+(v1y-u1y)^2+(v2x-u2x)^2+(v2y-u2y)^2))/(m1*sqrt(u1x^2+u1y^2)+m2*sqrt(u2x^2+u2y^2)))",
+      "runs": [
+        "equal",
+        "unequal",
+        "stationary",
+        "unknown"
+      ]
+    },
+    {
+      "id": "wallDirectionRatio",
+      "label": "철선 법선 속도 비 (충돌 후/전)",
+      "expr": "v1x/u1x",
+      "runs": [
+        "wall"
+      ]
+    },
+    {
+      "id": "wallNormalSpeed",
+      "label": "입사 법선 속력",
+      "expr": "abs(u1x)",
+      "runs": [
+        "wall"
+      ],
+      "unit": "m/s"
+    }
+  ],
+  "plot": {
+    "x": "u1x",
+    "y": "v1x",
+    "xScale": "linear"
+  },
+  "runs": [
+    {
+      "id": "equal",
+      "label": "측정 I. 같은 질량",
+      "preset": "equal",
+      "state": {
+        "mode": "equal",
+        "playing": false,
+        "weigh": false
+      },
+      "note": "두 원판을 움직인다. 같은 질량을 맞추고 운동량과 병진 운동에너지를 각각 비교한다.",
+      "plot": {
+        "x": "pBeforeMagnitude",
+        "y": "pAfterMagnitude",
+        "xScale": "linear"
+      }
+    },
+    {
+      "id": "unequal",
+      "label": "측정 II. 다른 질량",
+      "preset": "unequal",
+      "state": {
+        "mode": "unequal",
+        "playing": false,
+        "weigh": false
+      },
+      "note": "두 원판을 움직인다. 서로 다른 질량을 맞추고 운동량과 병진 운동에너지를 각각 비교한다.",
+      "plot": {
+        "x": "pBeforeMagnitude",
+        "y": "pAfterMagnitude",
+        "xScale": "linear"
+      }
+    },
+    {
+      "id": "stationary",
+      "label": "측정 III. 정지 원판",
+      "preset": "stationary",
+      "state": {
+        "mode": "stationary",
+        "playing": false,
+        "weigh": false
+      },
+      "note": "같은 질량의 원판 2를 정지시킨다. 충돌 뒤 두 속도 벡터의 코사인을 0과 비교한다.",
+      "plot": {
+        "x": "pBeforeMagnitude",
+        "y": "pAfterMagnitude",
+        "xScale": "linear"
+      }
+    },
+    {
+      "id": "unknown",
+      "label": "측정 IV. 미지 질량",
+      "preset": "unknown",
+      "state": {
+        "mode": "unknown",
+        "playing": false,
+        "weigh": false
+      },
+      "note": "밀봉된 원판 2의 질량을 속도로 먼저 추정한다. 충돌 뒤 저울을 눌러 비교 질량을 확인한다.",
+      "plot": {
+        "x": "pBeforeMagnitude",
+        "y": "pAfterMagnitude",
+        "xScale": "linear"
+      }
+    },
+    {
+      "id": "wall",
+      "label": "측정 V. 철선 충돌",
+      "preset": "wall",
+      "state": {
+        "mode": "wall",
+        "playing": false,
+        "weigh": false
+      },
+      "note": "원판 1만 사용한다. x축은 철선의 법선, y축은 철선과 평행하게 정한다. 입사 방향을 +x로 두면 양수로 표시되는 추천값을 바로 쓸 수 있다.",
+      "analysis": {
+        "x": "u1x",
+        "y": "v1x",
+        "parameters": [
+          {
+            "id": "eWall",
+            "label": "철선의 법선 반발계수",
+            "unit": "",
+            "init": 0.7,
+            "min": 0,
+            "max": 1,
+            "priorRel": 0.4
+          }
+        ],
+        "targets": [
+          {
+            "id": "eWall",
+            "label": "철선의 법선 반발계수",
+            "unit": "",
+            "relSE": 0.1,
+            "goal": "wall"
+          }
+        ],
+        "absNoise": 0.01,
+        "candidates": {
+          "min": 0.05,
+          "max": 1,
+          "count": 20,
+          "scale": "linear",
+          "round": 0.05
+        }
+      },
+      "plot": {
+        "x": "u1x",
+        "y": "v1x",
+        "xScale": "linear"
+      }
+    }
+  ],
+  "model": {
+    "formulas": [
+      {
+        "text": "p = m·v, K = ½m·|v|²",
+        "note": "운동량의 두 성분과 병진 운동에너지를 기록값에서 계산한다."
+      },
+      {
+        "text": "f = K후 / K전",
+        "note": "두 원판의 에너지에는 각각의 질량을 사용한다. 원문의 식 (10) 분모의 두 번째 질량 표기를 바로잡았다."
+      },
+      {
+        "text": "cos φ = (v₁·v₂) / (|v₁| |v₂|)",
+        "note": "두 속도가 모두 있을 때 직각은 코사인 0이다."
+      },
+      {
+        "text": "m₂ = m₁(u₁ − v₁) / (v₂ − u₂)",
+        "note": "각 좌표 성분에서 따로 계산하며, 속도 변화가 작은 축은 제외한다."
+      },
+      {
+        "text": "v₁x = −e·u₁x, v₁y = u₁y",
+        "note": "마찰 없는 철선의 법선 반발 근사. 전체 속력비는 √f이며 일반적으로 e와 다르다."
+      },
+      {
+        "text": "r(t) = r충돌 + (t − t충돌) · v구간",
+        "note": "충돌 앞뒤의 속도를 각각 적용한다. 원판 사이 충격량은 닿는 순간의 중심선 방향이다."
+      },
+      {
+        "text": "총운동량 상대 변화 = |P후 − P전| / (m₁|u₁| + m₂|u₂|)",
+        "note": "IV의 m₂는 저울에 표시된 원판 2 질량이다."
+      },
+      {
+        "text": "철선 법선 속도 비 = v₁x/u₁x",
+        "note": "입사·반사 방향이 반대면 음수이며 좌표축을 뒤집어도 값이 같다. 0은 법선 방향 정지다."
+      }
+    ],
+    "assumptions": [
+      "가상 치수는 상판 60×45 cm, 원판 지름 6 cm, 기준선 10 cm이다. 빈 원판 50 g, 가상 저울 표시 간격 1 g은 구현 가정이다.",
+      "가상 유효 출발 속력 0.10–1.00 m/s의 조절 간격은 0.05 m/s이다. 0–0.05 m/s는 대기 상태다. I·II·IV에서 원판 2의 출발 속력은 원판 1의 절반이다.",
+      "가상 빗맞음 비율은 −0.9~0.9에 0.1 간격, 철선 입사각은 0~60°에 5° 간격이다. III의 가상 원판 충돌은 완전 탄성이고 V의 가상 철선 반발계수는 일정하다.",
+      "Tracker에서는 전후 각 구간에 여유가 있으면 프레임을 3개 이상 사용한다. 매뉴얼은 동일 조건의 반복 횟수를 지정하지 않는다.",
+      "IV에서 축별 속도 변화 절댓값 0.02 m/s 미만은 질량 추정에 사용하지 않는다. III의 정지 확인 허용 성분은 ±0.02 m/s이다.",
+      "V의 적합 오차 가정은 속도 0.01 m/s이고, 목표 상대 표준오차는 10%이다. 작은 반사 속도를 구분하기 위한 확인 기준은 0.05 m/s이다.",
+      "기본값 (매뉴얼에 없음). 각 속도 성분의 독립 표준오차는 0.01 m/s, 저울 질량의 독립 표준오차는 한 표시 단위인 0.001 kg으로 가정한다.",
+      "기본값 (매뉴얼에 없음). 단위 점검 질량 범위 0.047–0.068 kg은 가상 원판·고리 조합 0.050–0.065 kg에 질량 표준오차 3배를 더하고 뺀 값이다.",
+      "기본값 (매뉴얼에 없음). 속도 성분 범위 ±1.28 m/s는 에너지 보존으로 얻은 속력 상한 sqrt(1.30×1.00²+0.50²) ≈ 1.245 m/s에 속도 표준오차 3배를 더하고 0.01 m/s 단위로 올림한 값이다. 실제 장비의 최대 속력이나 질량이 다르면 단위와 함께 점검한다.",
+      "기본값 (매뉴얼에 없음). 총운동량 상대 변화는 처음 두 원판의 개별 운동량 크기 합으로 나눈다. 속도·질량 오차를 전파해 두 운동량 성분 분산의 합의 제곱근을 구하고 같은 분모로 나눈 뒤, 상대 변화가 그 표준불확도의 3배 이내인지 확인한다. 각 원판의 질량은 전후에 같은 저울값을 사용한다."
+    ],
+    "limits": [
+      "가상 장치는 Tracker의 추세선 계산을 수행하지 않는다. 표에는 학생이 측정한 속도를 넣는다. 충돌당 한 줄이라 원본 영상의 구간 선택과 프레임 수는 Exit Check가 판정하기 어렵다.",
+      "공기 테이블에서는 외력을, 원판 충돌에서는 접선 마찰과 회전을 무시한다. 철선의 변형과 접선 마찰도 생략한다. 관측은 첫 충돌 뒤 다음 경계 접촉 전에 끝난다.",
+      "IV는 한 가지 밀봉 질량을 사용한다. 실제 장비의 질량, 실제 반발계수, 측정 결과는 달라질 수 있다."
+    ],
+    "unverified": [
+      "실제 장비 치수와 저울 분해능 대조",
+      "실측 Tracker 데이터와 가상 모델의 비교"
+    ]
+  }
+}

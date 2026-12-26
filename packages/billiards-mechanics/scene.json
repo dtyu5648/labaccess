@@ -1,0 +1,5404 @@
+{
+  "bench": {
+    "size": [
+      112,
+      87
+    ],
+    "color": "#495f65"
+  },
+  "views": [
+    {
+      "id": "all",
+      "label": "전체 장치",
+      "position": [
+        66,
+        79,
+        108
+      ],
+      "target": [
+        0,
+        4,
+        0
+      ]
+    },
+    {
+      "id": "top",
+      "label": "Tracker용 수직 위 보기",
+      "position": [
+        0,
+        124,
+        0.01
+      ],
+      "target": [
+        0,
+        9,
+        0
+      ]
+    },
+    {
+      "id": "setup",
+      "label": "송풍과 출발 설정",
+      "position": [
+        78,
+        36,
+        42
+      ],
+      "target": [
+        38,
+        5,
+        -8
+      ]
+    },
+    {
+      "id": "loading",
+      "label": "원판 윗면과 고리",
+      "position": [
+        -22,
+        63,
+        52
+      ],
+      "target": [
+        -9,
+        9.7,
+        0
+      ]
+    },
+    {
+      "id": "weighView",
+      "label": "전자저울",
+      "position": [
+        52,
+        19,
+        19
+      ],
+      "target": [
+        44,
+        3,
+        -7
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "type": "group",
+      "id": "airTable",
+      "parts": [
+        {
+          "type": "box",
+          "size": [
+            61.7,
+            8,
+            46.8
+          ],
+          "material": "metal",
+          "radius": 0.75,
+          "pos": [
+            0,
+            4.9,
+            0
+          ],
+          "color": "#34404a"
+        },
+        {
+          "type": "box",
+          "size": [
+            61.2,
+            1.58,
+            46.2
+          ],
+          "material": "metal",
+          "radius": 0.55,
+          "pos": [
+            0,
+            8.91,
+            0
+          ],
+          "color": "#b7bbc0"
+        },
+        {
+          "type": "box",
+          "size": [
+            60,
+            0.3,
+            45
+          ],
+          "material": "metal",
+          "radius": 0.26,
+          "pos": [
+            0,
+            9.62,
+            0
+          ],
+          "color": "#4c5559"
+        },
+        {
+          "type": "box",
+          "size": [
+            58.2,
+            1.15,
+            0.22
+          ],
+          "material": "metal",
+          "radius": 0.1,
+          "pos": [
+            0,
+            9.15,
+            22.83
+          ],
+          "color": "#7e8c96"
+        },
+        {
+          "type": "text",
+          "text": "공기 테이블",
+          "textSize": 1.38,
+          "pos": [
+            0,
+            4.9,
+            23.45
+          ],
+          "color": "#f1f5f5"
+        },
+        {
+          "type": "cylinder",
+          "radius": 2.4,
+          "height": 0.9,
+          "material": "rubber",
+          "pos": [
+            -24,
+            0.49,
+            -17
+          ],
+          "color": "#232a30"
+        },
+        {
+          "type": "cylinder",
+          "radius": 1.75,
+          "height": 0.37,
+          "material": "metal",
+          "pos": [
+            -24,
+            0.96,
+            -17
+          ],
+          "color": "#a4abb0"
+        },
+        {
+          "type": "cylinder",
+          "radius": 2.4,
+          "height": 0.9,
+          "material": "rubber",
+          "pos": [
+            -24,
+            0.49,
+            17
+          ],
+          "color": "#232a30"
+        },
+        {
+          "type": "cylinder",
+          "radius": 1.75,
+          "height": 0.37,
+          "material": "metal",
+          "pos": [
+            -24,
+            0.96,
+            17
+          ],
+          "color": "#a4abb0"
+        },
+        {
+          "type": "cylinder",
+          "radius": 2.4,
+          "height": 0.9,
+          "material": "rubber",
+          "pos": [
+            24,
+            0.49,
+            -17
+          ],
+          "color": "#232a30"
+        },
+        {
+          "type": "cylinder",
+          "radius": 1.75,
+          "height": 0.37,
+          "material": "metal",
+          "pos": [
+            24,
+            0.96,
+            -17
+          ],
+          "color": "#a4abb0"
+        },
+        {
+          "type": "cylinder",
+          "radius": 2.4,
+          "height": 0.9,
+          "material": "rubber",
+          "pos": [
+            24,
+            0.49,
+            17
+          ],
+          "color": "#232a30"
+        },
+        {
+          "type": "cylinder",
+          "radius": 1.75,
+          "height": 0.37,
+          "material": "metal",
+          "pos": [
+            24,
+            0.96,
+            17
+          ],
+          "color": "#a4abb0"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -27,
+            9.78,
+            -21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -27,
+            9.78,
+            -18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -27,
+            9.78,
+            -15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -27,
+            9.78,
+            -12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -27,
+            9.78,
+            -9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -27,
+            9.78,
+            -6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -27,
+            9.78,
+            -3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -27,
+            9.78,
+            0
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -27,
+            9.78,
+            3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -27,
+            9.78,
+            6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -27,
+            9.78,
+            9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -27,
+            9.78,
+            12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -27,
+            9.78,
+            15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -27,
+            9.78,
+            18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -27,
+            9.78,
+            21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -24,
+            9.78,
+            -21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -24,
+            9.78,
+            -18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -24,
+            9.78,
+            -15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -24,
+            9.78,
+            -12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -24,
+            9.78,
+            -9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -24,
+            9.78,
+            -6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -24,
+            9.78,
+            -3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -24,
+            9.78,
+            0
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -24,
+            9.78,
+            3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -24,
+            9.78,
+            6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -24,
+            9.78,
+            9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -24,
+            9.78,
+            12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -24,
+            9.78,
+            15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -24,
+            9.78,
+            18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -24,
+            9.78,
+            21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -21,
+            9.78,
+            -21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -21,
+            9.78,
+            -18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -21,
+            9.78,
+            -15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -21,
+            9.78,
+            -12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -21,
+            9.78,
+            -9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -21,
+            9.78,
+            -6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -21,
+            9.78,
+            -3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -21,
+            9.78,
+            0
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -21,
+            9.78,
+            3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -21,
+            9.78,
+            6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -21,
+            9.78,
+            9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -21,
+            9.78,
+            12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -21,
+            9.78,
+            15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -21,
+            9.78,
+            18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -21,
+            9.78,
+            21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -18,
+            9.78,
+            -21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -18,
+            9.78,
+            -18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -18,
+            9.78,
+            -15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -18,
+            9.78,
+            -12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -18,
+            9.78,
+            -9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -18,
+            9.78,
+            -6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -18,
+            9.78,
+            -3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -18,
+            9.78,
+            0
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -18,
+            9.78,
+            3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -18,
+            9.78,
+            6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -18,
+            9.78,
+            9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -18,
+            9.78,
+            12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -18,
+            9.78,
+            15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -18,
+            9.78,
+            18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -18,
+            9.78,
+            21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -15,
+            9.78,
+            -21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -15,
+            9.78,
+            -18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -15,
+            9.78,
+            -15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -15,
+            9.78,
+            -12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -15,
+            9.78,
+            -9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -15,
+            9.78,
+            -6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -15,
+            9.78,
+            -3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -15,
+            9.78,
+            0
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -15,
+            9.78,
+            3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -15,
+            9.78,
+            6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -15,
+            9.78,
+            9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -15,
+            9.78,
+            12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -15,
+            9.78,
+            15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -15,
+            9.78,
+            18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -15,
+            9.78,
+            21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -12,
+            9.78,
+            -21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -12,
+            9.78,
+            -18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -12,
+            9.78,
+            -15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -12,
+            9.78,
+            -12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -12,
+            9.78,
+            -9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -12,
+            9.78,
+            -6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -12,
+            9.78,
+            -3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -12,
+            9.78,
+            0
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -12,
+            9.78,
+            3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -12,
+            9.78,
+            6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -12,
+            9.78,
+            9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -12,
+            9.78,
+            12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -12,
+            9.78,
+            15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -12,
+            9.78,
+            18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -12,
+            9.78,
+            21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -9,
+            9.78,
+            -21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -9,
+            9.78,
+            -18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -9,
+            9.78,
+            -15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -9,
+            9.78,
+            -12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -9,
+            9.78,
+            -9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -9,
+            9.78,
+            -6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -9,
+            9.78,
+            -3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -9,
+            9.78,
+            0
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -9,
+            9.78,
+            3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -9,
+            9.78,
+            6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -9,
+            9.78,
+            9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -9,
+            9.78,
+            12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -9,
+            9.78,
+            15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -9,
+            9.78,
+            18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -9,
+            9.78,
+            21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -6,
+            9.78,
+            -21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -6,
+            9.78,
+            -18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -6,
+            9.78,
+            -15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -6,
+            9.78,
+            -12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -6,
+            9.78,
+            -9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -6,
+            9.78,
+            -6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -6,
+            9.78,
+            -3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -6,
+            9.78,
+            0
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -6,
+            9.78,
+            3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -6,
+            9.78,
+            6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -6,
+            9.78,
+            9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -6,
+            9.78,
+            12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -6,
+            9.78,
+            15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -6,
+            9.78,
+            18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -6,
+            9.78,
+            21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -3,
+            9.78,
+            -21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -3,
+            9.78,
+            -18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -3,
+            9.78,
+            -15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -3,
+            9.78,
+            -12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -3,
+            9.78,
+            -9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -3,
+            9.78,
+            -6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -3,
+            9.78,
+            -3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -3,
+            9.78,
+            0
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -3,
+            9.78,
+            3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -3,
+            9.78,
+            6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -3,
+            9.78,
+            9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -3,
+            9.78,
+            12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -3,
+            9.78,
+            15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -3,
+            9.78,
+            18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            -3,
+            9.78,
+            21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            0,
+            9.78,
+            -21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            0,
+            9.78,
+            -18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            0,
+            9.78,
+            -15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            0,
+            9.78,
+            -12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            0,
+            9.78,
+            -9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            0,
+            9.78,
+            -6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            0,
+            9.78,
+            -3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            0,
+            9.78,
+            0
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            0,
+            9.78,
+            3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            0,
+            9.78,
+            6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            0,
+            9.78,
+            9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            0,
+            9.78,
+            12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            0,
+            9.78,
+            15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            0,
+            9.78,
+            18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            0,
+            9.78,
+            21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            3,
+            9.78,
+            -21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            3,
+            9.78,
+            -18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            3,
+            9.78,
+            -15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            3,
+            9.78,
+            -12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            3,
+            9.78,
+            -9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            3,
+            9.78,
+            -6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            3,
+            9.78,
+            -3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            3,
+            9.78,
+            0
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            3,
+            9.78,
+            3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            3,
+            9.78,
+            6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            3,
+            9.78,
+            9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            3,
+            9.78,
+            12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            3,
+            9.78,
+            15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            3,
+            9.78,
+            18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            3,
+            9.78,
+            21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            6,
+            9.78,
+            -21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            6,
+            9.78,
+            -18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            6,
+            9.78,
+            -15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            6,
+            9.78,
+            -12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            6,
+            9.78,
+            -9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            6,
+            9.78,
+            -6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            6,
+            9.78,
+            -3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            6,
+            9.78,
+            0
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            6,
+            9.78,
+            3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            6,
+            9.78,
+            6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            6,
+            9.78,
+            9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            6,
+            9.78,
+            12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            6,
+            9.78,
+            15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            6,
+            9.78,
+            18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            6,
+            9.78,
+            21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            9,
+            9.78,
+            -21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            9,
+            9.78,
+            -18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            9,
+            9.78,
+            -15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            9,
+            9.78,
+            -12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            9,
+            9.78,
+            -9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            9,
+            9.78,
+            -6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            9,
+            9.78,
+            -3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            9,
+            9.78,
+            0
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            9,
+            9.78,
+            3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            9,
+            9.78,
+            6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            9,
+            9.78,
+            9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            9,
+            9.78,
+            12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            9,
+            9.78,
+            15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            9,
+            9.78,
+            18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            9,
+            9.78,
+            21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            12,
+            9.78,
+            -21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            12,
+            9.78,
+            -18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            12,
+            9.78,
+            -15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            12,
+            9.78,
+            -12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            12,
+            9.78,
+            -9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            12,
+            9.78,
+            -6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            12,
+            9.78,
+            -3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            12,
+            9.78,
+            0
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            12,
+            9.78,
+            3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            12,
+            9.78,
+            6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            12,
+            9.78,
+            9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            12,
+            9.78,
+            12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            12,
+            9.78,
+            15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            12,
+            9.78,
+            18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            12,
+            9.78,
+            21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            15,
+            9.78,
+            -21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            15,
+            9.78,
+            -18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            15,
+            9.78,
+            -15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            15,
+            9.78,
+            -12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            15,
+            9.78,
+            -9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            15,
+            9.78,
+            -6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            15,
+            9.78,
+            -3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            15,
+            9.78,
+            0
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            15,
+            9.78,
+            3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            15,
+            9.78,
+            6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            15,
+            9.78,
+            9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            15,
+            9.78,
+            12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            15,
+            9.78,
+            15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            15,
+            9.78,
+            18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            15,
+            9.78,
+            21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            18,
+            9.78,
+            -21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            18,
+            9.78,
+            -18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            18,
+            9.78,
+            -15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            18,
+            9.78,
+            -12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            18,
+            9.78,
+            -9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            18,
+            9.78,
+            -6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            18,
+            9.78,
+            -3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            18,
+            9.78,
+            0
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            18,
+            9.78,
+            3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            18,
+            9.78,
+            6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            18,
+            9.78,
+            9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            18,
+            9.78,
+            12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            18,
+            9.78,
+            15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            18,
+            9.78,
+            18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            18,
+            9.78,
+            21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            21,
+            9.78,
+            -21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            21,
+            9.78,
+            -18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            21,
+            9.78,
+            -15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            21,
+            9.78,
+            -12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            21,
+            9.78,
+            -9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            21,
+            9.78,
+            -6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            21,
+            9.78,
+            -3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            21,
+            9.78,
+            0
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            21,
+            9.78,
+            3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            21,
+            9.78,
+            6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            21,
+            9.78,
+            9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            21,
+            9.78,
+            12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            21,
+            9.78,
+            15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            21,
+            9.78,
+            18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            21,
+            9.78,
+            21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            24,
+            9.78,
+            -21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            24,
+            9.78,
+            -18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            24,
+            9.78,
+            -15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            24,
+            9.78,
+            -12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            24,
+            9.78,
+            -9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            24,
+            9.78,
+            -6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            24,
+            9.78,
+            -3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            24,
+            9.78,
+            0
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            24,
+            9.78,
+            3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            24,
+            9.78,
+            6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            24,
+            9.78,
+            9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            24,
+            9.78,
+            12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            24,
+            9.78,
+            15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            24,
+            9.78,
+            18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            24,
+            9.78,
+            21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            27,
+            9.78,
+            -21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            27,
+            9.78,
+            -18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            27,
+            9.78,
+            -15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            27,
+            9.78,
+            -12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            27,
+            9.78,
+            -9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            27,
+            9.78,
+            -6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            27,
+            9.78,
+            -3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            27,
+            9.78,
+            0
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            27,
+            9.78,
+            3
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            27,
+            9.78,
+            6
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            27,
+            9.78,
+            9
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            27,
+            9.78,
+            12
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            27,
+            9.78,
+            15
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            27,
+            9.78,
+            18
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.12,
+          "height": 0.026,
+          "material": "metal",
+          "pos": [
+            27,
+            9.78,
+            21
+          ],
+          "color": "#252e33"
+        },
+        {
+          "type": "tube",
+          "radius": 0.095,
+          "material": "metal",
+          "path": [
+            [
+              -30,
+              10.83,
+              -22.35
+            ],
+            [
+              -30,
+              10.83,
+              22.35
+            ]
+          ],
+          "color": "#d7dbde"
+        },
+        {
+          "type": "tube",
+          "radius": 0.095,
+          "material": "metal",
+          "path": [
+            [
+              30,
+              10.83,
+              -22.35
+            ],
+            [
+              30,
+              10.83,
+              22.35
+            ]
+          ],
+          "color": "#d7dbde"
+        },
+        {
+          "type": "tube",
+          "radius": 0.095,
+          "material": "metal",
+          "path": [
+            [
+              -29.88,
+              10.83,
+              -22.5
+            ],
+            [
+              29.88,
+              10.83,
+              -22.5
+            ]
+          ],
+          "color": "#d7dbde"
+        },
+        {
+          "type": "tube",
+          "radius": 0.095,
+          "material": "metal",
+          "path": [
+            [
+              -29.88,
+              10.83,
+              22.5
+            ],
+            [
+              29.88,
+              10.83,
+              22.5
+            ]
+          ],
+          "color": "#d7dbde"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.55,
+          "height": 0.28,
+          "material": "metal",
+          "pos": [
+            -30.35,
+            9.89,
+            -22.72
+          ],
+          "color": "#b5bac0"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.28,
+          "height": 1.25,
+          "material": "metal",
+          "pos": [
+            -30.35,
+            10.53,
+            -22.72
+          ],
+          "color": "#808991"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.44,
+          "height": 0.22,
+          "material": "metal",
+          "pos": [
+            -30.35,
+            11.08,
+            -22.72
+          ],
+          "color": "#c8cdd0"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.55,
+          "height": 0.28,
+          "material": "metal",
+          "pos": [
+            -30.35,
+            9.89,
+            22.72
+          ],
+          "color": "#b5bac0"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.28,
+          "height": 1.25,
+          "material": "metal",
+          "pos": [
+            -30.35,
+            10.53,
+            22.72
+          ],
+          "color": "#808991"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.44,
+          "height": 0.22,
+          "material": "metal",
+          "pos": [
+            -30.35,
+            11.08,
+            22.72
+          ],
+          "color": "#c8cdd0"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.55,
+          "height": 0.28,
+          "material": "metal",
+          "pos": [
+            30.35,
+            9.89,
+            -22.72
+          ],
+          "color": "#b5bac0"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.28,
+          "height": 1.25,
+          "material": "metal",
+          "pos": [
+            30.35,
+            10.53,
+            -22.72
+          ],
+          "color": "#808991"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.44,
+          "height": 0.22,
+          "material": "metal",
+          "pos": [
+            30.35,
+            11.08,
+            -22.72
+          ],
+          "color": "#c8cdd0"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.55,
+          "height": 0.28,
+          "material": "metal",
+          "pos": [
+            30.35,
+            9.89,
+            22.72
+          ],
+          "color": "#b5bac0"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.28,
+          "height": 1.25,
+          "material": "metal",
+          "pos": [
+            30.35,
+            10.53,
+            22.72
+          ],
+          "color": "#808991"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.44,
+          "height": 0.22,
+          "material": "metal",
+          "pos": [
+            30.35,
+            11.08,
+            22.72
+          ],
+          "color": "#c8cdd0"
+        },
+        {
+          "type": "box",
+          "size": [
+            10.4,
+            0.055,
+            1.8
+          ],
+          "material": "paint",
+          "radius": 0.08,
+          "pos": [
+            14,
+            9.82,
+            20.5
+          ],
+          "color": "#e6e2ca"
+        },
+        {
+          "type": "text",
+          "text": "10 cm",
+          "textSize": 0.54,
+          "pos": [
+            14,
+            9.88,
+            21.0
+          ],
+          "color": "#1b2931",
+          "rot": [
+            -90,
+            0,
+            0
+          ]
+        },
+        {
+          "type": "text",
+          "text": "철선  +x →",
+          "textSize": 0.92,
+          "pos": [
+            24,
+            9.83,
+            -19.55
+          ],
+          "color": "#f1f5f5",
+          "rot": [
+            -90,
+            0,
+            0
+          ]
+        },
+        {
+          "type": "box",
+          "size": [
+            0.055,
+            0.025,
+            0.64
+          ],
+          "material": "paint",
+          "radius": 0.0,
+          "pos": [
+            9,
+            9.86,
+            20.04
+          ],
+          "color": "#34404a"
+        },
+        {
+          "type": "box",
+          "size": [
+            0.055,
+            0.025,
+            0.33
+          ],
+          "material": "paint",
+          "radius": 0.0,
+          "pos": [
+            10,
+            9.86,
+            19.884999999999998
+          ],
+          "color": "#34404a"
+        },
+        {
+          "type": "box",
+          "size": [
+            0.055,
+            0.025,
+            0.33
+          ],
+          "material": "paint",
+          "radius": 0.0,
+          "pos": [
+            11,
+            9.86,
+            19.884999999999998
+          ],
+          "color": "#34404a"
+        },
+        {
+          "type": "box",
+          "size": [
+            0.055,
+            0.025,
+            0.33
+          ],
+          "material": "paint",
+          "radius": 0.0,
+          "pos": [
+            12,
+            9.86,
+            19.884999999999998
+          ],
+          "color": "#34404a"
+        },
+        {
+          "type": "box",
+          "size": [
+            0.055,
+            0.025,
+            0.33
+          ],
+          "material": "paint",
+          "radius": 0.0,
+          "pos": [
+            13,
+            9.86,
+            19.884999999999998
+          ],
+          "color": "#34404a"
+        },
+        {
+          "type": "box",
+          "size": [
+            0.055,
+            0.025,
+            0.64
+          ],
+          "material": "paint",
+          "radius": 0.0,
+          "pos": [
+            14,
+            9.86,
+            20.04
+          ],
+          "color": "#34404a"
+        },
+        {
+          "type": "box",
+          "size": [
+            0.055,
+            0.025,
+            0.33
+          ],
+          "material": "paint",
+          "radius": 0.0,
+          "pos": [
+            15,
+            9.86,
+            19.884999999999998
+          ],
+          "color": "#34404a"
+        },
+        {
+          "type": "box",
+          "size": [
+            0.055,
+            0.025,
+            0.33
+          ],
+          "material": "paint",
+          "radius": 0.0,
+          "pos": [
+            16,
+            9.86,
+            19.884999999999998
+          ],
+          "color": "#34404a"
+        },
+        {
+          "type": "box",
+          "size": [
+            0.055,
+            0.025,
+            0.33
+          ],
+          "material": "paint",
+          "radius": 0.0,
+          "pos": [
+            17,
+            9.86,
+            19.884999999999998
+          ],
+          "color": "#34404a"
+        },
+        {
+          "type": "box",
+          "size": [
+            0.055,
+            0.025,
+            0.33
+          ],
+          "material": "paint",
+          "radius": 0.0,
+          "pos": [
+            18,
+            9.86,
+            19.884999999999998
+          ],
+          "color": "#34404a"
+        },
+        {
+          "type": "box",
+          "size": [
+            0.055,
+            0.025,
+            0.64
+          ],
+          "material": "paint",
+          "radius": 0.0,
+          "pos": [
+            19,
+            9.86,
+            20.04
+          ],
+          "color": "#34404a"
+        },
+        {
+          "type": "box",
+          "size": [
+            5.5,
+            0.28,
+            1.35
+          ],
+          "material": "plastic",
+          "radius": 0.25,
+          "pos": [
+            -19.3,
+            9.92,
+            20.3
+          ],
+          "color": "#b7b35d"
+        },
+        {
+          "type": "pipe",
+          "radius": 0.38,
+          "inner": 0.28,
+          "height": 3.85,
+          "material": "glass",
+          "rot": [
+            0,
+            0,
+            90
+          ],
+          "pos": [
+            -19.3,
+            10.07,
+            20.3
+          ],
+          "color": "#2e4433"
+        },
+        {
+          "type": "sphere",
+          "radius": 0.23,
+          "material": "plastic",
+          "pos": [
+            -19.3,
+            10.06,
+            20.3
+          ],
+          "color": "#f8e461"
+        }
+      ],
+      "pos": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "group",
+      "id": "puck1",
+      "parts": [
+        {
+          "type": "cylinder",
+          "radius": 2.91,
+          "height": 0.37,
+          "material": "plastic",
+          "pos": [
+            0,
+            10.02,
+            0
+          ],
+          "color": "#1e2b33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 3,
+          "height": 1.1,
+          "material": "metal",
+          "pos": [
+            0,
+            10.62,
+            0
+          ],
+          "color": "#ce794a"
+        },
+        {
+          "type": "cylinder",
+          "radius": 2.8,
+          "height": 0.2,
+          "material": "metal",
+          "pos": [
+            0,
+            11.24,
+            0
+          ],
+          "color": "#c4ccd0"
+        },
+        {
+          "type": "cylinder",
+          "radius": 2.38,
+          "height": 0.09,
+          "material": "plastic",
+          "pos": [
+            0,
+            11.35,
+            0
+          ],
+          "color": "#45525b"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.54,
+          "height": 0.08,
+          "material": "paint",
+          "pos": [
+            0,
+            11.43,
+            0
+          ],
+          "color": "#ffcc73"
+        },
+        {
+          "type": "slot",
+          "id": "load1",
+          "size": [
+            4.7,
+            4.7
+          ],
+          "label": "원판 1 윗면 고리 자리",
+          "accepts": [
+            "ring7a",
+            "ring7b",
+            "ring10a",
+            "ring10b",
+            "ring15a",
+            "ring15b"
+          ],
+          "pos": [
+            0,
+            11.4,
+            0
+          ]
+        }
+      ],
+      "motion": [
+        {
+          "target": "posX",
+          "value": "puck1X"
+        },
+        {
+          "target": "posZ",
+          "value": "puck1Z"
+        }
+      ],
+      "pos": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "group",
+      "id": "puck2",
+      "parts": [
+        {
+          "type": "cylinder",
+          "radius": 2.91,
+          "height": 0.37,
+          "material": "plastic",
+          "pos": [
+            0,
+            10.02,
+            0
+          ],
+          "color": "#1e2b33"
+        },
+        {
+          "type": "cylinder",
+          "radius": 3,
+          "height": 1.1,
+          "material": "metal",
+          "pos": [
+            0,
+            10.62,
+            0
+          ],
+          "color": "#479daf"
+        },
+        {
+          "type": "cylinder",
+          "radius": 2.8,
+          "height": 0.2,
+          "material": "metal",
+          "pos": [
+            0,
+            11.24,
+            0
+          ],
+          "color": "#c4ccd0"
+        },
+        {
+          "type": "cylinder",
+          "radius": 2.38,
+          "height": 0.09,
+          "material": "plastic",
+          "pos": [
+            0,
+            11.35,
+            0
+          ],
+          "color": "#45525b"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.54,
+          "height": 0.08,
+          "material": "paint",
+          "pos": [
+            0,
+            11.43,
+            0
+          ],
+          "color": "#83f0df"
+        },
+        {
+          "type": "slot",
+          "id": "load2",
+          "size": [
+            4.7,
+            4.7
+          ],
+          "label": "원판 2 윗면 고리 자리",
+          "accepts": [
+            "ring7a",
+            "ring7b",
+            "ring10a",
+            "ring10b",
+            "ring15a",
+            "ring15b"
+          ],
+          "pos": [
+            0,
+            11.4,
+            0
+          ]
+        }
+      ],
+      "motion": [
+        {
+          "target": "posX",
+          "value": "puck2X"
+        },
+        {
+          "target": "posZ",
+          "value": "puck2Z"
+        }
+      ],
+      "pos": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "group",
+      "id": "rest",
+      "parts": [
+        {
+          "type": "box",
+          "size": [
+            7.15,
+            0.3,
+            7.68
+          ],
+          "material": "plastic",
+          "radius": 0.34,
+          "pos": [
+            -35,
+            9.32,
+            -19
+          ],
+          "color": "#405460"
+        },
+        {
+          "type": "box",
+          "size": [
+            6.48,
+            9.2,
+            6.78
+          ],
+          "material": "metal",
+          "radius": 0.32,
+          "pos": [
+            -35,
+            4.53,
+            -19
+          ],
+          "color": "#293940"
+        },
+        {
+          "type": "text",
+          "text": "원판 보관",
+          "textSize": 0.61,
+          "pos": [
+            -35,
+            9.52,
+            -14.8
+          ],
+          "color": "#f1f5f5",
+          "rot": [
+            -90,
+            0,
+            0
+          ]
+        }
+      ],
+      "pos": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "group",
+      "id": "controlsBox",
+      "parts": [
+        {
+          "type": "box",
+          "size": [
+            16.4,
+            6.8,
+            8.5
+          ],
+          "material": "plastic",
+          "radius": 0.55,
+          "pos": [
+            0,
+            3.4,
+            0
+          ],
+          "color": "#202a31"
+        },
+        {
+          "type": "box",
+          "size": [
+            15.5,
+            6.1,
+            0.25
+          ],
+          "material": "plastic",
+          "radius": 0.28,
+          "pos": [
+            0,
+            3.4,
+            4.21
+          ],
+          "color": "#3c505b"
+        },
+        {
+          "type": "knob",
+          "id": "ctl.speed",
+          "radius": 0.91,
+          "height": 0.68,
+          "label": "출발 속력",
+          "pos": [
+            -5.2,
+            3.25,
+            4.48
+          ],
+          "color": "#546671"
+        },
+        {
+          "type": "knob",
+          "id": "ctl.offset",
+          "radius": 0.91,
+          "height": 0.68,
+          "label": "빗맞음",
+          "pos": [
+            -1.78,
+            3.25,
+            4.48
+          ],
+          "color": "#546671"
+        },
+        {
+          "type": "knob",
+          "id": "ctl.angle",
+          "radius": 0.91,
+          "height": 0.68,
+          "label": "입사각",
+          "pos": [
+            1.68,
+            3.25,
+            4.48
+          ],
+          "color": "#546671"
+        },
+        {
+          "type": "knob",
+          "id": "ctl.bounce",
+          "radius": 0.91,
+          "height": 0.68,
+          "label": "원판 반발",
+          "pos": [
+            5.14,
+            3.25,
+            4.48
+          ],
+          "color": "#546671"
+        },
+        {
+          "type": "text",
+          "text": "속력",
+          "textSize": 0.64,
+          "pos": [
+            -5.2,
+            1.62,
+            4.5
+          ],
+          "color": "#f1f5f5"
+        },
+        {
+          "type": "text",
+          "text": "빗맞음",
+          "textSize": 0.64,
+          "pos": [
+            -1.78,
+            1.62,
+            4.5
+          ],
+          "color": "#f1f5f5"
+        },
+        {
+          "type": "text",
+          "text": "입사각",
+          "textSize": 0.64,
+          "pos": [
+            1.68,
+            1.62,
+            4.5
+          ],
+          "color": "#f1f5f5"
+        },
+        {
+          "type": "text",
+          "text": "원판 반발",
+          "textSize": 0.64,
+          "pos": [
+            5.14,
+            1.62,
+            4.5
+          ],
+          "color": "#f1f5f5"
+        },
+        {
+          "type": "text",
+          "text": "가상 충돌 설정",
+          "textSize": 0.84,
+          "pos": [
+            0,
+            5.5,
+            4.49
+          ],
+          "color": "#f1f5f5"
+        }
+      ],
+      "pos": [
+        43,
+        0,
+        14
+      ]
+    },
+    {
+      "type": "group",
+      "id": "scale",
+      "parts": [
+        {
+          "type": "box",
+          "size": [
+            12.5,
+            4.4,
+            9.4
+          ],
+          "material": "plastic",
+          "radius": 0.52,
+          "pos": [
+            0,
+            2.35,
+            0
+          ],
+          "color": "#788d99"
+        },
+        {
+          "type": "box",
+          "size": [
+            10.6,
+            0.66,
+            7.5
+          ],
+          "material": "metal",
+          "radius": 0.42,
+          "pos": [
+            0,
+            4.94,
+            -0.35
+          ],
+          "color": "#b4c5cb"
+        },
+        {
+          "type": "box",
+          "size": [
+            11.9,
+            3.6,
+            0.22
+          ],
+          "material": "plastic",
+          "radius": 0.26,
+          "pos": [
+            0,
+            2.5,
+            4.68
+          ],
+          "color": "#202a31"
+        },
+        {
+          "type": "display",
+          "size": [
+            7.55,
+            2.36
+          ],
+          "id": "scale.screen",
+          "source": "scaleReadout",
+          "label": "질량 표시",
+          "pos": [
+            -1.33,
+            2.79,
+            4.93
+          ]
+        },
+        {
+          "type": "button",
+          "id": "scale.weigh",
+          "size": [
+            2.3,
+            1.18,
+            0.45
+          ],
+          "label": "질량 확인",
+          "pos": [
+            4.03,
+            2.89,
+            4.92
+          ],
+          "color": "#e2ad57"
+        },
+        {
+          "type": "text",
+          "text": "확인",
+          "textSize": 0.55,
+          "pos": [
+            4.05,
+            1.58,
+            4.94
+          ],
+          "color": "#f1f5f5"
+        },
+        {
+          "type": "text",
+          "text": "전자저울",
+          "textSize": 0.64,
+          "pos": [
+            0,
+            4.61,
+            4.76
+          ],
+          "color": "#f1f5f5"
+        }
+      ],
+      "pos": [
+        44,
+        0,
+        -8
+      ]
+    },
+    {
+      "type": "group",
+      "id": "blowerUnit",
+      "parts": [
+        {
+          "type": "box",
+          "size": [
+            16.5,
+            9.6,
+            13.1
+          ],
+          "material": "metal",
+          "radius": 0.78,
+          "pos": [
+            0,
+            5.03,
+            0
+          ],
+          "color": "#335973"
+        },
+        {
+          "type": "box",
+          "size": [
+            15.8,
+            8.97,
+            0.32
+          ],
+          "material": "metal",
+          "radius": 0.42,
+          "pos": [
+            0,
+            5.07,
+            6.48
+          ],
+          "color": "#426f88"
+        },
+        {
+          "type": "box",
+          "size": [
+            0.55,
+            2.7,
+            0.07
+          ],
+          "material": "plastic",
+          "radius": 0.22,
+          "pos": [
+            0.0,
+            6.2,
+            6.66
+          ],
+          "color": "#202a31"
+        },
+        {
+          "type": "box",
+          "size": [
+            0.55,
+            2.7,
+            0.07
+          ],
+          "material": "plastic",
+          "radius": 0.22,
+          "pos": [
+            0.96,
+            6.2,
+            6.66
+          ],
+          "color": "#202a31"
+        },
+        {
+          "type": "box",
+          "size": [
+            0.55,
+            2.7,
+            0.07
+          ],
+          "material": "plastic",
+          "radius": 0.22,
+          "pos": [
+            1.92,
+            6.2,
+            6.66
+          ],
+          "color": "#202a31"
+        },
+        {
+          "type": "box",
+          "size": [
+            0.55,
+            2.7,
+            0.07
+          ],
+          "material": "plastic",
+          "radius": 0.22,
+          "pos": [
+            2.88,
+            6.2,
+            6.66
+          ],
+          "color": "#202a31"
+        },
+        {
+          "type": "box",
+          "size": [
+            0.55,
+            2.7,
+            0.07
+          ],
+          "material": "plastic",
+          "radius": 0.22,
+          "pos": [
+            3.84,
+            6.2,
+            6.66
+          ],
+          "color": "#202a31"
+        },
+        {
+          "type": "box",
+          "size": [
+            0.55,
+            2.7,
+            0.07
+          ],
+          "material": "plastic",
+          "radius": 0.22,
+          "pos": [
+            4.8,
+            6.2,
+            6.66
+          ],
+          "color": "#202a31"
+        },
+        {
+          "type": "box",
+          "size": [
+            0.55,
+            2.7,
+            0.07
+          ],
+          "material": "plastic",
+          "radius": 0.22,
+          "pos": [
+            5.76,
+            6.2,
+            6.66
+          ],
+          "color": "#202a31"
+        },
+        {
+          "type": "toggle",
+          "id": "air.power",
+          "size": [
+            1.78,
+            1.32,
+            0.46
+          ],
+          "label": "송풍 전원",
+          "pos": [
+            4.5,
+            3.4,
+            6.82
+          ],
+          "color": "#53ae8d"
+        },
+        {
+          "type": "text",
+          "text": "송풍기",
+          "textSize": 0.94,
+          "pos": [
+            -3.6,
+            6.15,
+            6.84
+          ],
+          "color": "#f1f5f5"
+        },
+        {
+          "type": "text",
+          "text": "전원",
+          "textSize": 0.6,
+          "pos": [
+            4.52,
+            2.08,
+            6.85
+          ],
+          "color": "#f1f5f5"
+        },
+        {
+          "type": "cylinder",
+          "radius": 1.57,
+          "height": 0.78,
+          "material": "plastic",
+          "rot": [
+            0,
+            0,
+            90
+          ],
+          "pos": [
+            -7.96,
+            7.3,
+            4.0
+          ],
+          "color": "#243842"
+        }
+      ],
+      "pos": [
+        44,
+        0,
+        -27
+      ]
+    },
+    {
+      "type": "group",
+      "id": "timerUnit",
+      "parts": [
+        {
+          "type": "box",
+          "size": [
+            13.8,
+            4.2,
+            5.8
+          ],
+          "material": "plastic",
+          "radius": 0.5,
+          "pos": [
+            0,
+            2.18,
+            0
+          ],
+          "color": "#425562"
+        },
+        {
+          "type": "box",
+          "size": [
+            13.2,
+            3.6,
+            0.2
+          ],
+          "material": "plastic",
+          "radius": 0.28,
+          "pos": [
+            0,
+            2.1,
+            2.9
+          ],
+          "color": "#202a31"
+        },
+        {
+          "type": "display",
+          "size": [
+            7.75,
+            2.63
+          ],
+          "id": "timer.screen",
+          "source": "timerReadout",
+          "label": "촬영 시간",
+          "pos": [
+            -1.79,
+            2.31,
+            3.13
+          ]
+        },
+        {
+          "type": "button",
+          "id": "timer.play",
+          "size": [
+            2.3,
+            1.18,
+            0.45
+          ],
+          "label": "재생 / 초기화",
+          "pos": [
+            4.23,
+            2.3,
+            3.14
+          ],
+          "color": "#63baa2"
+        },
+        {
+          "type": "text",
+          "text": "재생",
+          "textSize": 0.6,
+          "pos": [
+            4.23,
+            0.98,
+            3.16
+          ],
+          "color": "#f1f5f5"
+        }
+      ],
+      "pos": [
+        -33,
+        0,
+        26
+      ]
+    },
+    {
+      "type": "group",
+      "id": "hoseCoupler",
+      "parts": [
+        {
+          "type": "box",
+          "size": [
+            5.6,
+            2.8,
+            5.2
+          ],
+          "material": "plastic",
+          "radius": 0.46,
+          "pos": [
+            0,
+            1.4,
+            0
+          ],
+          "color": "#34404a"
+        },
+        {
+          "type": "slot",
+          "id": "airPort",
+          "size": [
+            4.2,
+            4.2
+          ],
+          "accepts": [
+            "airHose"
+          ],
+          "label": "송풍 호스 연결 자리",
+          "pos": [
+            0,
+            2.89,
+            0
+          ]
+        },
+        {
+          "type": "text",
+          "text": "호스 연결",
+          "textSize": 0.65,
+          "pos": [
+            0,
+            0.1,
+            3.4
+          ],
+          "color": "#f1f5f5",
+          "rot": [
+            -90,
+            0,
+            0
+          ]
+        }
+      ],
+      "pos": [
+        31.1,
+        0.08,
+        -25.5
+      ]
+    },
+    {
+      "type": "box",
+      "size": [
+        10.0,
+        0.8,
+        29.0
+      ],
+      "material": "plastic",
+      "radius": 0.48,
+      "pos": [
+        -43,
+        0.46,
+        2
+      ],
+      "color": "#202a31"
+    },
+    {
+      "type": "text",
+      "text": "알루미늄 고리",
+      "textSize": 0.81,
+      "pos": [
+        -43.0,
+        0.94,
+        -10.9
+      ],
+      "color": "#f1f5f5",
+      "rot": [
+        -90,
+        0,
+        0
+      ]
+    }
+  ],
+  "components": [
+    {
+      "id": "airHose",
+      "label": "송풍 호스",
+      "home": [
+        33.1,
+        0.19,
+        -36.0
+      ],
+      "parts": [
+        {
+          "type": "tube",
+          "radius": 1.06,
+          "material": "rubber",
+          "path": [
+            [
+              -1.0,
+              4.12,
+              3.1
+            ],
+            [
+              -0.2,
+              4.1,
+              0.1
+            ],
+            [
+              1.2,
+              3.94,
+              -1.1
+            ],
+            [
+              3.2,
+              4.04,
+              -0.45
+            ],
+            [
+              4.94,
+              4.33,
+              2.5
+            ]
+          ],
+          "color": "#283137"
+        },
+        {
+          "type": "cylinder",
+          "radius": 1.21,
+          "height": 1.02,
+          "material": "metal",
+          "rot": [
+            90,
+            0,
+            0
+          ],
+          "pos": [
+            -1.0,
+            4.08,
+            3.1
+          ],
+          "color": "#8a969b"
+        },
+        {
+          "type": "cylinder",
+          "radius": 1.25,
+          "height": 0.78,
+          "material": "metal",
+          "rot": [
+            0,
+            0,
+            90
+          ],
+          "pos": [
+            4.94,
+            4.33,
+            2.5
+          ],
+          "color": "#879299"
+        }
+      ]
+    },
+    {
+      "id": "ring7a",
+      "label": "7 g 고리 1",
+      "home": [
+        -45.25,
+        0.89,
+        -6.8
+      ],
+      "parts": [
+        {
+          "type": "pipe",
+          "radius": 1.69,
+          "inner": 0.56,
+          "height": 0.28,
+          "material": "metal",
+          "pos": [
+            0,
+            0.14,
+            0
+          ],
+          "color": "#c9c5af"
+        },
+        {
+          "type": "text",
+          "text": "7 g",
+          "textSize": 0.53,
+          "pos": [
+            0,
+            0.69,
+            2.27
+          ],
+          "color": "#f1f5f5",
+          "rot": [
+            -90,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ring7b",
+      "label": "7 g 고리 2",
+      "home": [
+        -40.769999999999996,
+        0.89,
+        -6.8
+      ],
+      "parts": [
+        {
+          "type": "pipe",
+          "radius": 1.69,
+          "inner": 0.56,
+          "height": 0.28,
+          "material": "metal",
+          "pos": [
+            0,
+            0.14,
+            0
+          ],
+          "color": "#c9c5af"
+        },
+        {
+          "type": "text",
+          "text": "7 g",
+          "textSize": 0.53,
+          "pos": [
+            0,
+            0.69,
+            2.27
+          ],
+          "color": "#f1f5f5",
+          "rot": [
+            -90,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ring10a",
+      "label": "10 g 고리 1",
+      "home": [
+        -45.25,
+        0.89,
+        1.2000000000000002
+      ],
+      "parts": [
+        {
+          "type": "pipe",
+          "radius": 1.69,
+          "inner": 0.56,
+          "height": 0.41000000000000003,
+          "material": "metal",
+          "pos": [
+            0,
+            0.205,
+            0
+          ],
+          "color": "#bec9ce"
+        },
+        {
+          "type": "text",
+          "text": "10 g",
+          "textSize": 0.53,
+          "pos": [
+            0,
+            0.69,
+            2.27
+          ],
+          "color": "#f1f5f5",
+          "rot": [
+            -90,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ring10b",
+      "label": "10 g 고리 2",
+      "home": [
+        -40.769999999999996,
+        0.89,
+        1.2000000000000002
+      ],
+      "parts": [
+        {
+          "type": "pipe",
+          "radius": 1.69,
+          "inner": 0.56,
+          "height": 0.41000000000000003,
+          "material": "metal",
+          "pos": [
+            0,
+            0.205,
+            0
+          ],
+          "color": "#bec9ce"
+        },
+        {
+          "type": "text",
+          "text": "10 g",
+          "textSize": 0.53,
+          "pos": [
+            0,
+            0.69,
+            2.27
+          ],
+          "color": "#f1f5f5",
+          "rot": [
+            -90,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ring15a",
+      "label": "15 g 고리 1",
+      "home": [
+        -45.25,
+        0.89,
+        9.2
+      ],
+      "parts": [
+        {
+          "type": "pipe",
+          "radius": 1.69,
+          "inner": 0.56,
+          "height": 0.54,
+          "material": "metal",
+          "pos": [
+            0,
+            0.27,
+            0
+          ],
+          "color": "#9caebc"
+        },
+        {
+          "type": "text",
+          "text": "15 g",
+          "textSize": 0.53,
+          "pos": [
+            0,
+            0.69,
+            2.27
+          ],
+          "color": "#f1f5f5",
+          "rot": [
+            -90,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ring15b",
+      "label": "15 g 고리 2",
+      "home": [
+        -40.769999999999996,
+        0.89,
+        9.2
+      ],
+      "parts": [
+        {
+          "type": "pipe",
+          "radius": 1.69,
+          "inner": 0.56,
+          "height": 0.54,
+          "material": "metal",
+          "pos": [
+            0,
+            0.27,
+            0
+          ],
+          "color": "#9caebc"
+        },
+        {
+          "type": "text",
+          "text": "15 g",
+          "textSize": 0.53,
+          "pos": [
+            0,
+            0.69,
+            2.27
+          ],
+          "color": "#f1f5f5",
+          "rot": [
+            -90,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}
