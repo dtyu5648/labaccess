@@ -62,13 +62,14 @@ export function exitCheck(x: Experiment, rules: Rule[], rows: Row[], fit: FitRes
   const lineOf = (d: D) => `${rows.indexOf(d.row) + 1}번째 줄`;
   const lines = (b: D[]) => b.slice(0, 5).map(lineOf).join(', ') + (b.length > 5 ? ` 외 ${b.length - 5}개` : '');
 
-  const findings = rules.map((r): Finding => {
+  // 범위 오류로 뺀 줄. 단위만 고치면 되살아나므로, 그 때문에 생긴 부족은 따로 재라고 하지 않는다.
+  const fixable = new Set(rules.filter(r => r.type === 'range').flatMap(r => screened.get(r.id)?.bad.map(d => d.row.id) ?? []));
+  const judge = (r: Rule, clean: D[]): Finding => {
     const base = { rule: r.id, type: r.type, label: r.label, goal: r.goal, why: r.why, source: r.source, rows: [] as string[], measure: [] as Finding['measure'] };
     const ok = (detail: string): Finding => ({ ...base, status: 'ok', detail });
     const no = (detail: string, o: Partial<Finding> = {}): Finding => ({ ...base, status: r.severity, detail, ...o });
     const unk = (detail: string): Finding => ({ ...base, status: 'unknown', detail });
     if (!rows.length) return r.type === 'required' ? { ...base, status: 'missing', detail: '아직 측정값이 없습니다.' } : unk('측정값이 있어야 판단할 수 있습니다.');
-    const clean = ds.filter(d => !excluded[d.row.id]);
     const c = r.column;
     const distinct = () => [...new Set(clean.filter(d => d.v[c!] !== null && (!x.analysis || c !== x.analysis.x || d.v[x.analysis.y] !== null)).map(d => d.v[c!]!))].sort((a, b) => a - b);
     try {
@@ -137,7 +138,8 @@ export function exitCheck(x: Experiment, rules: Rule[], rows: Row[], fit: FitRes
         case 'spacing': {
           const lo = Number(evaluate(r.min!, ref)), hi = Number(evaluate(r.max!, ref)), all = distinct().filter(v => v >= lo && v <= hi);
           if (r.maxGap) { // 등간격 계획: lo에서 hi까지 maxGap 간격으로 빠진 점을 찾는다.
-            const n = Math.round((hi - lo) / r.maxGap), plan = Array.from({ length: n + 1 }, (_, i) => Number((lo + i * r.maxGap!).toPrecision(10))), miss = plan.filter(v => !all.some(q => Math.abs(q - v) <= r.maxGap! * 0.3));
+            // 범위 밖은 계획에 넣지 않고, 계획보다 촘촘히 잰 곳은 정확히 그 값이 아니어도 된다.
+            const gap = r.maxGap, n = Math.floor((hi - lo) / gap + 1e-6), near = (v: number) => { const a = all.filter(q => q <= v).at(-1), b = all.find(q => q >= v); return a !== undefined && b !== undefined && b - a <= gap * 1.001; }, plan = Array.from({ length: n + 1 }, (_, i) => Number((lo + i * r.maxGap!).toPrecision(10))), miss = plan.filter(v => !all.some(q => Math.abs(q - v) <= gap * 0.3) && !near(v));
             const say = `${F(c, lo)}~${F(c, hi)}, ${F(c, r.maxGap)} 간격 ${plan.length}점`;
             return miss.length ? no(`계획(${say}) 가운데 ${miss.length}점이 없습니다: ${miss.slice(0, 6).map(v => F(c, v)).join(', ')}${miss.length > 6 ? ' 등' : ''}`, { zone: [miss[0], miss.at(-1)! > miss[0] ? miss.at(-1)! : miss[0] + r.maxGap], measure: miss.slice(0, 40).map(v => ({ x: v, times: 1, label: F(c, v) })) }) : ok(`계획(${say})을 모두 쟀습니다.`);
           }
@@ -158,6 +160,12 @@ export function exitCheck(x: Experiment, rules: Rule[], rows: Row[], fit: FitRes
       }
     } catch (e) { return unk((e as Error).message); }
     return unk('지원하지 않는 규칙입니다.');
+  };
+  const kept = ds.filter(d => !excluded[d.row.id]), restored = ds.filter(d => !excluded[d.row.id] || fixable.has(d.row.id));
+  const findings = rules.map((r): Finding => {
+    const f = judge(r, kept);
+    if (!fixable.size || !['repeats', 'coverage', 'both_sides', 'spacing'].includes(r.type) || f.status === 'ok' || judge(r, restored).status !== 'ok') return f;
+    return { ...f, status: 'unknown', detail: '오류 가능성이 있는 줄을 빼면 모자랍니다. 그 줄을 먼저 바로잡으면 채워집니다.', measure: [], zone: undefined };
   });
   const order: Status[] = ['missing', 'error', 'check', 'unknown', 'ok'];
   const goals = x.objectives.map(g => {

@@ -199,7 +199,7 @@ function PreStage({ pkg, session, update, box, run, x, rules }: StageProps) {
             {!cur && <p className="note ok">안내를 모두 마쳤습니다. 조건을 자유롭게 바꿔 보거나 측정 기록으로 넘어가세요.</p>}
             <div className="btns"><button className="btn small" onClick={() => { update(s => ({ ...s, guide: [] })); preset((I.presets.find(p => p.id === 'empty') ?? start).id); scene.current?.setView(I.guide[0].view ?? pkg.scene.views[0].id); }}>안내 처음부터</button>
               {I.presets.map(p => <button key={p.id} className="btn small" onClick={() => preset(p.id)}>{p.label}</button>)}</div>
-            <p className="note">장비의 다이얼은 끌거나 휠로, 버튼은 눌러서 조작합니다. 단자 두 개를 차례로 누르면 전선이 이어집니다. 같은 조작을 ‘조작’과 ‘연결’ 탭에서 키보드로도 할 수 있습니다.</p>
+            <p className="note">장비의 다이얼은 끌거나 휠로, 버튼은 눌러서 조작합니다. 부품은 자리로 끌어다 놓고, 단자 두 개를 차례로 누르면 전선이 이어집니다. 같은 조작을 ‘조작’과 ‘연결’ 탭에서 키보드로도 할 수 있습니다.</p>
           </>}
           {tab === 'control' && <><VariablePanel pkg={pkg} state={state} set={set} /><Readings list={displays.map(d => ({ label: d.label, d: sim?.displays?.[d.source] }))} /></>}
           {tab === 'wire' && <WiringPanel pkg={pkg} wires={wires} placements={placements} setWires={setWires} setPlacements={setPlace} />}

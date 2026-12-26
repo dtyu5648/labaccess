@@ -193,7 +193,7 @@ export class LabScene {
     this.aim();
     if (placements !== this.placements || !this.wireKey) {
       this.placements = placements;
-      for (const [id, g] of this.comps) { const slot = Object.keys(placements).find(k => placements[k] === id), at = slot && this.byId.get(slot); if (at) { at.add(g); g.position.set(0, 0, 0); } else { this.scene.add(g); g.position.copy(this.homes.get(id)!); } }
+      if (!this.carry?.moved) this.seat(placements);
     }
     const key = JSON.stringify([wires, placements]) + (moved ? JSON.stringify(sim?.motion) : '');
     if (key !== this.wireKey) { this.wireKey = key; this.wires = wires; this.drawWires(); }
@@ -226,10 +226,27 @@ export class LabScene {
     const b = this.r.domElement.getBoundingClientRect(), ray = new THREE.Raycaster();
     ray.setFromCamera(new THREE.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2), this.cam);
     const all = ray.intersectObjects(this.pickables, false); if (!all.length) return null;
+    // 부품을 들고 있으면 앞을 가린 다른 부품보다 놓을 수 있는 빈 자리를 먼저 고른다. 뚜껑을 덮은 뒤 탐침을 꽂는 때처럼 자리가 다른 부품에 덮여 있을 수 있다.
+    const held = this.carry?.moved ? this.carry.id : this.picked?.kind === 'component' ? this.picked.id : null, free = held && all.find(q => { const h = q.object.userData.hit as Hit; return h.kind === 'slot' && this.fits(h.id, held); });
+    if (free && (this.carry?.moved || all[0].object.userData.hit.id !== held)) return { hit: free.object.userData.hit, o: free.object };
     const near = all[0].distance, rank = { terminal: 0, control: 0, component: 1, slot: 2, wire: 3 };
     const best = all.filter(q => q.distance < near + 3).sort((p, q) => rank[p.object.userData.hit.kind as Hit['kind']] - rank[q.object.userData.hit.kind as Hit['kind']] || p.distance - q.distance)[0];
     return { hit: best.object.userData.hit, o: best.object };
   }
+  private fits(slot: string, comp: string) { const acc = (this.byId.get(slot)?.userData.part as Part)?.accepts; return (!acc || acc.includes(comp)) && (!this.placements[slot] || this.placements[slot] === comp); }
+  /** 끌고 있는 부품. 누르기만 하면 예전처럼 고르기가 된다. */
+  private carry: { id: string; x: number; y: number; moved: boolean; plane: THREE.Plane; grab: THREE.Vector3; at: THREE.Vector3 } | null = null;
+  private carryTo(e: PointerEvent) {
+    const q = this.carry!, g = this.comps.get(q.id)!; if (!q.moved) { if (Math.hypot(e.clientX - q.x, e.clientY - q.y) < 6) return; q.moved = true; this.picked = { kind: 'component', id: q.id }; this.scene.attach(g); this.mark(); }
+    const p = this.floorPoint(e, q.plane); if (p) g.position.copy(q.at).add(p).sub(q.grab);
+    const h = this.hitAt(e)?.hit; this.ev.hint(h?.kind === 'slot' && this.fits(h.id, q.id) ? `${this.name(h)}: 놓으면 들어갑니다` : `${this.name(this.picked!)}: 놓을 자리로 끌어다 놓으세요`); this.dirty = true;
+  }
+  private drop(e: PointerEvent) {
+    const q = this.carry!, h = e.type === 'pointercancel' ? undefined : this.hitAt(e)?.hit, rest = Object.fromEntries(Object.entries(this.placements).filter(([, v]) => v !== q.id)), was = Object.values(this.placements).includes(q.id); this.carry = null; this.picked = null;
+    const next = h?.kind === 'slot' && this.fits(h.id, q.id) ? { ...rest, [h.id]: q.id } : e.type === 'pointercancel' ? this.placements : rest; this.placements = next; this.seat(next); this.ev.hint(''); this.mark(); // 화면이 늦게 갱신돼도 바로 다음 부품이 앞의 자리를 덮어쓰지 않게 한다.
+    if (was || next !== rest) this.ev.place(next);
+  }
+  private seat(placements: Record<string, string>) { for (const [id, g] of this.comps) { const slot = Object.keys(placements).find(k => placements[k] === id), at = slot && this.byId.get(slot); g.rotation.set(0, 0, 0); if (at) { at.add(g); g.position.set(0, 0, 0); } else { this.scene.add(g); g.position.copy(this.homes.get(id)!); } } this.dirty = true; }
   private launchAt(e: { clientX: number; clientY: number }) {
     if (!this.launchers.size || this.picked) return null;
     const b = this.r.domElement.getBoundingClientRect(), ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2), this.cam);
@@ -302,12 +319,16 @@ export class LabScene {
     return len ? Math.asin(Math.min(1, most)) / RAD : 0;
   }
   private onDown = (e: PointerEvent) => {
-    if (e.button !== 0 || this.pull) return;
+    if (e.button !== 0 || this.pull || this.carry) return;
     if (this.tap) { e.stopImmediatePropagation(); this.tap(this.screenAt(e), e); return; }
     const h = this.hitAt(e), g = h?.hit.kind === 'control' ? null : this.launchAt(e); this.down = { x: e.clientX, y: e.clientY, hit: h?.hit ?? null }; this.tween = null;
     if (g) { // 누르기만 하면 평소처럼 고리를 놓거나 빼고, 끌면 당기기가 된다.
       e.stopImmediatePropagation(); this.r.domElement.setPointerCapture(e.pointerId);
       this.pull = { id: g.id, from: g.p, plane: new THREE.Plane(new THREE.Vector3(0, 1, 0), -g.p.y), moved: false, x: e.clientX, y: e.clientY, off: new THREE.Vector3(), speed: 0 }; return;
+    }
+    if (h?.hit.kind === 'component') { // 끌면 부품을 옮기고, 누르기만 하면 고른다.
+      e.stopImmediatePropagation(); this.r.domElement.setPointerCapture(e.pointerId); const g = this.comps.get(h.hit.id)!, at = g.getWorldPosition(new THREE.Vector3()), n = this.cam.getWorldDirection(new THREE.Vector3()), plane = new THREE.Plane().setFromNormalAndCoplanarPoint(n, at);
+      this.carry = { id: h.hit.id, x: e.clientX, y: e.clientY, moved: false, plane, grab: this.floorPoint(e, plane) ?? at.clone(), at }; return;
     }
     if (h?.hit.kind === 'control') {
       const c = this.controls.get(h.hit.id), v = c && this.vars.get(c.variable);
@@ -318,6 +339,7 @@ export class LabScene {
   private onMove = (e: PointerEvent) => {
     if (this.tap) return;
     if (this.pull) { if (this.pull.back === undefined) this.pullTo(e); return; }
+    if (this.carry) { this.carryTo(e); return; }
     if (this.drag) {
       const { c, v, x, y, start } = this.drag, d = e.clientX - x - (e.clientY - y); if (Math.abs(d) > 2) this.drag.moved = true;
       let val: Scalar;
@@ -345,6 +367,7 @@ export class LabScene {
       const q = this.pull; if (q.back !== undefined) return; if (this.r.domElement.hasPointerCapture(e.pointerId)) this.r.domElement.releasePointerCapture(e.pointerId);
       if (!q.moved) this.pull = null; else { if (e.type === 'pointercancel') q.speed = 0; if (this.reduced) this.letGo(); else { q.back = performance.now(); q.full = q.off.clone(); } return; }
     }
+    if (this.carry) { if (this.r.domElement.hasPointerCapture(e.pointerId)) this.r.domElement.releasePointerCapture(e.pointerId); if (this.carry.moved) { this.drop(e); return; } this.carry = null; }
     if (this.drag) { const q = this.drag; this.drag = null; if (this.r.domElement.hasPointerCapture(e.pointerId)) this.r.domElement.releasePointerCapture(e.pointerId); if (q.moved) return; }
     if (!d || e.type === 'pointercancel' || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 5) return;
     this.click(d.hit);

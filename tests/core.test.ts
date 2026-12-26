@@ -36,3 +36,14 @@ test('스킬과 붙여 넣는 지시문의 순서와 규칙이 같음', async ()
   const { readFileSync } = await import('node:fs'), cut = (f: string) => { const t = readFileSync(f, 'utf8'); return t.slice(t.indexOf('## 순서')).replace('분석표를 보여 준 뒤 멈추지 말고 ZIP까지 만들어 줘.', '').trim(); };
   expect(cut('docs/skill/SKILL.md')).toBe(cut('docs/chatgpt-prompt.md'));
 });
+test('간격 계획은 범위를 넘지 않고, 더 촘촘히 잰 자료를 받아들인다', () => {
+  const p = load('cooling-spec-example'), r = p.validation.rules.find(q => q.type === 'spacing')!, run = (gap: number, ts: number[]) => exitCheck(p.experiment, [{ ...r, min: 0, max: 40, maxGap: gap }], ts.map((t, i): Row => ({ id: `${i}`, raw: '', values: { time: t, temp: 70 - t / 2 } })), null, {}).findings[0];
+  const every = (d: number) => Array.from({ length: Math.floor(40 / d) + 1 }, (_, i) => i * d);
+  expect(run(9, every(4)).status).toBe('ok'); expect(run(9, every(9)).status).toBe('ok'); expect(run(5, every(5)).status).toBe('ok');
+  const gap = run(5, every(5).filter(t => t !== 20)); expect(gap.status).not.toBe('ok'); expect(gap.measure.map(m => m.x)).toEqual([20]);
+});
+test('단위를 잘못 적은 줄 때문에 다시 재라고 하지 않는다', () => {
+  const p = load('cooling-spec-example'), r = p.validation.rules.filter(q => q.type === 'spacing' || q.type === 'range'), run = (k: number, skip = -1) => exitCheck(p.experiment, r, Array.from({ length: 9 }, (_, i): Row => ({ id: `${i}`, raw: '', values: { time: i * 5, temp: (70 - i) * k } })).filter((_, i) => i !== skip), null, {}).findings;
+  const s = (l: ReturnType<typeof run>, t: string) => l.find(f => f.type === t)!.status;
+  expect(s(run(1), 'spacing')).toBe('ok'); expect(s(run(10), 'range')).toBe('error'); expect(s(run(10), 'spacing')).toBe('unknown'); expect(s(run(10, 4), 'spacing')).toBe('missing');
+});

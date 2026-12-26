@@ -6,13 +6,13 @@ import { open } from './common.mjs';
 const root = fileURLToPath(new URL('../../packages/cooling-spec-example', import.meta.url)), src = {};
 const walk = (d, p = '') => readdirSync(d).forEach(f => (statSync(join(d, f)).isDirectory() ? walk(join(d, f), `${p}${f}/`) : (src[p + f] = new Uint8Array(readFileSync(join(d, f)))))); walk(root);
 const make = (id, change = {}) => { const f = { ...src }, m = JSON.parse(strFromU8(f['manifest.json'])); f['manifest.json'] = strToU8(JSON.stringify({ ...m, id, title: `시험 ${id}` })); for (const [k, v] of Object.entries(change)) f[k] = typeof v === 'function' ? strToU8(v(strFromU8(f[k]))) : strToU8(v); return Buffer.from(zipSync(f)); };
-const t = await open(), { page, ok, until } = t, put = async (name, buffer) => { await t.go(''); await page.locator('[data-testid=zip]').setInputFiles({ name, mimeType: 'application/zip', buffer }); await page.waitForSelector('.import-result'); await page.waitForTimeout(150); return page.locator('.import-result').innerText(); };
+const t = await open(), { page, ok, until } = t, put = async (name, buffer) => { await t.go('make'); await page.locator('[data-testid=zip]').setInputFiles({ name, mimeType: 'application/zip', buffer }); await page.waitForSelector('.import-result'); await page.waitForTimeout(150); return page.locator('.import-result').innerText(); };
 const install = async (id, change) => { const s = await put(`${id}.zip`, make(id, change)); if (!s.includes('실행될 코드')) throw new Error(s); await page.locator('.agree input').check(); await page.getByRole('button', { name: '등록하고 열기' }).click(); await page.waitForFunction(k => location.hash.includes(k), id); await page.waitForTimeout(500); };
 
 let s = await put('new.zip', make('new-one')); ok('동의하기 전에는 등록할 수 없음', await page.getByRole('button', { name: '등록하고 열기' }).isDisabled()); await t.shot('import');
 await install('new-one'); ok('새 패키지가 플랫폼 수정 없이 열림', !!(await until(async () => (await t.read()).temp)), (await t.read()).temp);
 await page.reload(); ok('새로고침 뒤에도 등록돼 있음', !!(await until(async () => (await t.read()).temp)));
-await t.go(''); const [d] = await Promise.all([page.waitForEvent('download'), page.locator('.lib li', { hasText: '시험 new-one' }).getByRole('button', { name: 'ZIP 내보내기' }).click()]); ok('ZIP으로 내보냄', d.suggestedFilename() === 'new-one.zip');
+await t.go('make'); const [d] = await Promise.all([page.waitForEvent('download'), page.locator('.lib li', { hasText: '시험 new-one' }).getByRole('button', { name: 'ZIP 내보내기' }).click()]); ok('ZIP으로 내보냄', d.suggestedFilename() === 'new-one.zip');
 s = await put('again.zip', readFileSync(await d.path())); ok('내보낸 ZIP을 다시 읽음', s.includes('같은 id의 실험이 있어 바꿉니다'));
 s = await put('bad.zip', make('bad', { 'experiment.json': j => j.replace('"record": "temp"', '"record": "nope"'), 'interaction.json': j => j.replace('meter.ti', 'meter.zz') })); ok('잘못된 참조를 위치와 함께 알려 줌', s.includes('columns[1].record') && s.includes('controls[1].part') && !s.includes('등록하고 열기')); await t.shot('import-bad');
 s = await put('json.zip', make('json', { 'scene.json': '{ "views": [ }' })); ok('JSON 문법 오류를 알려 줌', s.includes('JSON 문법 오류'));
@@ -31,6 +31,13 @@ await install('launch', {
 }); await t.lab3d();
 { const p = await page.evaluate(() => window.__lab.locate('ball')), S = () => page.evaluate(() => ({ ...window.__lab.state })); await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(p.x - 50, p.y, { steps: 6 }); await page.waitForTimeout(100);
   const a = await S(); await page.mouse.up(); const b = await until(async () => { const q = await S(); return q.run && q; }); ok('물체를 당기는 동안은 멈춰 있고 놓으면 출발', !a.run && a.v > 0 && !!b && b.v === a.v, `${a.v}, ${a.dir}°`); await t.shot('launch'); }
+
+// 끌어다 놓기: 놓을 자리가 다른 부품에 가려져 있어도 들고 있는 부품이 들어간다.
+await install('carry', {
+  'scene.json': add(s => { const slot = (id, y, who) => ({ id, type: 'slot', label: id, pos: [-14, y, 14], accepts: [who] }), comp = (id, x, y) => ({ id, label: id, home: [x, 0, 14], parts: [{ id: `${id}-body`, type: 'cylinder', label: id, pos: [0, y, 0], radius: 4, height: 6, color: '#8b95a3' }] }); s.parts.push(slot('under', 0, 'inner'), slot('over', 0, 'cover')); s.components = [...(s.components ?? []), comp('inner', 4, 3), comp('cover', 16, 3)]; return s; }),
+}); await t.lab3d();
+{ const P = id => page.evaluate(i => window.__lab.locate(i), id), carry = async (a, b) => { const p = await P(a), q = await P(b); await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move((p.x + q.x) / 2, (p.y + q.y) / 2, { steps: 3 }); await page.mouse.move(q.x, q.y, { steps: 3 }); await page.mouse.up(); }, at = () => page.evaluate(() => ({ ...window.__lab.placements }));
+  await carry('cover', 'over'); await carry('inner', 'under'); const v = await until(async () => { const q = await at(); return q.under && q; }, 5000); ok('부품을 끌어서 가려진 자리에도 놓음', v?.over === 'cover' && v?.under === 'inner', JSON.stringify(await at())); await t.shot('carry'); }
 
 // 촬영 도구가 당구에만 맞춘 것이 아님을 본다: 공을 떨어뜨리는 패키지를 정면에서 찍어 중력가속도를 구한다.
 await install('drop', {
