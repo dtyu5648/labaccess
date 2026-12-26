@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { evaluate } from '../core/expr';
 import { drawDisplay, norm, nudge, show, snap } from '../core/control';
 import type { Control, Part, Pkg, Scalar, SimResult, State, Variable, Vec3, Wire } from '../core/types';
 
@@ -34,6 +35,10 @@ export class LabScene {
   private state: State = {}; private wires: Wire[] = []; private placements: Record<string, string> = {};
   private picked: Hit | null = null; private hover: THREE.Object3D | null = null;
   private drag: { c: Control; v: Variable; x: number; y: number; start: Scalar; moved: boolean; dir?: THREE.Vector2 } | null = null;
+  /** 당겼다 놓기: 당긴 반대쪽으로 출발한다. rest는 당기기 전 자리다. */
+  private launchers = new Map<string, { c: Control; o: THREE.Object3D; rest: THREE.Vector3; arrow: THREE.Group }>();
+  private pull: { id: string; from: THREE.Vector3; plane: THREE.Plane; moved: boolean; x: number; y: number; off: THREE.Vector3; back?: number; full?: THREE.Vector3; speed: number } | null = null;
+  private outputs: SimResult['outputs'] = {};
   private raf = 0; private dirty = true; private tween: { t: number; p0: THREE.Vector3; p1: THREE.Vector3; q0: THREE.Vector3; q1: THREE.Vector3 } | null = null;
   private ro: ResizeObserver; private wireKey = ''; private last = 0; private urls: string[] = []; private closed = false;
   private down: { x: number; y: number; hit: Hit | null } | null = null;
@@ -63,6 +68,11 @@ export class LabScene {
       this.comps.set(c.id, g); this.scene.add(g);
     }
     for (const c of pkg.interaction.controls) if (c.gesture === 'slide') this.byId.get(c.part)?.traverse(q => { if ((q as THREE.Mesh).geometry && !q.userData.hit) this.tag(q, { kind: 'control', id: c.part }); });
+    for (const c of pkg.interaction.controls) if (c.gesture === 'launch') {
+      const o = this.byId.get(c.part); if (!o) continue; const arrow = new THREE.Group(), m = this.cached('arrow', () => new THREE.MeshBasicMaterial({ color: '#ffb020' }));
+      const shaft = new THREE.Mesh(new THREE.BoxGeometry(1, 0.12, 0.5), m), tip = new THREE.Mesh(new THREE.ConeGeometry(0.85, 1.8, 20), m); tip.rotation.z = -Math.PI / 2; shaft.name = 'shaft'; tip.name = 'tip'; arrow.add(shaft, tip); arrow.visible = false; this.scene.add(arrow);
+      this.launchers.set(c.part, { c, o, rest: o.position.clone(), arrow });
+    }
     const v0 = pkg.scene.views[0]; this.cam.position.set(...v0.position); this.orbit.target.set(...v0.target);
     this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(el); this.resize();
     cv.addEventListener('pointerdown', this.onDown, true); cv.addEventListener('pointermove', this.onMove); cv.addEventListener('pointerleave', this.onLeave); cv.addEventListener('pointerup', this.onUp); cv.addEventListener('pointercancel', this.onUp);
@@ -163,6 +173,7 @@ export class LabScene {
   }
 
   update(state: State, sim: SimResult | null, wires: Wire[], placements: Record<string, string>) {
+    if (sim) this.outputs = sim.outputs;
     const over = this.hoverHit?.kind === 'control' ? this.controls.get(this.hoverHit.id)?.variable : undefined, stale = over !== undefined && state[over] !== this.state[over];
     this.state = state; if (stale) this.ev.hint(this.name(this.hoverHit!));
     for (const [id, c] of this.controls) {
@@ -177,6 +188,8 @@ export class LabScene {
       q.o.position.copy(q.base); q.o.rotation.copy(q.rot);
       for (const m of q.m) { const v = sim?.motion?.[m.value]; if (v === undefined) continue; const ax = m.target.slice(3).toLowerCase() as 'x' | 'y' | 'z'; m.target.startsWith('rot') ? (q.o.rotation[ax] += v * RAD) : (q.o.position[ax] += v); moved = true; }
     }
+    for (const l of this.launchers.values()) if (this.movers.some(q => q.o === l.o)) l.rest.copy(l.o.position);
+    this.aim();
     if (placements !== this.placements || !this.wireKey) {
       this.placements = placements;
       for (const [id, g] of this.comps) { const slot = Object.keys(placements).find(k => placements[k] === id), at = slot && this.byId.get(slot); if (at) { at.add(g); g.position.set(0, 0, 0); } else { this.scene.add(g); g.position.copy(this.homes.get(id)!); } }
@@ -216,6 +229,42 @@ export class LabScene {
     const best = all.filter(q => q.distance < near + 3).sort((p, q) => rank[p.object.userData.hit.kind as Hit['kind']] - rank[q.object.userData.hit.kind as Hit['kind']] || p.distance - q.distance)[0];
     return { hit: best.object.userData.hit, o: best.object };
   }
+  private launchAt(e: { clientX: number; clientY: number }) {
+    if (!this.launchers.size || this.picked) return null;
+    const b = this.r.domElement.getBoundingClientRect(), ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2), this.cam);
+    let best: { id: string; p: THREE.Vector3; d: number } | null = null;
+    for (const [id, l] of this.launchers) { if (!this.canLaunch(l.c)) continue; const q = ray.intersectObject(l.o, true)[0]; if (q && (!best || q.distance < best.d)) best = { id, p: q.point, d: q.distance }; }
+    return best;
+  }
+  private canLaunch(c: Control) { if (!c.when) return true; try { return !!evaluate(c.when, { ...this.outputs, ...this.state }); } catch { return false; } }
+  private floorPoint(e: PointerEvent, plane: THREE.Plane) {
+    const b = this.r.domElement.getBoundingClientRect(), ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2), this.cam);
+    return ray.ray.intersectPlane(plane, new THREE.Vector3());
+  }
+  /** 당긴 만큼 물체를 옮기고, 출발 전이면 나아갈 방향과 속력을 화살표로 보여 준다. */
+  private aim() {
+    for (const [id, l] of this.launchers) {
+      const speed = Number(this.state[l.c.variable]), a = Number(this.state[l.c.angle!]) * RAD, len = speed / l.c.perCm!, off = this.pull?.id === id ? this.pull.off : null;
+      l.o.position.copy(l.rest); if (off) l.o.position.add(off);
+      l.arrow.visible = !this.state[l.c.start!] && this.canLaunch(l.c) && len > 0.3; if (!l.arrow.visible) continue;
+      this.scene.updateMatrixWorld(); const top = new THREE.Box3().setFromObject(l.o).max.y, p = l.o.parent!.localToWorld(l.rest.clone()), body = Math.max(0.1, len);
+      l.arrow.position.set(p.x, top + 0.5, p.z); l.arrow.rotation.y = a; const shaft = l.arrow.getObjectByName('shaft')!, tip = l.arrow.getObjectByName('tip')!; shaft.scale.x = body; shaft.position.x = body / 2; tip.position.x = body + 0.9;
+    }
+    this.dirty = true;
+  }
+  private pullTo(e: PointerEvent) {
+    const q = this.pull!, l = this.launchers.get(q.id)!, v = this.vars.get(l.c.variable)!, w = this.vars.get(l.c.angle!)!, at = this.floorPoint(e, q.plane); if (!at) return;
+    if (!q.moved) { if (Math.hypot(e.clientX - q.x, e.clientY - q.y) < 5) return; q.moved = true; if (this.state[l.c.start!]) this.ev.control(l.c.start!, false); }
+    const d = q.from.clone().sub(at), cm = Math.hypot(d.x, d.z); q.speed = cm < 0.5 ? 0 : Number(snap(v, cm * l.c.perCm!, l.c.step ?? v.step));
+    const deg = cm < 0.5 ? Number(this.state[w.id]) : Number(snap(w, Math.atan2(-d.z, d.x) / RAD)), len = q.speed / l.c.perCm!; q.off.set(-Math.cos(deg * RAD) * len, 0, Math.sin(deg * RAD) * len);
+    if (q.speed !== this.state[v.id]) this.ev.control(v.id, q.speed); if (deg !== this.state[w.id]) this.ev.control(w.id, deg);
+    const name = (l.o.userData.part as Part).label ?? v.label; this.ev.hint(q.speed > 0 ? `${name}: ${show(v, q.speed)}, 방향 ${show(w, deg)}. 놓으면 ${l.c.arm ? '이 속도로 준비됩니다' : '출발합니다'}` : `${name}: 더 당기세요`);
+    this.state = { ...this.state, [v.id]: q.speed, [w.id]: deg, [l.c.start!]: false }; this.aim();
+  }
+  private letGo() {
+    const q = this.pull; if (!q) return; const l = this.launchers.get(q.id)!; this.pull = null; this.aim();
+    if (q.speed > 0 && !l.c.arm) this.ev.control(l.c.start!, true); this.ev.hint('');
+  }
   private onLeave = () => { if (!this.hover) return; this.hover = null; this.hoverHit = null; if (!this.picked) this.ev.hint(''); this.mark(); };
   private name(h: Hit) {
     const p = this.byId.get(h.id)?.userData.part as Part | undefined;
@@ -225,8 +274,12 @@ export class LabScene {
     return p?.label ?? this.pkg.interaction.terminals?.find(t => t.id === h.id)?.label ?? h.id;
   }
   private onDown = (e: PointerEvent) => {
-    if (e.button !== 0) return;
-    const h = this.hitAt(e); this.down = { x: e.clientX, y: e.clientY, hit: h?.hit ?? null }; this.tween = null;
+    if (e.button !== 0 || this.pull) return;
+    const h = this.hitAt(e), g = h?.hit.kind === 'control' ? null : this.launchAt(e); this.down = { x: e.clientX, y: e.clientY, hit: h?.hit ?? null }; this.tween = null;
+    if (g) { // 누르기만 하면 평소처럼 고리를 놓거나 빼고, 끌면 당기기가 된다.
+      e.stopImmediatePropagation(); this.r.domElement.setPointerCapture(e.pointerId);
+      this.pull = { id: g.id, from: g.p, plane: new THREE.Plane(new THREE.Vector3(0, 1, 0), -g.p.y), moved: false, x: e.clientX, y: e.clientY, off: new THREE.Vector3(), speed: 0 }; return;
+    }
     if (h?.hit.kind === 'control') {
       const c = this.controls.get(h.hit.id), v = c && this.vars.get(c.variable);
       e.stopImmediatePropagation(); // 조작부를 잡으면 장면이 돌지 않는다.
@@ -234,6 +287,7 @@ export class LabScene {
     }
   };
   private onMove = (e: PointerEvent) => {
+    if (this.pull) { if (this.pull.back === undefined) this.pullTo(e); return; }
     if (this.drag) {
       const { c, v, x, y, start } = this.drag, d = e.clientX - x - (e.clientY - y); if (Math.abs(d) > 2) this.drag.moved = true;
       let val: Scalar;
@@ -245,7 +299,9 @@ export class LabScene {
       this.ev.hint(`${v.label}: ${show(v, val)}`); return;
     }
     if (e.buttons) return;
-    const h = this.hitAt(e), cv = this.r.domElement; if (h?.o === this.hover) return; this.hover = h?.o ?? null; this.hoverHit = h?.hit ?? null;
+    const h = this.hitAt(e), cv = this.r.domElement, g = h?.hit.kind === 'control' ? null : this.launchAt(e);
+    if (g) { const l = this.launchers.get(g.id)!; this.hover = l.o; this.hoverHit = null; cv.style.cursor = 'grab'; this.ev.hint(`${(l.o.userData.part as Part).label ?? '물체'}: 당겼다 놓으면 반대쪽으로 ${l.c.arm ? '나아갈 준비를 합니다' : '출발합니다'}`); return; }
+    if (h?.o === this.hover) return; this.hover = h?.o ?? null; this.hoverHit = h?.hit ?? null;
     cv.style.cursor = h ? (h.hit.kind === 'control' && ['knob', 'slide'].includes(this.controls.get(h.hit.id)?.gesture ?? '') ? 'grab' : 'pointer') : ''; this.ev.hint(h ? this.name(h.hit) : ''); this.mark();
   };
   /** 부품이 축 방향으로 1 cm 움직일 때 화면에서 움직이는 픽셀. */
@@ -255,6 +311,10 @@ export class LabScene {
   }
   private onUp = (e: PointerEvent) => {
     const d = this.down; this.down = null;
+    if (this.pull) {
+      const q = this.pull; if (q.back !== undefined) return; if (this.r.domElement.hasPointerCapture(e.pointerId)) this.r.domElement.releasePointerCapture(e.pointerId);
+      if (!q.moved) this.pull = null; else { if (e.type === 'pointercancel') q.speed = 0; if (this.reduced) this.letGo(); else { q.back = performance.now(); q.full = q.off.clone(); } return; }
+    }
     if (this.drag) { const q = this.drag; this.drag = null; if (this.r.domElement.hasPointerCapture(e.pointerId)) this.r.domElement.releasePointerCapture(e.pointerId); if (q.moved) return; }
     if (!d || e.type === 'pointercancel' || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 5) return;
     this.click(d.hit);
@@ -297,7 +357,7 @@ export class LabScene {
   };
   /** 화면 좌표. 자동 시험에서 실제 포인터로 조작할 때 쓴다. */
   locate(id: string) {
-    this.scene.updateMatrixWorld(true); const o = this.pickables.find(p => p.userData.hit.id === id); if (!o) return null; const b = this.r.domElement.getBoundingClientRect(), p = o.getWorldPosition(new THREE.Vector3()).project(this.cam);
+    this.scene.updateMatrixWorld(true); const o = this.pickables.find(p => p.userData.hit.id === id) ?? this.launchers.get(id)?.o; if (!o) return null; const b = this.r.domElement.getBoundingClientRect(), p = o.getWorldPosition(new THREE.Vector3()).project(this.cam);
     return { x: b.left + ((p.x + 1) / 2) * b.width, y: b.top + ((1 - p.y) / 2) * b.height };
   }
   setView(id: string) {
@@ -309,6 +369,7 @@ export class LabScene {
   private loop = (now: number) => {
     this.raf = requestAnimationFrame(this.loop); const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now;
     if (this.tween) { const q = this.tween; q.t = Math.min(1, q.t + dt / 0.7); const k = q.t < 0.5 ? 4 * q.t ** 3 : 1 - (-2 * q.t + 2) ** 3 / 2; this.cam.position.lerpVectors(q.p0, q.p1, k); this.orbit.target.lerpVectors(q.q0, q.q1, k); if (q.t >= 1) this.tween = null; this.dirty = true; }
+    if (this.pull?.back !== undefined) { const q = this.pull, k = 1 - (now - q.back!) / 120; if (k <= 0) this.letGo(); else { q.off.copy(q.full!).multiplyScalar(k); this.aim(); } }
     this.orbit.update(); if (!this.dirty) return; this.dirty = false; this.r.render(this.scene, this.cam);
   };
   dispose() {

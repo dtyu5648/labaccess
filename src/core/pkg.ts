@@ -206,12 +206,19 @@ export function parsePkg(files: Record<string, Uint8Array>, origin: Pkg['origin'
 
   const n = at('interaction.json'), I = J.interaction;
   n.arr(I, 'controls', 1).forEach((c, i) => {
-    const p = `controls[${i}].`; n.one(c, 'gesture', ['knob', 'press', 'set', 'slide'], p);
+    const p = `controls[${i}].`; n.one(c, 'gesture', ['knob', 'press', 'set', 'slide', 'launch'], p);
     const q = parts.get(c.part), v = vars.find(w => w.id === c.variable);
     if (!q) n.E(`${p}part`, `scene.json에 없는 부품입니다: ${c.part}`);
-    else if (c.gesture !== 'slide' && !['knob', 'button', 'toggle'].includes(q.type)) n.E(`${p}part`, `조작부는 knob, button, toggle이어야 합니다: ${c.part}`);
+    else if (c.gesture !== 'slide' && c.gesture !== 'launch' && !['knob', 'button', 'toggle'].includes(q.type)) n.E(`${p}part`, `조작부는 knob, button, toggle이어야 합니다: ${c.part}`);
     if (!v) n.E(`${p}variable`, `experiment.json에 없는 변수입니다: ${c.variable}`);
     if (c.gesture === 'slide' && v?.type !== 'number') n.E(`${p}variable`, 'slide는 number 변수에만 쓸 수 있습니다.');
+    if (c.gesture === 'launch') {
+      const a = X.variables?.find?.((q: any) => q.id === c.angle), st = X.variables?.find?.((q: any) => q.id === c.start);
+      if (v?.type !== 'number' || a?.type !== 'number') n.E(`${p}angle`, 'launch의 variable(속력)과 angle(방향)은 number 변수여야 합니다.');
+      if (st?.type !== 'toggle') n.E(`${p}start`, 'launch의 start는 toggle 변수여야 합니다.');
+      if (!(c.perCm > 0)) n.E(`${p}perCm`, '1 cm 당길 때 늘어나는 속력을 0보다 크게 적어야 합니다.');
+      if (c.when !== undefined) n.expr(c.when, `${p}when`, new Set([...varIds, ...outIds]));
+    }
     if (c.gesture === 'set' && c.value === undefined) n.E(`${p}value`, 'set에는 value가 필요합니다.');
   });
   parts.forEach((q, id) => { if (['knob', 'button', 'toggle'].includes(q.type) && !(I.controls ?? []).some?.((c: any) => c?.part === id)) n.W('controls', `작동하지 않는 조작부입니다: ${id}`); });

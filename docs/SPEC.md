@@ -126,6 +126,13 @@
 ```
 
 - `gesture`: `knob`(끌거나 휠), `press`(toggle 뒤집기 또는 다음 값), `set`(`value`로 정함), `slide`(부품을 축을 따라 끌어 옮김. `axis`는 x·y·z, `perCm`은 1 cm당 변수의 변화량, `step`). `slide`는 id가 있는 어떤 부품에나 걸 수 있으며, 그 부품을 `motion`으로 움직여야 화면에서도 옮겨집니다.
+- `launch`: 물체를 손으로 당겼다 놓아 출발시키는 조작입니다. 밀거나 던지거나 튕기는 과정이 실험에 있으면 재생 단추 대신 이것을 쓰세요. 예: `{ "part": "puck1", "gesture": "launch", "variable": "speed1", "angle": "angle1", "perCm": 0.08, "start": "playing", "when": "canLaunch" }`
+  - `part`는 id가 있는 부품이나 group이고 바닥면(x–z)에서 끕니다. 당긴 반대쪽으로 나아갑니다. 플랫폼이 당기는 동안의 이동과 방향 화살표를 그립니다.
+  - `variable`은 속력(number), `angle`은 방향(number, 도)입니다. 방향은 위에서 볼 때 +x가 0°, 반시계 방향(화면 안쪽, −z)이 +입니다. 모든 방향을 허용하려면 min −180, max 180으로 둡니다.
+  - `perCm`은 1 cm 당길 때의 속력입니다. 속력의 max에서 8~12 cm가 되게 정하세요.
+  - `start`는 움직임을 켜는 toggle입니다. 놓으면 true가 되고, 다시 잡아당기면 먼저 false가 되어 물체가 처음 자리로 돌아갑니다. 물체는 `start`가 false일 때 처음 자리에 있어야 합니다. `clock.resetOn`에 `start`를 넣으세요.
+  - `arm: true`이면 놓아도 출발하지 않고 속력과 방향만 정해집니다. 두 물체를 함께 움직이려면 하나를 `arm`으로 먼저 준비하고, 다른 하나를 놓을 때 함께 출발하게 하세요.
+  - `when`(선택)이 거짓이면 잡을 수 없습니다. 학생이 겨냥을 잘못해 물체가 빗나가는 경우도 `compute`가 계산해야 합니다.
 - scene의 모든 `knob`, `button`, `toggle`은 `controls`에 연결해야 합니다. 모든 `terminal`은 `terminals`에 있어야 합니다.
 - `guide.done`과 `feedback.when`에서는 변수, 출력과 `wired('a','b')`(전선으로 이어짐), `placed('slot')`(놓인 부품 id, 없으면 `''`), `recorded()`(가상 측정 개수)를 쓸 수 있습니다.
 - `level`은 info, warn, error입니다.

@@ -55,7 +55,7 @@ export interface Scene {
   parts: Part[];
   components?: { id: string; label: string; home: Vec3; parts: Part[] }[];
 }
-export interface Control { part: string; variable: string; gesture: 'knob' | 'press' | 'set' | 'slide'; value?: Scalar; step?: number; axis?: 'x' | 'y' | 'z'; perCm?: number }
+export interface Control { part: string; variable: string; gesture: 'knob' | 'press' | 'set' | 'slide' | 'launch'; value?: Scalar; step?: number; axis?: 'x' | 'y' | 'z'; perCm?: number; angle?: string; start?: string; arm?: boolean; when?: string }
 export interface Preset { id: string; label: string; state?: State; wires?: Wire[]; placements?: Record<string, string> }
 export interface Interaction {
   controls: Control[];

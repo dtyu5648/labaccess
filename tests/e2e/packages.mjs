@@ -22,6 +22,16 @@ s = await put('text.zip', Buffer.from('not a zip')); ok('ZIP이 아닌 파일을
 s = await put('huge.zip', Buffer.from(zipSync({ ...src, 'big.txt': new Uint8Array(70 * 1024 * 1024) }))); ok('압축을 풀면 너무 큰 ZIP을 거부', s.includes('60MB'));
 s = await put('same.zip', Buffer.from(zipSync(src))); ok('기본 실험을 덮어쓰지 못함', s.includes('기본 실험과 id가 같아'));
 
+// 당겼다 놓기: 규격 예제에 공을 하나 더해 실제 포인터로 당긴다.
+const add = f => j => JSON.stringify(f(JSON.parse(j))), num = (id, min, max) => ({ id, label: id, unit: '', type: 'number', min, max, step: 0.01, default: 0 });
+await install('launch', {
+  'experiment.json': add(x => (x.variables.push(num('v', 0, 1), num('dir', -180, 180)), x)),
+  'scene.json': add(s => (s.parts.push({ id: 'ball', type: 'sphere', label: '공', pos: [-14, 2, 14], radius: 1.6, r: 1.6, color: '#d23b33' }), s)),
+  'interaction.json': add(i => (i.controls.push({ part: 'ball', gesture: 'launch', variable: 'v', angle: 'dir', perCm: 0.1, start: 'run' }), i)),
+}); await t.lab3d();
+{ const p = await page.evaluate(() => window.__lab.locate('ball')), S = () => page.evaluate(() => ({ ...window.__lab.state })); await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(p.x - 50, p.y, { steps: 6 }); await page.waitForTimeout(100);
+  const a = await S(); await page.mouse.up(); const b = await until(async () => { const q = await S(); return q.run && q; }); ok('물체를 당기는 동안은 멈춰 있고 놓으면 출발', !a.run && a.v > 0 && !!b && b.v === a.v, `${a.v}, ${a.dir}°`); await t.shot('launch'); }
+
 // 악성 코드: 네트워크, 저장소, 부모 창에 닿으려 한다. 성공한 시도의 수를 온도로 돌려준다.
 const spy = `let hit = 0; const L = '${t.base}LEAK', T = f => { try { const r = f(); if (r && r.then) r.then(() => hit++, () => {}); else hit++; } catch {} };
 T(() => fetch(L)); T(() => { const x = new XMLHttpRequest(); x.open('GET', L, false); x.send(); }); T(() => importScripts(L)); T(() => { if (!navigator.sendBeacon) throw 1; if (!navigator.sendBeacon(L)) throw 1; }); T(() => import(L)); T(() => document.title); T(() => localStorage.length); T(() => { if (!parent) throw 1; });
