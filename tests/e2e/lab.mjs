@@ -3,6 +3,7 @@ const t = await open(), { page, ok, read, press, drag, until } = t;
 await t.go('lab/magnetic-field/pre'); await t.lab3d();
 // 느린 컴퓨터에서는 첫 계산이 늦게 도착하므로 값이 나온 뒤에 조작한다.
 const shown = async k => { const v = (await read())[k]; return v && v !== '—'; }; await until(() => shown('bx'), 15000);
+ok('첫 계산값이 나옴', await shown('bx'), (await page.locator('.v-err').allTextContents()).join() || (await read()).bx);
 let a = await read(); await drag('holder', 50); await until(async () => (await read()).bx !== a.bx); let b = await read(); ok('3D 센서 홀더를 끌면 자기장이 바뀜', a.bx !== '—' && b.bx !== '—' && a.bx !== b.bx, `${a.bx} → ${b.bx}`);
 await drag('ps.i', 21); await until(async () => (await read()).amp !== b.amp); let c = await read(); ok('3D 다이얼을 돌리면 전류가 바뀜', c.amp !== b.amp, `${b.amp} → ${c.amp}`);
 await press('ps.on'); ok('3D 출력 버튼을 끄면 전류 0', await until(async () => (await read()).amp === '0 A'));

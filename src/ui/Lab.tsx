@@ -66,7 +66,7 @@ function PreStage({ pkg, session, update, box, run, x }: StageProps) {
     busy.current = true;
     try { do { again.current = false; const r = cleanSim(pkg, await box.call('compute', { ...input.current, t: time.current })); setSim(r); setErr(''); } while (again.current); }
     catch (e) { if (!box.dead) setErr((e as Error).message); }
-    finally { busy.current = false; }
+    finally { busy.current = false; if (again.current && !box.dead) { again.current = false; void compute(); } }
   }, [pkg, box]);
   useEffect(() => { void compute(); }, [state, wires, placements, compute, tries]);
   const resetKey = (X.clock?.resetOn ?? []).map(k => state[k]).join('|');
