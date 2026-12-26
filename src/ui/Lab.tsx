@@ -97,7 +97,7 @@ function PreStage({ pkg, session, update, box, run, x }: StageProps) {
       if (gone || !viewer.current) return;
       try {
         scene.current = new LabScene(viewer.current, pkg, { control: set, wires: setWires, place: setPlace, hint: setHint, fail: e => { setGlErr(`${e.message} 경량 화면으로 바꿨습니다.`); setMode('2d'); } });
-        scene.current.update(input.current.state, simRef.current, input.current.wires, input.current.placements); scene.current.setView(pkg.scene.views[0].id);
+        scene.current.update(input.current.state, simRef.current, input.current.wires, input.current.placements); scene.current.setView(pkg.scene.views[0].id, true);
         (window as any).__lab = scene.current;
       } catch (e) { setGlErr(`3D 화면을 열지 못했습니다: ${(e as Error).message}`); setMode('2d'); }
     }).catch(() => { setGlErr('3D 화면을 불러오지 못했습니다.'); setMode('2d'); });
@@ -145,7 +145,7 @@ function PreStage({ pkg, session, update, box, run, x }: StageProps) {
   const ask = (src: string) => { try { return !!evaluate(src, { ...sim?.outputs, ...state }, fns); } catch { return false; } };
   const steps = I.guide.map(g => ({ g, done: session.guide.includes(g.id) })), cur = steps.find(s => !s.done), ready = !!sim && !!cur && ask(cur.g.done);
   useEffect(() => { if (!ready || !cur) return; const t = setTimeout(() => { const next: typeof steps = []; for (const q of steps.slice(steps.indexOf(cur))) { if (q.done || !ask(q.g.done)) break; next.push(q); } if (!next.length) return; update(s => ({ ...s, guide: [...new Set([...s.guide, ...next.map(q => q.g.id)])] })); setSay(`완료: ${next.map(q => q.g.text).join(' ')}`); }, 500); return () => clearTimeout(t); }, [ready, cur?.g.id, update]);
-  useEffect(() => { if (cur?.g.view && tab === 'guide' && session.guide.length && session.state) scene.current?.setView(cur.g.view); }, [cur?.g.id]);
+  useEffect(() => { if (cur?.g.view && tab === 'guide' && session.guide.length && session.state) scene.current?.setView(cur.g.view, true); }, [cur?.g.id]);
   const notes = [...(I.feedback ?? []).filter(f => sim && ask(f.when)), ...(sim?.messages ?? [])];
   const noteKey = notes.map(n => n.text).join(' ');
   useEffect(() => { if (noteKey) setSay(noteKey); }, [noteKey]);

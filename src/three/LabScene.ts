@@ -54,7 +54,7 @@ export class LabScene {
     this.scene.background = new THREE.Color(pkg.scene.background ?? '#cfd9e6'); this.scene.fog = new THREE.Fog(this.scene.background as THREE.Color, 150, 420);
     this.cam = new THREE.PerspectiveCamera(36, 1, 0.5, 900);
     this.orbit = new OrbitControls(this.cam, cv); Object.assign(this.orbit, { enableDamping: !this.reduced, dampingFactor: 0.12, maxPolarAngle: Math.PI * 0.495, minDistance: 8, maxDistance: 260 });
-    this.orbit.addEventListener('change', () => { this.dirty = true; });
+    this.orbit.addEventListener('change', () => { this.dirty = true; }); this.orbit.addEventListener('start', () => { this.chose = performance.now(); });
     const sun = new THREE.DirectionalLight('#fff6e8', 2.3); sun.position.set(-34, 78, 52); sun.castShadow = true;
     const b = pkg.scene.bench?.size ?? [120, 70], S = Math.max(...b) * 0.6; Object.assign(sun.shadow.camera, { left: -S, right: S, top: S, bottom: -S, near: 5, far: 260 });
     sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.06; sun.shadow.radius = 4;
@@ -284,7 +284,7 @@ export class LabScene {
     if (pose) { this.before ??= this.pose(); this.cam.position.set(...pose.p); this.orbit.target.set(...pose.q); } else if (this.before) { this.cam.position.set(...this.before.p); this.orbit.target.set(...this.before.q); this.before = null; }
     this.tap = pose ? tap ?? (() => {}) : null; this.tween = null; this.orbit.enabled = !pose && !this.held; this.orbit.update(); this.r.domElement.style.cursor = pose ? 'crosshair' : ''; this.ev.hint(''); this.dirty = true;
   }
-  private before: Pose | null = null; private held = false; private tap: ((p: P2, e: { clientX: number; clientY: number }) => void) | null = null;
+  private chose = -1e9; private before: Pose | null = null; private held = false; private tap: ((p: P2, e: { clientX: number; clientY: number }) => void) | null = null;
   /** 누른 자리에 있는 움직이는 물체의 표면 점을 잡아 모든 프레임에서 따라간다. 화면을 벗어나면 끊긴다. */
   follow(e: { clientX: number; clientY: number }, from: number, frames: SimResult[], show: (i: number) => void): (P2 | null)[] | null {
     const b = this.r.domElement.getBoundingClientRect(), ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2), this.cam); this.scene.updateMatrixWorld(true);
@@ -390,8 +390,9 @@ export class LabScene {
     this.scene.updateMatrixWorld(true); const o = this.pickables.find(p => p.userData.hit.id === id) ?? this.launchers.get(id)?.o; if (!o) return null; const b = this.r.domElement.getBoundingClientRect(), p = o.getWorldPosition(new THREE.Vector3()).project(this.cam);
     return { x: b.left + ((p.x + 1) / 2) * b.width, y: b.top + ((1 - p.y) / 2) * b.height };
   }
-  setView(id: string) {
-    if (this.held || this.tap) return;
+  /** auto는 안내가 시점을 옮길 때다. 사용자가 방금 시점을 골랐으면 빼앗지 않는다. */
+  setView(id: string, auto = false) {
+    if (this.held || this.tap || (auto && performance.now() - this.chose < 6000)) return; if (!auto) this.chose = performance.now();
     const v = this.pkg.scene.views.find(q => q.id === id); if (!v) return; const target = new THREE.Vector3(...v.target), pos = new THREE.Vector3(...v.position).sub(target);
     const k = Math.max(1, 1.9 / this.cam.aspect); pos.multiplyScalar(k).add(target); // 좁은 화면에서는 뒤로 물러난다.
     if (this.reduced) { this.cam.position.copy(pos); this.orbit.target.copy(target); this.orbit.update(); this.dirty = true; } else this.tween = { t: 0, p0: this.cam.position.clone(), p1: pos, q0: this.orbit.target.clone(), q1: target };
