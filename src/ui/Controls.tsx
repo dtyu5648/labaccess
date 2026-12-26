@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { drawDisplay, norm, nudge, show, snap } from '../core/control';
+import { drawDisplay, readDisplay, norm, nudge, show, snap } from '../core/control';
 import type { Display, Pkg, Scalar, State, Variable, Wire } from '../core/types';
 
 function NumberControl({ v, value, set }: { v: Variable; value: number; set: (n: Scalar) => void }) {
@@ -55,5 +55,9 @@ export function WiringPanel({ pkg, wires, placements, setWires, setPlacements }:
 export function Screen({ d, label }: { d?: Display; label: string }) {
   const ref = useRef<HTMLCanvasElement>(null), wide = d?.kind === 'digits' || d?.kind === 'text';
   useEffect(() => { const c = ref.current!, paint = () => drawDisplay(c.getContext('2d')!, c.width, c.height, d); paint(); document.fonts?.ready.then(paint); }, [d]);
-  return <figure className="screen2d"><canvas ref={ref} width={1024} height={wide ? 360 : 640} aria-hidden="true" /><figcaption>{label}{d?.on === false && ' (전원 꺼짐)'}</figcaption></figure>;
+  return <figure className="screen2d"><canvas ref={ref} width={1024} height={wide ? 360 : 640} aria-hidden="true" /><figcaption>{label}: <b>{readDisplay(d)}</b></figcaption></figure>;
+}
+/** 3D 계기를 눈으로 읽기 어려운 사람이 같은 값을 글자로 읽는 곳. */
+export function Readings({ list }: { list: { label: string; d?: Display }[] }) {
+  return list.length ? <details className="readings"><summary>계기 화면을 글자로 읽기</summary><dl>{list.map((q, i) => <div key={i}><dt>{q.label}</dt><dd>{readDisplay(q.d)}</dd></div>)}</dl></details> : null;
 }

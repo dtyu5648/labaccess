@@ -279,6 +279,8 @@ export class LabScene {
   /** 삼각대에 올린 것처럼 카메라를 고정한다. */
   hold(on: boolean) { this.held = on; this.tween = null; this.orbit.enabled = !on && !this.tap; }
   pose(): Pose { return { p: this.cam.position.toArray() as Pose['p'], q: this.orbit.target.toArray() as Pose['q'] }; }
+  /** 키보드로 옮긴 십자선 자리를 마우스로 누른 것과 똑같이 다룬다. */
+  tapAt(clientX: number, clientY: number) { const e = { clientX, clientY }; this.tap?.(this.screenAt(e), e); }
   /** 촬영한 자리에서 영상을 본다. tap은 화면을 누른 자리를 받는다. */
   film(pose: Pose | null, tap?: (p: P2, e: { clientX: number; clientY: number }) => void) {
     if (pose) { this.before ??= this.pose(); this.cam.position.set(...pose.p); this.orbit.target.set(...pose.q); } else if (this.before) { this.cam.position.set(...this.before.p); this.orbit.target.set(...this.before.q); this.before = null; }

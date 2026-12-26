@@ -8,6 +8,21 @@ const COLORS = ['#e0322b', '#0f7a4a', '#7a3fc0', '#b35c00'];
 export const newWork = (): Work => ({ ruler: [], len: 10, unit: 'cm', origin: [0, 0], angle: 0, tracks: [{ name: '질점 1', pts: [] }], row: {} });
 export type Tool = 'ruler' | 'origin' | 'auto' | 'mark' | null;
 
+const JOB = { ruler: '기준 길이의 끝점', origin: '원점', auto: '추적할 물체의 가운데', mark: '이 프레임에서 물체의 가운데' };
+/** 마우스 없이 영상 위의 한 점을 고르는 십자선. 화살표로 옮기고 Enter로 찍는다. */
+export function KeyPoint({ tool, tap }: { tool: Tool; tap: (x: number, y: number) => void }) {
+  const ref = useRef<HTMLDivElement>(null), [p, setP] = useState<P2>([0.5, 0.5]), [on, setOn] = useState(false);
+  // 다 찍고 십자선이 사라지면 키보드 초점을 다음 단계로 넘긴다.
+  useEffect(() => { if (!tool && on) { setOn(false); document.getElementById('film-graph')?.focus(); } }, [tool, on]);
+  if (!tool) return null;
+  return <div ref={ref} className="key-point" data-on={on} tabIndex={0} role="application" aria-roledescription="영상 십자선" aria-label={`${JOB[tool]}을 고르세요. 화살표로 옮기고, Shift를 함께 누르면 조금씩 움직이고, Enter로 찍습니다. 지금 가로 ${(p[0] * 100).toFixed(1)}%, 세로 ${(p[1] * 100).toFixed(1)}%`}
+    onFocus={() => setOn(true)} onBlur={() => setOn(false)} onKeyDown={e => {
+      const b = ref.current!.getBoundingClientRect(), s = e.shiftKey ? 1 : 12, d = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[e.key];
+      if (d) { e.preventDefault(); setP([Math.min(1, Math.max(0, p[0] + d[0] / b.width)), Math.min(1, Math.max(0, p[1] + d[1] / b.height))]); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(b.left + p[0] * b.width, b.top + p[1] * b.height); }
+    }}>{on && <><i style={{ left: `${p[0] * 100}%`, top: `${p[1] * 100}%` }} /><p>화살표: 옮기기 · Shift+화살표: 1픽셀씩 · Enter: 찍기</p></>}</div>;
+}
+
 /** 영상 위에 그리는 기준 길이, 좌표축, 찍은 점. */
 export function Overlay({ w, frame, track }: { w: Work; frame: number; track: number }) {
   const ref = useRef<SVGSVGElement>(null), [size, setSize] = useState([1, 1]);
@@ -74,7 +89,7 @@ export function FilmPanel({ clip, w, set, frame, go, tool, setTool, track, setTr
     <section><h3>3. 위치 찍기</h3><div className="btns">{w.tracks.map((t, i) => <button key={i} className="chip act" aria-pressed={i === track} style={{ borderColor: COLORS[i % 4] }} onClick={() => setTrack(i)}>{t.name}</button>)}{w.tracks.length < 4 && <button className="btn small" onClick={() => { set({ ...w, tracks: [...w.tracks, { name: `질점 ${w.tracks.length + 1}`, pts: [] }] }); setTrack(w.tracks.length); }}>질점 추가</button>}</div>
       <div className="btns"><T id="auto">자동 추적</T><T id="mark">직접 찍기</T><button className="btn small" disabled={!w.tracks[track]?.pts.length} onClick={() => set({ ...w, tracks: w.tracks.map((t, i) => (i === track ? { ...t, pts: [] } : t)) })}>지우기</button></div>
       <p>{tool === 'auto' ? '추적할 물체의 가운데를 누르세요.' : tool === 'mark' ? '물체의 가운데를 누르면 다음 프레임으로 넘어갑니다.' : '물체마다 질점을 하나씩 쓰세요.'}</p></section>
-    <section><h3>4. 그래프와 속도</h3>{!scaled ? <p>먼저 기준 길이를 정하세요.</p> : <>
+    <section><h3 id="film-graph" tabIndex={-1}>4. 그래프와 속도</h3>{!scaled ? <p>먼저 기준 길이를 정하세요.</p> : <>
       <div className="btns"><div className="seg light" role="group" aria-label="그래프">{(['t–x', 't–y'] as const).map((l, i) => <button key={l} aria-pressed={axis === i} onClick={() => setAxis(i as 0 | 1)}>{l}</button>)}</div><select aria-label="맞춤식" value={deg} onChange={e => setDeg(Number(e.target.value) as 1 | 2)}><option value={1}>일차식 (속도)</option><option value={2}>이차식 (가속도)</option></select></div>
       <Graph pts={pts} fit={fit} range={range} now={frame / clip.fps} label={`${w.tracks[track]?.name} ${axis ? 'y' : 'x'} (m)`} />
       <div className="btns range"><button className="btn small" onClick={() => { setFrom(frame); if (frame > to) setTo(clip.frames.length - 1); }}>지금부터</button><button className="btn small" onClick={() => { setTo(frame); if (frame < from) setFrom(0); }}>지금까지</button><span>{from}–{to}번 프레임, 점 {sel.length}개</span></div>

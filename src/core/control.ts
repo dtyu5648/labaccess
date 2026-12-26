@@ -56,6 +56,11 @@ export function cleanSim(p: Pkg, r: any): SimResult {
 }
 
 /** 3D 장비 화면과 2D 화면이 함께 쓰는 그리기 함수. */
+/** 계기 화면에 보이는 글자를 그대로 문장으로 옮긴다. 화면에 없는 값은 더하지 않는다. */
+export function readDisplay(d?: Display) {
+  if (!d || !d.on) return '전원 꺼짐';
+  return [d.value !== undefined && `${d.value} ${d.unit ?? ''}`.trim(), ...(d.lines ?? []), d.badge, ...(d.footer ?? [])].filter(Boolean).join(', ') || '글자가 없는 그래프 화면';
+}
 export function drawDisplay(c: CanvasRenderingContext2D, W: number, H: number, d?: Display) {
   c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H);
   c.fillStyle = '#05080c'; c.fillRect(0, 0, W, H);

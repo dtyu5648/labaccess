@@ -9,8 +9,8 @@ import type { Session } from '../core/store';
 import type { Dataset, Pkg, Scalar, SimResult, Wire } from '../core/types';
 import { uid } from '../core/data';
 import type { LabScene } from '../three/LabScene';
-import { Screen, VariablePanel, WiringPanel } from './Controls';
-import { FilmPanel, newWork, Overlay, RowForm, Saved, Scrubber, type Tool } from './Film';
+import { Readings, Screen, VariablePanel, WiringPanel } from './Controls';
+import { FilmPanel, newWork, KeyPoint, Overlay, RowForm, Saved, Scrubber, type Tool } from './Film';
 import { DataStage } from './DataStage';
 import { CheckStage, PostStage } from './CheckStage';
 import { AboutStage } from './About';
@@ -173,7 +173,7 @@ function PreStage({ pkg, session, update, box, run, x, rules }: StageProps) {
   return (
     <div className="pre">
       <section className="viewer" aria-label="가상 실험 장비">
-        {mode === '3d' ? <div className="canvas"><div ref={viewer} className="fill" data-testid="viewer" />{film && <Overlay w={film.work} frame={frame} track={track} />}</div> : <div className="flat">{displays.map(d => <Screen key={d.source} d={sim?.displays?.[d.source]} label={d.label} />)}</div>}
+        {mode === '3d' ? <div className="canvas"><div ref={viewer} className="fill" data-testid="viewer" />{film ? <><Overlay w={film.work} frame={frame} track={track} /><KeyPoint tool={tool} tap={(a, b) => scene.current?.tapAt(a, b)} /></> : <p className="sr">3D 장비 화면입니다. 같은 조작을 오른쪽 ‘조작’과 ‘연결’ 탭에서 키보드로 할 수 있습니다.</p>}</div> : <div className="flat">{displays.map(d => <Screen key={d.source} d={sim?.displays?.[d.source]} label={d.label} />)}</div>}
         <div className="v-top">
           {mode === '3d' && !film && <div className="seg" role="group" aria-label="시점">{pkg.scene.views.map(v => <button key={v.id} onClick={() => scene.current?.setView(v.id)}>{v.label}</button>)}</div>}
           <div className="seg" role="group" aria-label="화면 방식" hidden={!!film}>{(['3d', '2d'] as const).map(m => <button key={m} aria-pressed={mode === m} disabled={m === '3d' && !webgl()} onClick={() => { setMode(m); localStorage.setItem('la-mode', m); if (m === '2d') setTab('control'); }}>{m === '3d' ? '3D' : '경량'}</button>)}</div>
@@ -201,7 +201,7 @@ function PreStage({ pkg, session, update, box, run, x, rules }: StageProps) {
               {I.presets.map(p => <button key={p.id} className="btn small" onClick={() => preset(p.id)}>{p.label}</button>)}</div>
             <p className="note">장비의 다이얼은 끌거나 휠로, 버튼은 눌러서 조작합니다. 단자 두 개를 차례로 누르면 전선이 이어집니다. 같은 조작을 ‘조작’과 ‘연결’ 탭에서 키보드로도 할 수 있습니다.</p>
           </>}
-          {tab === 'control' && <VariablePanel pkg={pkg} state={state} set={set} />}
+          {tab === 'control' && <><VariablePanel pkg={pkg} state={state} set={set} /><Readings list={displays.map(d => ({ label: d.label, d: sim?.displays?.[d.source] }))} /></>}
           {tab === 'wire' && <WiringPanel pkg={pkg} wires={wires} placements={placements} setWires={setWires} setPlacements={setPlace} />}
         </div>
         </>}
