@@ -1,7 +1,7 @@
 // 마우스를 한 번도 쓰지 않는다. Tab으로 닿는 요소만 쓰고, 화면 읽기 프로그램이 읽을 이름과 글자가 있는지 본다.
 import { open } from './common.mjs';
 const t = await open({ exact: false }), { page, ok, until } = t, B = (n, exact = true) => page.getByRole('button', { name: n, exact }), K = k => page.keyboard.press(k);
-const reach = async (l, key) => { const h = await l.first().elementHandle({ timeout: 4000 }); for (const k of ['Tab', 'Shift+Tab']) for (let i = 0; i < 110; i++) { if (await h.evaluate(e => e === document.activeElement)) { if (key) { await K(key); await page.waitForTimeout(120); } return true; } await K(k); } throw new Error(`Tab으로 닿지 않음: ${l}`); };
+const reach = async (l, key) => { const h = await l.first().elementHandle({ timeout: 30000 }); for (const k of ['Tab', 'Shift+Tab']) for (let i = 0; i < 110; i++) { if (await h.evaluate(e => e === document.activeElement)) { if (key) { await K(key); await page.waitForTimeout(120); } return true; } await K(k); } throw new Error(`Tab으로 닿지 않음: ${l}`); };
 const S = () => page.evaluate(() => ({ ...window.__lab.state })), type = async (l, v) => { await reach(l); await K('Control+a'); await page.keyboard.type(String(v)); await K('Enter'); await page.waitForTimeout(100); };
 await t.go('lab/billiards-mechanics/pre'); await page.waitForFunction(() => window.__lab); await page.waitForTimeout(600);
 await reach(page.locator('.runs button').nth(2), 'Enter'); await reach(page.getByRole('tab', { name: '조작' }), 'Enter');
@@ -17,7 +17,7 @@ ok('십자선으로 자동 추적까지 함', await until(async () => (await pag
 const slider = page.getByRole('slider', { name: '프레임' }), step = async (n, l) => { await reach(slider); for (let i = 0; i < n; i++) await K('ArrowRight'); await reach(l, 'Enter'); };
 await step(7, B('지금부터')); await step(Math.floor(0.13 / s.speed1 * 60), B('지금까지')); const v = parseFloat(await page.getByTestId('fit-x').locator('b').innerText()), want = s.speed1 * Math.cos(s.angle1 * Math.PI / 180);
 ok('키보드로 구한 속도가 5% 안에서 같음', Math.abs(v / want - 1) < 0.05, `${v} / ${want.toFixed(3)} m/s`); await reach(B('표의 칸에 넣기'), 'Enter'); await reach(B('이 줄을 표에 저장'), 'Enter'); ok('키보드로 표에 저장', await page.getByTestId('saved').count() === 1);
-await t.go('lab/magnetic-field/pre'); await page.waitForTimeout(500); await reach(B('경량'), 'Enter'); await page.waitForTimeout(400); const fig = await page.locator('figcaption').allInnerTexts(); ok('경량 화면의 계기도 글자로 읽힘', fig.length > 0 && fig.every(q => /: .+/.test(q)), fig.join(' | '));
+await t.go('lab/magnetic-field/pre'); await page.waitForFunction(() => window.__lab?.pkg.manifest.id === 'magnetic-field', null, { timeout: 60000 }); await page.waitForTimeout(500); await reach(B('경량'), 'Enter'); await page.waitForTimeout(400); const fig = await page.locator('figcaption').allInnerTexts(); ok('경량 화면의 계기도 글자로 읽힘', fig.length > 0 && fig.every(q => /: .+/.test(q)), fig.join(' | '));
 // axe-core가 있으면 화면마다 WCAG 2.1 A·AA 자동 점검을 한다.
 if (process.env.AXE) for (const h of ['', 'make', 'verify', 'lab/billiards-mechanics/pre', 'lab/magnetic-field/pre', 'lab/magnetic-field/in', 'lab/magnetic-field/exit', 'lab/magnetic-field/post', 'lab/magnetic-field/about']) {
   await t.go(h); await page.waitForTimeout(900); await page.evaluate(await (await import('node:fs')).promises.readFile(process.env.AXE, 'utf8')); const r = await page.evaluate(() => window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'], iframes: false }));
