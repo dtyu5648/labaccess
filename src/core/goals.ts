@@ -10,6 +10,8 @@ export interface Fix { kind: 'fix' | 'recover' | 'measure' | 'look'; text: strin
 export interface Chain { affects: { id: string; label: string }[]; fixes: Fix[]; when: 'now' | 'later'; rank: number }
 
 const idsIn = (e: string) => { try { return compile(e).ids; } catch { return []; } };
+/** 더 잴 조건의 숫자가 어느 열의 값인지. 열이 다르면 숫자가 같아도 다른 측정이다. */
+export const axisOf = (x: Experiment, f: Pick<Finding, 'type' | 'rule'>, rules: Rule[]): string | undefined => { const r = rules.find(q => q.id === f.rule); return f.type === 'required' ? x.columns.find(c => c.role === 'condition')?.id : f.type === 'repeats' || f.type === 'outlier' ? r?.by?.[0] : f.type === 'residual' ? x.analysis?.x : r?.column; };
 /** 계산값이 결국 어떤 기록 칸에서 나오는지 따라간다. */
 export function baseOf(x: Experiment, id: string, seen = new Set<string>()): string[] {
   if (x.columns.some(c => c.id === id)) return [id];
@@ -77,7 +79,7 @@ export function chain(x: Experiment, rules: Rule[], anas: AnaState[], findings: 
         if (!rows.length) fixes.push({ kind: 'measure', text: '절차대로 측정하고 기록하세요.' });
         else if (rest.length) fixes.push({ kind: 'look', text: `${rest.map(c => labelOf(x, c)).join(', ')}: 찍어 둔 영상이나 장비에 남은 기록이 있으면 거기서 읽으세요.` }, { kind: 'measure', text: `기록이 없으면 다시 재야 합니다: ${todo}` });
         if (rest.length || !rows.length) when = 'now';
-      } else if (f.measure.length && f.type !== 'outlier') { fixes.push({ kind: 'measure', text: `지금 있는 데이터로는 메울 수 없습니다. 더 잴 것: ${todo}` }); when = 'now'; }
+      } else if (f.measure.length && !['outlier', 'residual'].includes(f.type)) { fixes.push({ kind: 'measure', text: `지금 있는 데이터로는 메울 수 없습니다. 더 잴 것: ${todo}` }); when = 'now'; }
       else if (f.type === 'estimable') { fixes.push({ kind: 'measure', text: '아래 추천 측정을 더하면 불확도가 줄어듭니다.' }); when = 'now'; }
       else {
         fixes.push({ kind: 'look', text: '옮겨 적은 값과 단위, 그때의 조건을 먼저 확인하세요.' }); when = 'now';
@@ -90,18 +92,19 @@ export function chain(x: Experiment, rules: Rule[], anas: AnaState[], findings: 
   return out.sort((a, b) => b.rank - a.rank);
 }
 
-export interface Step { x: number | null; label: string; times: number; basis: 'rule' | 'math' | 'both'; why: string; improves: string[]; minutes: number }
+export interface Step { x: number | null; col?: string; label: string; times: number; basis: 'rule' | 'math' | 'both'; why: string; improves: string[]; minutes: number }
 /** 남은 횟수 안에서 할 추가 측정의 순서. 규칙이 요구한 것과 계산으로 고른 것을 구분한다. 계산이 있으면 규칙이 요구한 조건끼리의 순서도 계산이 정한다. */
-export function plan(x: Experiment, list: (Finding & Chain)[], design: DesignResult | null, budget: number, per: number): { steps: Step[]; left: Step[] } {
+export function plan(x: Experiment, rules: Rule[], list: (Finding & Chain)[], design: DesignResult | null, budget: number, per: number): { steps: Step[]; left: Step[] } {
+  const inCol = (col: string | undefined, label: string) => { const d = x.derived?.find(q => q.id === col); return d && !label.startsWith(d.label) ? `${d.label} ${label}` : label; }; // 계산값은 이름이 없으면 무엇을 맞추라는 말인지 알 수 없다.
   const all: Step[] = [], cx = x.analysis?.x, U = x.columns.find(c => c.id === cx)?.unit ?? x.derived?.find(c => c.id === cx)?.unit ?? '', est = x.analysis ? analysesOf(x, []).find(a => a.estimate)!.label : '';
-  for (const s of design?.suggestions ?? []) all.push({ x: s.x, label: fmt(s.x, U), times: s.repeats, basis: s.must ? 'both' : 'math', why: s.reason, improves: [est], minutes: 0 });
-  const rule: Step[] = [];
+  for (const s of design?.suggestions ?? []) all.push({ x: s.x, col: cx, label: inCol(cx, fmt(s.x, U)), times: s.repeats, basis: s.must ? 'both' : 'math', why: s.reason, improves: [est], minutes: 0 });
+  const rule: Step[] = [], urgent = new Set<Step>(); // 계산이 다루지 못하는 열에서 빠진 필수 측정은 계산으로만 고른 것보다 먼저 한다.
   for (const f of list.filter(q => q.when === 'now')) for (const m of f.measure) {
-    const o = m.x === null ? undefined : [...all, ...rule].find(q => q.x === m.x), why = `${f.label}: ${f.status === 'missing' ? '꼭 필요한 측정이 빠졌습니다.' : '확인이 필요합니다.'}`, improves = f.affects.map(a => a.label);
-    if (!o) { rule.push({ x: m.x, label: m.label, times: m.times, basis: 'rule', why, improves, minutes: 0 }); continue; }
-    if (o.basis === 'math') o.basis = 'both'; o.improves = [...new Set([...o.improves, ...improves])]; if (!o.why.includes(why)) o.why = `${why} ${o.why}`; if (m.label.length > o.label.length) o.label = m.label; if (o.basis === 'rule') o.times = Math.max(o.times, m.times);
+    const col = axisOf(x, f, rules), o = m.x === null ? undefined : [...all, ...rule].find(q => q.x === m.x && q.col === col), why = `${f.label}: ${f.status === 'missing' ? '꼭 필요한 측정이 빠졌습니다.' : '확인이 필요합니다.'}`, improves = f.affects.map(a => a.label);
+    if (!o) { const q: Step = { x: m.x, col, label: inCol(col, m.label), times: m.times, basis: 'rule', why, improves, minutes: 0 }; rule.push(q); if (f.status === 'missing') urgent.add(q); continue; }
+    if (o.basis === 'math') o.basis = 'both'; o.improves = [...new Set([...o.improves, ...improves])]; if (!o.why.includes(why)) o.why = `${why} ${o.why}`; if (inCol(col, m.label).length > o.label.length) o.label = inCol(col, m.label); if (o.basis === 'rule') o.times = Math.max(o.times, m.times);
   }
   const steps: Step[] = [], left: Step[] = []; let n = budget;
-  for (const s of [...all, ...rule]) { const k = Math.min(s.times, n); if (k > 0) steps.push({ ...s, times: k, minutes: k * per }); if (s.times > k) left.push({ ...s, times: s.times - k, minutes: (s.times - k) * per }); n -= k; }
+  for (const s of [...all.filter(q => q.basis === 'both'), ...urgent, ...all.filter(q => q.basis === 'math'), ...rule.filter(q => !urgent.has(q))]) { const k = Math.min(s.times, n); if (k > 0) steps.push({ ...s, times: k, minutes: k * per }); if (s.times > k) left.push({ ...s, times: s.times - k, minutes: (s.times - k) * per }); n -= k; }
   return { steps, left };
 }

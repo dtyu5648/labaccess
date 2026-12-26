@@ -1,6 +1,6 @@
 import { evaluate } from './expr';
 import { derive, fmt } from './data';
-import { analysesOf, chain, judgeAnalyses, type AnaState, type Chain } from './goals';
+import { analysesOf, axisOf, chain, judgeAnalyses, type AnaState, type Chain } from './goals';
 import type { DesignResult, Experiment, FitResult, Row, Rule } from './types';
 
 /** 걸린 항목은 일곱 가지로 나눈다. 이론과 다르다는 이유만으로 오류로 부르지 않는다. */
@@ -183,10 +183,12 @@ export function exitCheck(x: Experiment, rules: Rule[], rows: Row[], fit: FitRes
   const a = x.analysis;
   if (a && fit?.ok && pre.points.length >= a.parameters.length + 3 && fit.curve.length > 1 && rows.length) {
     const trend = new Map((fit.trend ?? []).map(q => [q.x, q.y])), at = (v: number) => { const t = trend.get(v); if (t !== undefined) return t; const c = fit.curve; let i = c.findIndex(q => q.x >= v); if (i <= 0) i = 1; const p = c[i - 1], q = c[i]; return p.y + ((q.y - p.y) * (v - p.x)) / (q.x - p.x || 1); };
-    const use = ds.filter(d => !excluded[d.row.id] && d.v[a.x] !== null && d.v[a.y] !== null).map(d => { const y = at(d.v[a.x]!); return { d, k: Math.abs(d.v[a.y]! - y) / Math.max(Math.hypot((a.relNoise ?? 0) * y, a.absNoise ?? 0), 1e-12) }; }), far = use.filter(q => q.k > 5), base = { rule: 'residual', type: 'residual', label: '모델 곡선과의 차이', goal: a.targets.find(t => t.goal)?.goal ?? x.objectives[0].id, source: '패키지에 적힌 측정 잡음 (relNoise, absNoise)', measure: [] as Finding['measure'], column: a.y };
-    findings.push(!far.length ? { ...base, status: 'normal', rows: [], detail: `모든 점이 데이터에 맞춘 곡선에서 예상 잡음의 ${Math.max(1, Math.ceil(Math.max(...use.map(q => q.k))))}배 안에 있습니다.` }
-      : far.length > use.length * 0.25 ? { ...base, status: 'unknown', rows: [], detail: `예상 잡음의 5배 넘게 벗어난 점이 ${use.length}개 가운데 ${far.length}개입니다. 측정이 잘못됐는지, 모델에 넣지 않은 효과인지 이 데이터만으로는 알 수 없습니다.` }
-      : { ...base, status: 'check', rows: far.map(q => q.d.row.id), detail: `곡선에서 예상 잡음의 5배 넘게 벗어난 점이 있습니다: ${lines(far.map(q => q.d))}. 이것만으로 오류라고 할 수는 없습니다.`, measure: [...new Set(far.map(q => q.d.v[a.x]!))].map(v => ({ x: v, times: 1, label: F(a.x, v) })) });
+    const use = ds.filter(d => !excluded[d.row.id] && d.v[a.x] !== null && d.v[a.y] !== null).map(d => { const y = at(d.v[a.x]!); return { d, k: Math.abs(d.v[a.y]! - y) / Math.max(Math.hypot((a.relNoise ?? 0) * y, a.absNoise ?? 0), 1e-12) }; }), mid = [...use.map(q => q.k)].sort((p, q) => p - q), rough = Math.max(1, 1.4826 * ((mid[Math.floor((mid.length - 1) / 2)] + mid[Math.ceil((mid.length - 1) / 2)]) / 2)), far = use.filter(q => q.k > 5 * rough), base = { rule: 'residual', type: 'residual', label: '모델 곡선과의 차이', goal: a.targets.find(t => t.goal)?.goal ?? x.objectives[0].id, source: '패키지에 적힌 측정 잡음 (relNoise, absNoise)', measure: [] as Finding['measure'], column: a.y };
+    // 자료 전체가 거칠면 적어 둔 잡음이 작은 것일 수 있다. 자료 스스로의 흩어짐(중앙값)과 견줘 유난히 벗어난 줄만 짚는다.
+    const wide = rough > 2 ? `자료가 패키지에 적힌 잡음보다 약 ${rough.toFixed(1)}배 넓게 흩어져 있습니다. 잡음 가정이 작은지, 측정이 거친지는 이 데이터만으로 알 수 없습니다.` : '';
+    findings.push(!far.length && wide ? { ...base, status: 'unknown', rows: [], detail: `${wide} 유난히 벗어난 줄은 없습니다.` } : !far.length ? { ...base, status: 'normal', rows: [], detail: `모든 점이 데이터에 맞춘 곡선에서 예상 잡음의 ${Math.max(1, Math.ceil(Math.max(...use.map(q => q.k))))}배 안에 있습니다.` }
+      : far.length > use.length * 0.25 ? { ...base, status: 'unknown', rows: [], detail: `${wide ? `${wide} 그 흩어짐` : '예상 잡음'}의 5배 넘게 벗어난 점이 ${use.length}개 가운데 ${far.length}개입니다. 측정이 잘못됐는지, 모델에 넣지 않은 효과인지 이 데이터만으로는 알 수 없습니다.` }
+      : { ...base, status: 'check', rows: far.map(q => q.d.row.id), detail: `곡선에서 ${wide ? '이 자료의 흩어짐' : '예상 잡음'}의 5배 넘게 벗어난 점이 있습니다: ${lines(far.map(q => q.d))}. 이것만으로 오류라고 할 수는 없습니다.${wide && ` ${wide}`}`, measure: !x.columns.some(c => c.id === a.x) ? [] : [...new Set(far.map(q => q.d.v[a.x]!))].map(v => ({ x: v, times: 1, label: F(a.x, v) })) });
   }
   const order: Status[] = ['missing', 'impossible', 'error', 'format', 'check', 'unknown', 'normal', 'ok'];
   const goals = x.objectives.map(g => {
@@ -197,8 +199,8 @@ export function exitCheck(x: Experiment, rules: Rule[], rows: Row[], fit: FitRes
   return { findings: chain(x, rules, analyses, findings, rows), analyses, goals, excluded, basis: useFit ? 'fit' : 'nominal' };
 }
 /** 추천이 먼저 채울 조건. must는 빠진 필수 측정, next는 확인이 필요한 조건이다. 횟수만큼 되풀이해 넣는다. */
-export function mustX(r: Report, cond: string, rules: Rule[]) {
-  const on = (f: Finding) => f.type === 'required' || f.type === 'residual' || rules.some(q => q.id === f.rule && (q.column === cond || q.by?.[0] === cond)), of = (l: Report['findings']) => { const m = new Map<number, number>(); l.filter(on).flatMap(f => f.measure).forEach(q => q.x !== null && m.set(q.x, Math.max(m.get(q.x) ?? 0, q.times))); return m; };
+export function mustX(x: Experiment, r: Report, cond: string, rules: Rule[]) {
+  const on = (f: Finding) => axisOf(x, f, rules) === cond, of = (l: Report['findings']) => { const m = new Map<number, number>(); l.filter(on).flatMap(f => f.measure).forEach(q => q.x !== null && m.set(q.x, Math.max(m.get(q.x) ?? 0, q.times))); return m; };
   const now = r.findings.filter(f => f.when === 'now'), a = of(now.filter(f => f.status === 'missing')), b = of(now.filter(f => f.status !== 'missing')), flat = (m: Map<number, number>) => [...m].flatMap(([x, n]) => Array<number>(Math.min(n, 10)).fill(x));
   return { must: flat(a).slice(0, 60), next: flat(new Map([...b].filter(([x]) => !a.has(x)))).slice(0, 60) };
 }

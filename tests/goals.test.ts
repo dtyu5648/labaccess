@@ -37,9 +37,9 @@ test('새 항목이 없는 예전 패키지에서도 분석 목록과 점검이 
 });
 test('추가 측정은 남은 횟수를 넘지 않고 근거를 밝힌다', async () => {
   const p = load('cooling-spec-example'), call = runner(p), { x, rules } = scoped(p, 'main'), rows = rowsOf(good.slice(0, 6)), pre = screen(x, rules, rows), nominal = await call('nominal', { analysis: x.analysis }), fit = await call('fit', { analysis: x.analysis, points: pre.points });
-  const r = exitCheck(x, rules, rows, fit, nominal, pre), design = await call('design', { analysis: x.analysis, points: pre.points, budget: 4, fitted: fit }), { steps } = plan(x, r.findings, design, 4, 3);
+  const r = exitCheck(x, rules, rows, fit, nominal, pre), design = await call('design', { analysis: x.analysis, points: pre.points, budget: 4, fitted: fit }), { steps } = plan(x, rules, r.findings, design, 4, 3);
   expect(steps.length).toBeGreaterThan(0); expect(steps.reduce((n, s) => n + s.times, 0)).toBeLessThanOrEqual(4); expect(steps.every(s => s.why && s.improves.length && s.minutes === s.times * 3)).toBe(true);
-  expect(plan(x, r.findings, null, 4, 3).steps.every(s => s.basis === 'rule')).toBe(true);
+  expect(plan(x, rules, r.findings, null, 4, 3).steps.every(s => s.basis === 'rule')).toBe(true);
 });
 test('What-if는 compute와 같은 물리를 쓴다', async () => {
   const p = load('cooling-spec-example'), w = scenariosOf(p.experiment, 'main')[0], call = runner(p), [a, b] = await runMany(call as any, p.experiment, w, 'main', [manualOf(w), { ...manualOf(w), vol: 400 }]);
@@ -51,3 +51,7 @@ test('패키지가 탐구를 적지 않으면 모델이 있는 세부 실험에�
   const w = n.wall[0], x = scoped(p, 'wall').x, [a, b] = await runMany(runner(p) as any, x, w, 'wall', [manualOf(w), { eWall: 0.35 }]); expect(b.results['@y']! / a.results['@y']!).toBeCloseTo(0.5, 9);
 });
 test('자릿수를 잘못 적은 패키지에서도 멈추지 않는다', () => { for (const d of [0, -3, 500, NaN]) expect(() => fmt(24.53, '°C', d)).not.toThrow(); });
+test('빠진 필수 측정은 계산으로만 고른 측정보다 먼저 한다', () => {
+  const x = load('cooling-spec-example').experiment, f = { rule: 'm', type: 'coverage', label: '빠진 구간', status: 'missing', detail: '', goal: 'o1', source: '', rows: [], measure: [{ x: 300, label: '300 s', times: 1 }], affects: [], fixes: [], when: 'now', rank: 70 } as any, d = { suggestions: [{ x: 7, repeats: 2, reason: '', must: false }] } as any;
+  const { steps, left } = plan(x, [{ id: 'm', type: 'coverage', column: 'other' } as any], [f], d, 2, 1); expect(steps.map(s => s.basis)).toEqual(['rule', 'math']); expect(left[0].basis).toBe('math'); expect(fmt(1500, 's')).toBe('1500 s'); expect(fmt(0.0015, 's')).toBe('1.5 ms');
+});

@@ -88,7 +88,8 @@ export function fmt(v: unknown, unit = '', digits = 4): string {
   if (typeof v === 'boolean') return v ? '켜짐' : '꺼짐';
   if (typeof v !== 'number') return v === null || v === undefined ? '—' : String(v);
   if (!Number.isFinite(v)) return '—';
-  if (v !== 0 && SI.has(unit)) { const [k, p] = PRE.find(([k]) => Math.abs(v) >= k * 0.99999) ?? PRE[PRE.length - 1]; return `${Number((v / k).toPrecision(digits))} ${p}${unit}`; }
+  if (v !== 0 && SI.has(unit) && !(unit === 's' && Math.abs(v) >= 1)) { // 1.5 ks처럼 쓰지 않는다
+    const [k, p] = PRE.find(([k]) => Math.abs(v) >= k * 0.99999) ?? PRE[PRE.length - 1]; return `${Number((v / k).toPrecision(digits))} ${p}${unit}`; }
   const n = Math.abs(v) >= 1e6 || (v !== 0 && Math.abs(v) < 1e-4) ? v.toExponential(digits - 1) : String(Number(v.toPrecision(digits)));
   return unit ? `${n} ${unit}` : n;
 }
