@@ -118,6 +118,7 @@ export interface FitResult {
   ok: boolean; reason?: string; params: Record<string, number>; se: Record<string, number>;
   targets: Record<string, { value: number; se: number }>; rmse: number; n: number;
   curve: { x: number; y: number }[]; atBound?: string[];
+  /** 크게 벗어난 점의 무게를 줄여 맞춘 값. 벗어난 점을 찾을 때만 쓴다. */ trend?: { x: number; y: number }[];
 }
 export interface Suggestion { x: number; repeats: number; reason: string; must?: boolean; target?: string; gain?: number }
 export interface DesignResult {

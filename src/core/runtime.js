@@ -61,8 +61,8 @@
   };
   const quad = (C, g) => { let v = 0; for (let i = 0; i < g.length; i++) for (let j = 0; j < g.length; j++) v += g[i] * C[i][j] * g[j]; return v; };
 
-  const lm = (m, pts, start) => {
-    const n = start.length, w = pts.map(p => 1 / m.sigma(p.y));
+  const lm = (m, pts, start, w) => {
+    const n = start.length;
     const cost = u => { let s = 0; for (let i = 0; i < pts.length; i++) s += ((pts[i].y - m.f(pts[i].x, u)) * w[i]) ** 2; return Number.isFinite(s) ? s : Infinity; };
     let u = start.slice(), c = cost(u), lam = 1e-3;
     for (let it = 0; it < 120; it++) {
@@ -84,6 +84,19 @@
     }
     return { u, c };
   };
+  const median = l => { const s = [...l].sort((p, q) => p - q), h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; };
+  // 잡음의 크기는 잰 값이 아니라 모델 값에서 정한다. 잰 값으로 정하면 잘못 작게 적은 값이 큰 무게를 얻어 곡선을 끌어당긴다.
+  const refit = (m, points, start, weight = () => 1, n = 12) => {
+    let r = { u: start, c: 0 };
+    for (let i = 0; i < n; i++) {
+      const before = r.u, y = points.map(p => m.f(p.x, before)), s = y.map(m.sigma), z = points.map((p, k) => (p.y - y[k]) / s[k]), g = weight(z);
+      r = lm(m, points, before, s.map((q, k) => (typeof g === 'number' ? g : g[k]) / q)); if (r.u.every((q, k) => Math.abs(q - before[k]) <= 1e-7 * Math.max(1e-3, Math.abs(q)))) break;
+    }
+    return r;
+  };
+  // 크게 벗어난 점의 무게를 줄인 곡선. 추정값에는 쓰지 않고, 어느 점이 벗어났는지 찾을 때만 쓴다.
+  const huber = z => { const s = Math.max(1, 1.4826 * median(z.map(Math.abs))); return z.map(q => Math.sqrt(Math.min(1, (1.5 * s) / Math.max(Math.abs(q), 1e-12)))); };
+  const bisquare = z => { const s = Math.max(1, 1.4826 * median(z.map(Math.abs))); return z.map(q => Math.max(1e-3, 1 - (q / (4.7 * s)) ** 2)); };
   const fit = ({ analysis: a, points }) => {
     const bad = reason => ({ ok: false, reason, params: {}, se: {}, targets: {}, rmse: NaN, n: points.length, curve: [] });
     if (!pkg.predict) return bad('이 패키지에는 추정용 모델이 없습니다.');
@@ -92,9 +105,10 @@
     // 여러 시작점에서 맞춰 지역 최솟값을 피한다.
     const starts = [m.u0];
     a.parameters.forEach((_, i) => [0.15, 0.35, 0.65, 0.85].forEach(q => { const s = m.u0.slice(); s[i] = m.lo[i] + (m.hi[i] - m.lo[i]) * q; starts.push(s); }));
-    let best = null;
-    for (const s of starts) { const r = lm(m, points, s); if (!best || r.c < best.c) best = r; }
-    const { u, c } = best, dof = points.length - k;
+    // 시작할 때는 모델 값을 모르므로 잡음을 중앙값보다 작게 보지 않는다.
+    const mid = m.sigma(median(points.map(p => Math.abs(p.y)))), w0 = points.map(p => 1 / Math.max(m.sigma(p.y), mid)), all = starts.map(s => lm(m, points, s, w0)).sort((p, q) => p.c - q.c);
+    const { u } = refit(m, points, all[0].u), c = points.reduce((s, p) => { const y = m.f(p.x, u); return s + ((p.y - y) / m.sigma(y)) ** 2; }, 0),
+      l1 = points.length >= k + 3 ? refit(m, points, refit(m, points, all[0].u, huber, 40).u, bisquare, 40).u : u, dof = points.length - k;
     const s2 = dof > 0 ? Math.max(1, c / dof) : 1, C = inverse(info(m, u, points.map(p => p.x), s2));
     const atBound = a.parameters.filter((_, i) => u[i] - m.lo[i] < 1e-6 || m.hi[i] - u[i] < 1e-6).map(q => q.id);
     if (!C || C.some((r, i) => !(r[i] >= 0))) return bad('현재 측정점으로는 매개변수를 서로 구별할 수 없습니다.');
@@ -106,6 +120,7 @@
       targets: Object.fromEntries(a.targets.map((t, i) => [t.id, { value: tv[i], se: Math.sqrt(quad(C, tg[i])) }])),
       rmse: Math.sqrt(points.reduce((s, p) => s + (p.y - m.f(p.x, u)) ** 2, 0) / points.length),
       curve: Array.from({ length: 240 }, (_, i) => { const q = i / 239, x = log ? lo * (hi / lo) ** q : lo + (hi - lo) * q; return { x, y: m.f(x, u) }; }),
+      trend: points.map(p => ({ x: p.x, y: m.f(p.x, l1) })),
     };
   };
   const candidates = c => {
