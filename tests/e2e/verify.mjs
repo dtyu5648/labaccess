@@ -1,0 +1,11 @@
+import { open } from './common.mjs';
+const t = await open({ reducedMotion: 'reduce' }), { page, ok, until } = t;
+await t.go('verify'); await page.getByRole('button', { name: '모든 시험 실행' }).click(); await until(async () => await page.getByRole('button', { name: 'JSON 내려받기' }).count(), 90000);
+const s = await page.locator('main').innerText(); ok('격리 환경에서 모든 시험이 끝남', s.includes('실행 시각') && !(await page.locator('main [role=alert]').count())); ok('패키지 시험에 실패 없음', !s.includes('실패한 시험')); console.log(s.replace(/\n+/g, ' | ').slice(0, 1900)); await t.shot('verify');
+// 마우스 없이 끝까지: 목록 → 실험 → 조작 → 배선 → 기록
+await t.go(''); await page.waitForSelector('.lib'); const focus = async (role, name, max = 80) => { for (let i = 0; i < max; i++) { await page.keyboard.press('Tab'); if (await page.evaluate(([r, n]) => { const e = document.activeElement; const l = e?.getAttribute('aria-label') || e?.textContent || ''; return (r === 'any' || e?.tagName === r) && l.includes(n); }, [role, name])) return true; } return false; };
+ok('키보드로 실험을 엶', (await focus('A', '전류가 만드는 자기장')) && (await page.keyboard.press('Enter'), await until(() => page.evaluate(() => location.hash.includes('magnetic-field')))));
+await page.waitForTimeout(800); ok('키보드로 연결 탭을 엶', await focus('BUTTON', '연결')); await page.keyboard.press('Enter'); await page.waitForTimeout(200); const n = await page.locator('.wires li').count(); ok('전선을 키보드로 뽑음', n > 0 && (await focus('BUTTON', '뽑기')) && (await page.keyboard.press('Enter'), await until(async () => (await page.locator('.wires li').count()) === n - 1)), `${n} → ${await page.locator('.wires li').count()}`); await t.shot('wire-panel');
+ok('이름 없는 조작 요소가 없음', !(await page.evaluate(() => [...document.querySelectorAll('button,a,input:not([hidden]),select')].filter(e => !(e.textContent.trim() || e.getAttribute('aria-label') || e.labels?.length || e.placeholder)).map(e => e.outerHTML.slice(0, 120)))).length);
+await page.setViewportSize({ width: 390, height: 844 }); await t.go('lab/magnetic-field/pre'); await page.waitForTimeout(600); ok('휴대폰 너비에서 가로로 넘치지 않음', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), await page.evaluate(() => document.documentElement.scrollWidth)); await t.shot('phone');
+ok('콘솔 오류 없음', !t.errors.length, t.errors.join(' | ')); await t.close();

@@ -1,0 +1,239 @@
+{
+ "rules": [
+  {
+   "id": "missing_value",
+   "type": "required",
+   "label": "빈칸 없음",
+   "goal": "o2",
+   "severity": "missing",
+   "source": "매뉴얼 결과 기록표",
+   "why": "자기장과 전류가 모두 있어야 이론값과 비교할 수 있습니다.",
+   "columns": [
+    "pos",
+    "amp",
+    "bx"
+   ]
+  },
+  {
+   "id": "unit_error",
+   "type": "range",
+   "label": "위치의 단위와 범위",
+   "goal": "o2",
+   "severity": "error",
+   "source": "트랙 길이에서 정함",
+   "column": "pos",
+   "min": 1,
+   "max": 40
+  },
+  {
+   "id": "saturation",
+   "type": "saturation",
+   "label": "센서 측정 한계",
+   "goal": "o1",
+   "severity": "error",
+   "source": "매뉴얼 센서 사양 (x채널 최대 5 mT)",
+   "why": "한계에 닿은 값은 실제 자기장보다 작게 적힙니다.",
+   "column": "bx",
+   "limit": 5
+  },
+  {
+   "id": "current_sol",
+   "type": "range",
+   "label": "솔레노이드 전류",
+   "goal": "o2",
+   "severity": "check",
+   "source": "매뉴얼 실험 과정 (0.5 A)",
+   "why": "조건이 다르면 매뉴얼의 계획과 바로 비교할 수 없습니다.",
+   "column": "amp",
+   "min": 0.4,
+   "max": 0.6,
+   "runs": [
+    "solenoid"
+   ]
+  },
+  {
+   "id": "current_coil",
+   "type": "range",
+   "label": "코일 전류",
+   "goal": "o2",
+   "severity": "check",
+   "source": "매뉴얼 실험 과정 (1.0 A)",
+   "why": "조건이 다르면 매뉴얼의 계획과 바로 비교할 수 없습니다.",
+   "column": "amp",
+   "min": 0.85,
+   "max": 1.15,
+   "runs": [
+    "coil",
+    "helmholtz",
+    "opposed"
+   ]
+  },
+  {
+   "id": "direction",
+   "type": "range",
+   "label": "자기장의 방향과 크기",
+   "goal": "o1",
+   "severity": "error",
+   "source": "기본값 (매뉴얼에 없음)",
+   "why": "자기장의 크기가 한계보다 크거나 방향이 반대면 전류 방향, 단위, 영점을 의심할 수 있습니다.",
+   "column": "bpi",
+   "min": -0.4,
+   "max": 9,
+   "runs": [
+    "solenoid",
+    "coil",
+    "helmholtz"
+   ]
+  },
+  {
+   "id": "direction_opp",
+   "type": "range",
+   "label": "자기장의 크기",
+   "goal": "o1",
+   "severity": "error",
+   "source": "기본값 (매뉴얼에 없음)",
+   "why": "자기장의 크기가 한계보다 크거나 방향이 반대면 전류 방향, 단위, 영점을 의심할 수 있습니다.",
+   "column": "bpi",
+   "min": -5,
+   "max": 5,
+   "runs": [
+    "opposed"
+   ]
+  },
+  {
+   "id": "plan_sol",
+   "type": "spacing",
+   "label": "3~15 cm, 0.5 cm 간격",
+   "goal": "o2",
+   "severity": "missing",
+   "source": "매뉴얼 실험 과정",
+   "why": "0.5 cm 간격은 이론 곡선과 모양을 비교하기 위해 매뉴얼이 정한 계획입니다.",
+   "column": "pos",
+   "min": 3,
+   "max": 15,
+   "maxGap": 0.5,
+   "runs": [
+    "solenoid"
+   ]
+  },
+  {
+   "id": "plan_coil",
+   "type": "spacing",
+   "label": "7~15 cm, 0.5 cm 간격",
+   "goal": "o2",
+   "severity": "missing",
+   "source": "매뉴얼 실험 과정",
+   "why": "0.5 cm 간격은 이론 곡선과 모양을 비교하기 위해 매뉴얼이 정한 계획입니다.",
+   "column": "pos",
+   "min": 7,
+   "max": 15,
+   "maxGap": 0.5,
+   "runs": [
+    "coil"
+   ]
+  },
+  {
+   "id": "plan_two",
+   "type": "spacing",
+   "label": "7~21 cm, 0.5 cm 간격",
+   "goal": "o2",
+   "severity": "missing",
+   "source": "매뉴얼 실험 과정",
+   "why": "0.5 cm 간격은 이론 곡선과 모양을 비교하기 위해 매뉴얼이 정한 계획입니다.",
+   "column": "pos",
+   "min": 7,
+   "max": 21,
+   "maxGap": 0.5,
+   "runs": [
+    "helmholtz",
+    "opposed"
+   ]
+  },
+  {
+   "id": "edge_sol",
+   "type": "coverage",
+   "label": "솔레노이드 끝 부근",
+   "goal": "o3",
+   "severity": "check",
+   "source": "기본값 (매뉴얼에 없음)",
+   "why": "자기장이 빠르게 변하는 끝 부근이 있어야 센서 위치의 어긋남을 가려낼 수 있습니다.",
+   "column": "pos",
+   "min": "x0-7.7",
+   "max": "x0-3.7",
+   "count": 4,
+   "runs": [
+    "solenoid"
+   ]
+  },
+  {
+   "id": "slope_coil",
+   "type": "coverage",
+   "label": "코일에서 자기장이 줄어드는 구간",
+   "goal": "o3",
+   "severity": "check",
+   "source": "기본값 (매뉴얼에 없음)",
+   "why": "변화가 큰 구간이 있어야 반지름과 위치의 오차를 나눌 수 있습니다.",
+   "column": "pos",
+   "min": "x0-6",
+   "max": "x0-1.5",
+   "count": 4,
+   "runs": [
+    "coil"
+   ]
+  },
+  {
+   "id": "uniform",
+   "type": "coverage",
+   "label": "두 코일 사이의 고른 구간",
+   "goal": "o2",
+   "severity": "missing",
+   "source": "기본값 (매뉴얼에 없음)",
+   "why": "헬름홀츠 코일의 특징은 두 코일 사이에서 자기장이 고르다는 점입니다.",
+   "column": "pos",
+   "min": "x0",
+   "max": "x0+5.7",
+   "count": 5,
+   "runs": [
+    "helmholtz"
+   ]
+  },
+  {
+   "id": "cross",
+   "type": "both_sides",
+   "label": "방향이 바뀌는 지점의 양쪽",
+   "goal": "o1",
+   "severity": "missing",
+   "source": "기본값 (매뉴얼에 없음)",
+   "why": "두 코일의 가운데에서 자기장 방향이 바뀌는지 양쪽을 재야 알 수 있습니다.",
+   "column": "pos",
+   "center": "x0+2.85",
+   "minEach": 4,
+   "runs": [
+    "opposed"
+   ]
+  },
+  {
+   "id": "outlier",
+   "type": "outlier",
+   "label": "반복 측정의 일관성",
+   "goal": "o3",
+   "severity": "check",
+   "source": "기본값 (매뉴얼에 없음). 매뉴얼은 반복 횟수를 정하지 않음",
+   "why": "읽기 실수나 센서 흔들림을 의심할 수 있습니다.",
+   "column": "bpi",
+   "by": [
+    "pos"
+   ],
+   "threshold": 0.08
+  },
+  {
+   "id": "estimable",
+   "type": "estimable",
+   "label": "이론과 비교할 정밀도",
+   "goal": "o3",
+   "severity": "check",
+   "source": "기본값 (매뉴얼에 없음)",
+   "why": "불확도가 크면 이론과 다른 이유가 오차 때문인지 말할 수 없습니다."
+  }
+ ]
+}

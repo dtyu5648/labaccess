@@ -1,0 +1,1547 @@
+{
+ "bench": {
+  "size": [
+   120,
+   64
+  ],
+  "color": "#8d7257"
+ },
+ "views": [
+  {
+   "id": "all",
+   "label": "전체",
+   "position": [
+    0,
+    44,
+    76
+   ],
+   "target": [
+    0,
+    5,
+    3
+   ]
+  },
+  {
+   "id": "fg",
+   "label": "함수발생기",
+   "position": [
+    -26,
+    13,
+    42
+   ],
+   "target": [
+    -24,
+    5,
+    2
+   ]
+  },
+  {
+   "id": "scope",
+   "label": "오실로스코프",
+   "position": [
+    18,
+    14,
+    46
+   ],
+   "target": [
+    17,
+    8,
+    2
+   ]
+  },
+  {
+   "id": "board",
+   "label": "회로",
+   "position": [
+    -2,
+    32,
+    38
+   ],
+   "target": [
+    -2,
+    1,
+    18
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "type": "group",
+   "id": "fgBox",
+   "pos": [
+    -25,
+    0,
+    -6
+   ],
+   "rot": [
+    0,
+    8,
+    0
+   ],
+   "parts": [
+    {
+     "type": "box",
+     "size": [
+      24,
+      9.4,
+      11
+     ],
+     "pos": [
+      0,
+      5.3,
+      0
+     ],
+     "color": "#d9dde3",
+     "material": "plastic",
+     "radius": 0.8
+    },
+    {
+     "type": "box",
+     "size": [
+      23,
+      8.4,
+      0.6
+     ],
+     "pos": [
+      0,
+      5.3,
+      5.6
+     ],
+     "color": "#2b3140",
+     "material": "plastic",
+     "radius": 0.4
+    },
+    {
+     "type": "box",
+     "size": [
+      11.4,
+      4.6,
+      0.4
+     ],
+     "pos": [
+      -4.9,
+      6.7,
+      5.85
+     ],
+     "color": "#0c1a17",
+     "material": "plastic",
+     "radius": 0.25
+    },
+    {
+     "type": "display",
+     "id": "fg.screen",
+     "size": [
+      10.6,
+      3.9
+     ],
+     "pos": [
+      -4.9,
+      6.7,
+      6.08
+     ],
+     "source": "fg",
+     "label": "함수발생기 표시창"
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.7,
+     "height": 0.6,
+     "pos": [
+      -9.5,
+      0.3,
+      -4
+     ],
+     "color": "#15181d",
+     "material": "rubber"
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.7,
+     "height": 0.6,
+     "pos": [
+      -9.5,
+      0.3,
+      4
+     ],
+     "color": "#15181d",
+     "material": "rubber"
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.7,
+     "height": 0.6,
+     "pos": [
+      9.5,
+      0.3,
+      -4
+     ],
+     "color": "#15181d",
+     "material": "rubber"
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.7,
+     "height": 0.6,
+     "pos": [
+      9.5,
+      0.3,
+      4
+     ],
+     "color": "#15181d",
+     "material": "rubber"
+    },
+    {
+     "type": "text",
+     "text": "주파수",
+     "pos": [
+      4.2,
+      8.7,
+      6.05
+     ],
+     "textSize": 0.55,
+     "color": "#e8edf5"
+    },
+    {
+     "type": "knob",
+     "id": "fg.freq",
+     "pos": [
+      4.2,
+      6.4,
+      5.9
+     ],
+     "radius": 1.4,
+     "height": 1.2,
+     "label": "주파수 다이얼",
+     "color": "#23272e"
+    },
+    {
+     "type": "text",
+     "text": "미세",
+     "pos": [
+      8.2,
+      8.7,
+      6.05
+     ],
+     "textSize": 0.55,
+     "color": "#e8edf5"
+    },
+    {
+     "type": "knob",
+     "id": "fg.fine",
+     "pos": [
+      8.2,
+      6.7,
+      5.9
+     ],
+     "radius": 0.8,
+     "height": 0.9,
+     "label": "주파수 미세 다이얼",
+     "color": "#23272e"
+    },
+    {
+     "type": "text",
+     "text": "진폭",
+     "pos": [
+      8.2,
+      4.7,
+      6.05
+     ],
+     "textSize": 0.55,
+     "color": "#e8edf5"
+    },
+    {
+     "type": "knob",
+     "id": "fg.amp",
+     "pos": [
+      8.2,
+      3.0,
+      5.9
+     ],
+     "radius": 0.95,
+     "height": 0.9,
+     "label": "진폭 다이얼",
+     "color": "#23272e"
+    },
+    {
+     "type": "button",
+     "id": "fg.power",
+     "pos": [
+      -9.6,
+      2.5,
+      6
+     ],
+     "size": [
+      1.3,
+      0.7,
+      0.35
+     ],
+     "label": "함수발생기 전원",
+     "color": "#c5473d"
+    },
+    {
+     "type": "text",
+     "text": "POWER",
+     "pos": [
+      -7.5,
+      2.5,
+      6.05
+     ],
+     "textSize": 0.45,
+     "color": "#e8edf5"
+    },
+    {
+     "type": "terminal",
+     "id": "fg.out",
+     "pos": [
+      -2.6,
+      2.6,
+      5.9
+     ],
+     "label": "함수발생기 출력",
+     "kind": "bnc",
+     "color": "#e05a4e"
+    },
+    {
+     "type": "text",
+     "text": "OUTPUT",
+     "pos": [
+      -2.6,
+      1.45,
+      6.05
+     ],
+     "textSize": 0.45,
+     "color": "#e8edf5"
+    },
+    {
+     "type": "terminal",
+     "id": "fg.gnd",
+     "pos": [
+      1.6,
+      2.6,
+      5.9
+     ],
+     "label": "함수발생기 접지",
+     "kind": "banana",
+     "color": "#30363f"
+    },
+    {
+     "type": "text",
+     "text": "GND",
+     "pos": [
+      1.6,
+      1.45,
+      6.05
+     ],
+     "textSize": 0.45,
+     "color": "#e8edf5"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "id": "scopeBox",
+   "pos": [
+    17,
+    0,
+    -8
+   ],
+   "rot": [
+    0,
+    -4,
+    0
+   ],
+   "parts": [
+    {
+     "type": "box",
+     "size": [
+      32,
+      15.4,
+      11
+     ],
+     "pos": [
+      0,
+      8.3,
+      0
+     ],
+     "color": "#d9dde3",
+     "material": "plastic",
+     "radius": 0.8
+    },
+    {
+     "type": "box",
+     "size": [
+      31,
+      14.4,
+      0.6
+     ],
+     "pos": [
+      0,
+      8.3,
+      5.6
+     ],
+     "color": "#2b3140",
+     "material": "plastic",
+     "radius": 0.4
+    },
+    {
+     "type": "box",
+     "size": [
+      18.6,
+      12.2,
+      0.5
+     ],
+     "pos": [
+      -5.4,
+      8.7,
+      5.8
+     ],
+     "color": "#11151c",
+     "material": "plastic",
+     "radius": 0.35
+    },
+    {
+     "type": "display",
+     "id": "scope.screen",
+     "size": [
+      17.2,
+      10.8
+     ],
+     "pos": [
+      -5.4,
+      8.8,
+      6.08
+     ],
+     "source": "scope",
+     "label": "오실로스코프 화면"
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.7,
+     "height": 0.6,
+     "pos": [
+      -13,
+      0.3,
+      -4
+     ],
+     "color": "#15181d",
+     "material": "rubber"
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.7,
+     "height": 0.6,
+     "pos": [
+      -13,
+      0.3,
+      4
+     ],
+     "color": "#15181d",
+     "material": "rubber"
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.7,
+     "height": 0.6,
+     "pos": [
+      13,
+      0.3,
+      -4
+     ],
+     "color": "#15181d",
+     "material": "rubber"
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.7,
+     "height": 0.6,
+     "pos": [
+      13,
+      0.3,
+      4
+     ],
+     "color": "#15181d",
+     "material": "rubber"
+    },
+    {
+     "type": "box",
+     "size": [
+      12,
+      0.5,
+      2
+     ],
+     "pos": [
+      0,
+      16.4,
+      -1
+     ],
+     "color": "#3a4150",
+     "material": "plastic",
+     "radius": 0.24
+    },
+    {
+     "type": "text",
+     "text": "시간축 s/div",
+     "pos": [
+      7.4,
+      14.6,
+      6.05
+     ],
+     "textSize": 0.55,
+     "color": "#e8edf5"
+    },
+    {
+     "type": "knob",
+     "id": "scope.tdiv",
+     "pos": [
+      7.4,
+      12.5,
+      5.9
+     ],
+     "radius": 1.25,
+     "height": 1.1,
+     "label": "시간축 다이얼",
+     "color": "#23272e"
+    },
+    {
+     "type": "text",
+     "text": "트리거 레벨",
+     "pos": [
+      12.6,
+      14.6,
+      6.05
+     ],
+     "textSize": 0.55,
+     "color": "#e8edf5"
+    },
+    {
+     "type": "knob",
+     "id": "scope.trig",
+     "pos": [
+      12.6,
+      12.5,
+      5.9
+     ],
+     "radius": 1.0,
+     "height": 1.0,
+     "label": "트리거 다이얼",
+     "color": "#23272e"
+    },
+    {
+     "type": "text",
+     "text": "CH1 V/div",
+     "pos": [
+      7.4,
+      10.2,
+      6.05
+     ],
+     "textSize": 0.55,
+     "color": "#ffd23f"
+    },
+    {
+     "type": "knob",
+     "id": "scope.v1",
+     "pos": [
+      7.4,
+      8.3,
+      5.9
+     ],
+     "radius": 1.1,
+     "height": 1.0,
+     "label": "CH1 전압축 다이얼",
+     "color": "#23272e"
+    },
+    {
+     "type": "text",
+     "text": "CH2 V/div",
+     "pos": [
+      12.6,
+      10.2,
+      6.05
+     ],
+     "textSize": 0.55,
+     "color": "#38d9ff"
+    },
+    {
+     "type": "knob",
+     "id": "scope.v2",
+     "pos": [
+      12.6,
+      8.3,
+      5.9
+     ],
+     "radius": 1.1,
+     "height": 1.0,
+     "label": "CH2 전압축 다이얼",
+     "color": "#23272e"
+    },
+    {
+     "type": "button",
+     "id": "scope.ch1",
+     "pos": [
+      7.4,
+      5.9,
+      6
+     ],
+     "size": [
+      1.3,
+      0.7,
+      0.35
+     ],
+     "label": "CH1 버튼",
+     "color": "#e5b91c"
+    },
+    {
+     "type": "button",
+     "id": "scope.ch2",
+     "pos": [
+      12.6,
+      5.9,
+      6
+     ],
+     "size": [
+      1.3,
+      0.7,
+      0.35
+     ],
+     "label": "CH2 버튼",
+     "color": "#22a9cc"
+    },
+    {
+     "type": "button",
+     "id": "scope.power",
+     "pos": [
+      -13.3,
+      2.0,
+      6
+     ],
+     "size": [
+      1.3,
+      0.7,
+      0.35
+     ],
+     "label": "오실로스코프 전원",
+     "color": "#c5473d"
+    },
+    {
+     "type": "text",
+     "text": "POWER",
+     "pos": [
+      -11.2,
+      2.0,
+      6.05
+     ],
+     "textSize": 0.45,
+     "color": "#e8edf5"
+    },
+    {
+     "type": "terminal",
+     "id": "ch1.in",
+     "pos": [
+      5.9,
+      3.0,
+      5.9
+     ],
+     "label": "CH1 입력",
+     "kind": "bnc",
+     "color": "#ffd23f"
+    },
+    {
+     "type": "text",
+     "text": "CH1",
+     "pos": [
+      5.9,
+      1.55,
+      6.05
+     ],
+     "textSize": 0.45,
+     "color": "#ffd23f"
+    },
+    {
+     "type": "terminal",
+     "id": "ch2.in",
+     "pos": [
+      10.0,
+      3.0,
+      5.9
+     ],
+     "label": "CH2 입력",
+     "kind": "bnc",
+     "color": "#38d9ff"
+    },
+    {
+     "type": "text",
+     "text": "CH2",
+     "pos": [
+      10.0,
+      1.55,
+      6.05
+     ],
+     "textSize": 0.45,
+     "color": "#38d9ff"
+    },
+    {
+     "type": "terminal",
+     "id": "scope.gnd",
+     "pos": [
+      13.9,
+      3.0,
+      5.9
+     ],
+     "label": "오실로스코프 접지",
+     "kind": "banana",
+     "color": "#30363f"
+    },
+    {
+     "type": "text",
+     "text": "GND",
+     "pos": [
+      13.9,
+      1.55,
+      6.05
+     ],
+     "textSize": 0.45,
+     "color": "#e8edf5"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "id": "board",
+   "pos": [
+    -2,
+    0,
+    18
+   ],
+   "parts": [
+    {
+     "type": "box",
+     "size": [
+      30,
+      1.2,
+      10
+     ],
+     "pos": [
+      0,
+      0.6,
+      0
+     ],
+     "color": "#f1efe6",
+     "material": "plastic",
+     "radius": 0.3
+    },
+    {
+     "type": "box",
+     "size": [
+      29,
+      0.08,
+      0.35
+     ],
+     "pos": [
+      0,
+      1.22,
+      -3.9
+     ],
+     "color": "#d8453c",
+     "material": "paint"
+    },
+    {
+     "type": "box",
+     "size": [
+      29,
+      0.08,
+      0.35
+     ],
+     "pos": [
+      0,
+      1.22,
+      3.9
+     ],
+     "color": "#2f6fd0",
+     "material": "paint"
+    },
+    {
+     "type": "box",
+     "size": [
+      29,
+      0.1,
+      0.7
+     ],
+     "pos": [
+      0,
+      1.2,
+      0
+     ],
+     "color": "#dcd9cc",
+     "material": "plastic"
+    },
+    {
+     "type": "slot",
+     "id": "s1",
+     "pos": [
+      -9,
+      1.3,
+      0
+     ],
+     "size": [
+      5.6,
+      2.6
+     ],
+     "accepts": [
+      "R",
+      "L",
+      "C"
+     ],
+     "label": "부품 자리 1"
+    },
+    {
+     "type": "terminal",
+     "id": "s1.a",
+     "pos": [
+      -12.4,
+      1.2,
+      1.9
+     ],
+     "label": "자리 1 왼쪽",
+     "kind": "hole",
+     "color": "#d8a531"
+    },
+    {
+     "type": "terminal",
+     "id": "s1.b",
+     "pos": [
+      -5.6,
+      1.2,
+      1.9
+     ],
+     "label": "자리 1 오른쪽",
+     "kind": "hole",
+     "color": "#d8a531"
+    },
+    {
+     "type": "tube",
+     "radius": 0.09,
+     "path": [
+      [
+       -12.4,
+       1.24,
+       1.9
+      ],
+      [
+       -12.2,
+       1.24,
+       0.9
+      ],
+      [
+       -11.8,
+       1.24,
+       0
+      ]
+     ],
+     "color": "#b9a469",
+     "material": "metal"
+    },
+    {
+     "type": "tube",
+     "radius": 0.09,
+     "path": [
+      [
+       -5.6,
+       1.24,
+       1.9
+      ],
+      [
+       -5.8,
+       1.24,
+       0.9
+      ],
+      [
+       -6.2,
+       1.24,
+       0
+      ]
+     ],
+     "color": "#b9a469",
+     "material": "metal"
+    },
+    {
+     "type": "text",
+     "text": "1",
+     "pos": [
+      -9,
+      1.27,
+      3.0
+     ],
+     "rot": [
+      -90,
+      0,
+      0
+     ],
+     "textSize": 0.7,
+     "color": "#6d6a5c"
+    },
+    {
+     "type": "slot",
+     "id": "s2",
+     "pos": [
+      0,
+      1.3,
+      0
+     ],
+     "size": [
+      5.6,
+      2.6
+     ],
+     "accepts": [
+      "R",
+      "L",
+      "C"
+     ],
+     "label": "부품 자리 2"
+    },
+    {
+     "type": "terminal",
+     "id": "s2.a",
+     "pos": [
+      -3.4,
+      1.2,
+      1.9
+     ],
+     "label": "자리 2 왼쪽",
+     "kind": "hole",
+     "color": "#d8a531"
+    },
+    {
+     "type": "terminal",
+     "id": "s2.b",
+     "pos": [
+      3.4,
+      1.2,
+      1.9
+     ],
+     "label": "자리 2 오른쪽",
+     "kind": "hole",
+     "color": "#d8a531"
+    },
+    {
+     "type": "tube",
+     "radius": 0.09,
+     "path": [
+      [
+       -3.4,
+       1.24,
+       1.9
+      ],
+      [
+       -3.2,
+       1.24,
+       0.9
+      ],
+      [
+       -2.8,
+       1.24,
+       0
+      ]
+     ],
+     "color": "#b9a469",
+     "material": "metal"
+    },
+    {
+     "type": "tube",
+     "radius": 0.09,
+     "path": [
+      [
+       3.4,
+       1.24,
+       1.9
+      ],
+      [
+       3.2,
+       1.24,
+       0.9
+      ],
+      [
+       2.8,
+       1.24,
+       0
+      ]
+     ],
+     "color": "#b9a469",
+     "material": "metal"
+    },
+    {
+     "type": "text",
+     "text": "2",
+     "pos": [
+      0,
+      1.27,
+      3.0
+     ],
+     "rot": [
+      -90,
+      0,
+      0
+     ],
+     "textSize": 0.7,
+     "color": "#6d6a5c"
+    },
+    {
+     "type": "slot",
+     "id": "s3",
+     "pos": [
+      9,
+      1.3,
+      0
+     ],
+     "size": [
+      5.6,
+      2.6
+     ],
+     "accepts": [
+      "R",
+      "L",
+      "C"
+     ],
+     "label": "부품 자리 3"
+    },
+    {
+     "type": "terminal",
+     "id": "s3.a",
+     "pos": [
+      5.6,
+      1.2,
+      1.9
+     ],
+     "label": "자리 3 왼쪽",
+     "kind": "hole",
+     "color": "#d8a531"
+    },
+    {
+     "type": "terminal",
+     "id": "s3.b",
+     "pos": [
+      12.4,
+      1.2,
+      1.9
+     ],
+     "label": "자리 3 오른쪽",
+     "kind": "hole",
+     "color": "#d8a531"
+    },
+    {
+     "type": "tube",
+     "radius": 0.09,
+     "path": [
+      [
+       5.6,
+       1.24,
+       1.9
+      ],
+      [
+       5.8,
+       1.24,
+       0.9
+      ],
+      [
+       6.2,
+       1.24,
+       0
+      ]
+     ],
+     "color": "#b9a469",
+     "material": "metal"
+    },
+    {
+     "type": "tube",
+     "radius": 0.09,
+     "path": [
+      [
+       12.4,
+       1.24,
+       1.9
+      ],
+      [
+       12.2,
+       1.24,
+       0.9
+      ],
+      [
+       11.8,
+       1.24,
+       0
+      ]
+     ],
+     "color": "#b9a469",
+     "material": "metal"
+    },
+    {
+     "type": "text",
+     "text": "3",
+     "pos": [
+      9,
+      1.27,
+      3.0
+     ],
+     "rot": [
+      -90,
+      0,
+      0
+     ],
+     "textSize": 0.7,
+     "color": "#6d6a5c"
+    }
+   ]
+  }
+ ],
+ "components": [
+  {
+   "id": "R",
+   "label": "저항",
+   "home": [
+    24,
+    0.2,
+    14
+   ],
+   "parts": [
+    {
+     "type": "tube",
+     "radius": 0.08,
+     "path": [
+      [
+       -2.8,
+       0,
+       0
+      ],
+      [
+       -2.8,
+       0.75,
+       0
+      ],
+      [
+       -1.5,
+       0.75,
+       0
+      ]
+     ],
+     "color": "#cfd3d8",
+     "material": "metal"
+    },
+    {
+     "type": "tube",
+     "radius": 0.08,
+     "path": [
+      [
+       1.5,
+       0.75,
+       0
+      ],
+      [
+       2.8,
+       0.75,
+       0
+      ],
+      [
+       2.8,
+       0,
+       0
+      ]
+     ],
+     "color": "#cfd3d8",
+     "material": "metal"
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.48,
+     "height": 2.6,
+     "pos": [
+      0,
+      0.75,
+      0
+     ],
+     "rot": [
+      0,
+      0,
+      90
+     ],
+     "color": "#d9b98a",
+     "material": "ceramic"
+    },
+    {
+     "type": "sphere",
+     "radius": 0.56,
+     "pos": [
+      -1.2,
+      0.75,
+      0
+     ],
+     "color": "#d9b98a",
+     "material": "ceramic"
+    },
+    {
+     "type": "sphere",
+     "radius": 0.56,
+     "pos": [
+      1.2,
+      0.75,
+      0
+     ],
+     "color": "#d9b98a",
+     "material": "ceramic"
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.495,
+     "height": 0.2,
+     "pos": [
+      -0.6,
+      0.75,
+      0
+     ],
+     "rot": [
+      0,
+      0,
+      90
+     ],
+     "color": "#6b3f22",
+     "material": "paint"
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.495,
+     "height": 0.2,
+     "pos": [
+      -0.2,
+      0.75,
+      0
+     ],
+     "rot": [
+      0,
+      0,
+      90
+     ],
+     "color": "#111111",
+     "material": "paint"
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.495,
+     "height": 0.2,
+     "pos": [
+      0.2,
+      0.75,
+      0
+     ],
+     "rot": [
+      0,
+      0,
+      90
+     ],
+     "color": "#6b3f22",
+     "material": "paint"
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.495,
+     "height": 0.2,
+     "pos": [
+      0.75,
+      0.75,
+      0
+     ],
+     "rot": [
+      0,
+      0,
+      90
+     ],
+     "color": "#c9a227",
+     "material": "paint"
+    }
+   ]
+  },
+  {
+   "id": "L",
+   "label": "인덕터",
+   "home": [
+    24,
+    0.2,
+    19
+   ],
+   "parts": [
+    {
+     "type": "tube",
+     "radius": 0.08,
+     "path": [
+      [
+       -2.8,
+       0,
+       0
+      ],
+      [
+       -2.8,
+       1.2,
+       0
+      ],
+      [
+       -1.25,
+       1.2,
+       0
+      ]
+     ],
+     "color": "#cfd3d8",
+     "material": "metal"
+    },
+    {
+     "type": "tube",
+     "radius": 0.08,
+     "path": [
+      [
+       1.25,
+       1.2,
+       0
+      ],
+      [
+       2.8,
+       1.2,
+       0
+      ],
+      [
+       2.8,
+       0,
+       0
+      ]
+     ],
+     "color": "#cfd3d8",
+     "material": "metal"
+    },
+    {
+     "type": "cylinder",
+     "radius": 1.25,
+     "height": 0.35,
+     "pos": [
+      0,
+      0.3,
+      0
+     ],
+     "color": "#23262b"
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.75,
+     "height": 1.8,
+     "pos": [
+      0,
+      1.2,
+      0
+     ],
+     "color": "#2f3238"
+    },
+    {
+     "type": "torus",
+     "radius": 0.95,
+     "tube": 0.13,
+     "pos": [
+      0,
+      0.6,
+      0
+     ],
+     "rot": [
+      90,
+      0,
+      0
+     ],
+     "color": "#b8692e",
+     "material": "copper"
+    },
+    {
+     "type": "torus",
+     "radius": 0.95,
+     "tube": 0.13,
+     "pos": [
+      0,
+      0.84,
+      0
+     ],
+     "rot": [
+      90,
+      0,
+      0
+     ],
+     "color": "#b8692e",
+     "material": "copper"
+    },
+    {
+     "type": "torus",
+     "radius": 0.95,
+     "tube": 0.13,
+     "pos": [
+      0,
+      1.08,
+      0
+     ],
+     "rot": [
+      90,
+      0,
+      0
+     ],
+     "color": "#b8692e",
+     "material": "copper"
+    },
+    {
+     "type": "torus",
+     "radius": 0.95,
+     "tube": 0.13,
+     "pos": [
+      0,
+      1.3199999999999998,
+      0
+     ],
+     "rot": [
+      90,
+      0,
+      0
+     ],
+     "color": "#b8692e",
+     "material": "copper"
+    },
+    {
+     "type": "torus",
+     "radius": 0.95,
+     "tube": 0.13,
+     "pos": [
+      0,
+      1.56,
+      0
+     ],
+     "rot": [
+      90,
+      0,
+      0
+     ],
+     "color": "#b8692e",
+     "material": "copper"
+    },
+    {
+     "type": "torus",
+     "radius": 0.95,
+     "tube": 0.13,
+     "pos": [
+      0,
+      1.7999999999999998,
+      0
+     ],
+     "rot": [
+      90,
+      0,
+      0
+     ],
+     "color": "#b8692e",
+     "material": "copper"
+    },
+    {
+     "type": "cylinder",
+     "radius": 1.25,
+     "height": 0.35,
+     "pos": [
+      0,
+      2.15,
+      0
+     ],
+     "color": "#23262b"
+    }
+   ]
+  },
+  {
+   "id": "C",
+   "label": "커패시터",
+   "home": [
+    24,
+    0.2,
+    24
+   ],
+   "parts": [
+    {
+     "type": "tube",
+     "radius": 0.08,
+     "path": [
+      [
+       -2.8,
+       0,
+       0
+      ],
+      [
+       -2.8,
+       0.35,
+       0
+      ],
+      [
+       -0.7,
+       0.35,
+       0
+      ],
+      [
+       -0.7,
+       0.8,
+       0
+      ]
+     ],
+     "color": "#cfd3d8",
+     "material": "metal"
+    },
+    {
+     "type": "tube",
+     "radius": 0.08,
+     "path": [
+      [
+       0.7,
+       0.8,
+       0
+      ],
+      [
+       0.7,
+       0.35,
+       0
+      ],
+      [
+       2.8,
+       0.35,
+       0
+      ],
+      [
+       2.8,
+       0,
+       0
+      ]
+     ],
+     "color": "#cfd3d8",
+     "material": "metal"
+    },
+    {
+     "type": "box",
+     "size": [
+      2.6,
+      2.1,
+      1.0
+     ],
+     "pos": [
+      0,
+      1.75,
+      0
+     ],
+     "color": "#2f63b5",
+     "material": "ceramic",
+     "radius": 0.35
+    },
+    {
+     "type": "text",
+     "text": "104",
+     "pos": [
+      0,
+      1.8,
+      0.52
+     ],
+     "textSize": 0.7,
+     "color": "#ffffff"
+    }
+   ]
+  }
+ ]
+}

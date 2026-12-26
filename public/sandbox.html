@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>격리된 계산 환경</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:">
+</head><body><script>
+(() => {
+  let worker = null;
+  const toHost = m => parent.postMessage(m, '*');
+  addEventListener('message', e => {
+    if (e.source !== parent || !e.data || typeof e.data !== 'object') return;
+    if (e.data.type === 'load' && !worker) {
+      const url = URL.createObjectURL(new Blob(e.data.scripts, { type: 'text/javascript' }));
+      worker = new Worker(url);
+      worker.onmessage = m => toHost({ type: 'reply', payload: m.data });
+      worker.onerror = m => { m.preventDefault(); toHost({ type: 'crash', error: String(m.message || '실행 오류').slice(0, 400) }); };
+    } else if (e.data.type === 'call' && worker) worker.postMessage(e.data.payload);
+  });
+  toHost({ type: 'ready' });
+})();
+</script></body></html>

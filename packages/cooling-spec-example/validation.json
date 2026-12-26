@@ -1,0 +1,63 @@
+{
+ "rules": [
+  {
+   "id": "blank",
+   "type": "required",
+   "label": "빈칸 없음",
+   "goal": "o1",
+   "severity": "missing",
+   "source": "기본값 (매뉴얼 근거 없음)",
+   "columns": [
+    "time",
+    "temp"
+   ],
+   "why": "시간과 온도가 함께 있어야 곡선을 그릴 수 있습니다."
+  },
+  {
+   "id": "temp_range",
+   "type": "range",
+   "label": "온도 범위와 단위",
+   "goal": "o1",
+   "severity": "error",
+   "source": "기본값 (매뉴얼 근거 없음)",
+   "column": "temp",
+   "min": 0,
+   "max": 100,
+   "why": "물의 온도이므로 0~100 °C를 벗어나면 단위나 입력을 의심합니다."
+  },
+  {
+   "id": "plan",
+   "type": "spacing",
+   "label": "0~40분, 5분 간격",
+   "goal": "o1",
+   "severity": "missing",
+   "source": "일반 교육용 냉각 실험 (수업 매뉴얼 아님)",
+   "column": "time",
+   "min": 0,
+   "max": 40,
+   "maxGap": 5,
+   "why": "처음에 빠르게 식는 구간과 느려지는 구간을 모두 보기 위한 계획입니다."
+  },
+  {
+   "id": "late",
+   "type": "coverage",
+   "label": "시간 상수가 지난 뒤의 측정점",
+   "goal": "o2",
+   "severity": "missing",
+   "source": "기본값 (매뉴얼 근거 없음)",
+   "column": "time",
+   "min": "tau",
+   "max": "tau*3",
+   "count": 2,
+   "why": "충분히 식은 뒤의 점이 있어야 실내 온도와 시간 상수를 나눠 구할 수 있습니다."
+  },
+  {
+   "id": "tau_se",
+   "type": "estimable",
+   "label": "시간 상수의 정밀도",
+   "goal": "o2",
+   "severity": "check",
+   "source": "기본값 (매뉴얼 근거 없음)"
+  }
+ ]
+}

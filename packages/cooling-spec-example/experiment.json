@@ -1,0 +1,221 @@
+{
+ "objectives": [
+  {
+   "id": "o1",
+   "text": "시간에 따른 온도 변화를 기록한다.",
+   "source": "일반 교육용 냉각 실험 (수업 매뉴얼 아님)"
+  },
+  {
+   "id": "o2",
+   "text": "냉각 시간 상수를 구한다.",
+   "source": "일반 교육용 냉각 실험 (수업 매뉴얼 아님)"
+  }
+ ],
+ "variables": [
+  {
+   "id": "run",
+   "label": "측정 시작",
+   "type": "toggle",
+   "default": false,
+   "group": "실험"
+  },
+  {
+   "id": "Ti",
+   "label": "처음 온도",
+   "unit": "°C",
+   "type": "number",
+   "min": 40,
+   "max": 95,
+   "step": 1,
+   "default": 80,
+   "group": "실험"
+  },
+  {
+   "id": "vol",
+   "label": "물의 양",
+   "unit": "mL",
+   "type": "choice",
+   "values": [
+    {
+     "value": 100,
+     "label": "100 mL"
+    },
+    {
+     "value": 200,
+     "label": "200 mL"
+    },
+    {
+     "value": 300,
+     "label": "300 mL"
+    }
+   ],
+   "default": 200,
+   "group": "실험"
+  },
+  {
+   "id": "speed",
+   "label": "시간 빠르기",
+   "unit": "배",
+   "type": "choice",
+   "values": [
+    {
+     "value": 1,
+     "label": "실제 속도"
+    },
+    {
+     "value": 60,
+     "label": "60배"
+    },
+    {
+     "value": 300,
+     "label": "300배"
+    }
+   ],
+   "default": 60,
+   "group": "모델 조건"
+  },
+  {
+   "id": "Tenv",
+   "label": "실내 온도",
+   "unit": "°C",
+   "type": "number",
+   "min": 5,
+   "max": 35,
+   "step": 0.5,
+   "default": 22,
+   "group": "모델 조건"
+  }
+ ],
+ "outputs": [
+  {
+   "id": "time",
+   "label": "지난 시간",
+   "unit": "min",
+   "digits": 3
+  },
+  {
+   "id": "temp",
+   "label": "물의 온도",
+   "unit": "°C",
+   "digits": 3
+  }
+ ],
+ "clock": {
+  "runWhen": "run && time < 120",
+  "resetOn": [
+   "run",
+   "Ti",
+   "vol"
+  ]
+ },
+ "procedure": [
+  {
+   "id": "p1",
+   "text": "뜨거운 물을 비커에 붓고 온도계를 꽂는다.",
+   "source": "일반 교육용 냉각 실험 (수업 매뉴얼 아님)"
+  },
+  {
+   "id": "p2",
+   "text": "40분 동안 5분마다 온도를 적는다.",
+   "source": "일반 교육용 냉각 실험 (수업 매뉴얼 아님)"
+  }
+ ],
+ "columns": [
+  {
+   "id": "time",
+   "label": "시간",
+   "unit": "min",
+   "role": "condition",
+   "altUnits": {
+    "s": 0.016666666666666666,
+    "h": 60
+   },
+   "range": [
+    0,
+    120
+   ],
+   "required": true,
+   "record": "time"
+  },
+  {
+   "id": "temp",
+   "label": "온도",
+   "unit": "°C",
+   "role": "measured",
+   "required": true,
+   "record": "temp"
+  }
+ ],
+ "plot": {
+  "x": "time",
+  "y": "temp"
+ },
+ "analysis": {
+  "x": "time",
+  "y": "temp",
+  "parameters": [
+   {
+    "id": "T0",
+    "label": "처음 온도",
+    "unit": "°C",
+    "init": 80,
+    "min": 30,
+    "max": 100,
+    "priorRel": 0.1
+   },
+   {
+    "id": "Te",
+    "label": "실내 온도",
+    "unit": "°C",
+    "init": 22,
+    "min": 0,
+    "max": 40,
+    "priorRel": 0.15
+   },
+   {
+    "id": "tau",
+    "label": "냉각 시간 상수",
+    "unit": "min",
+    "init": 30,
+    "min": 3,
+    "max": 200,
+    "priorRel": 0.4
+   }
+  ],
+  "targets": [
+   {
+    "id": "tau",
+    "label": "냉각 시간 상수",
+    "unit": "min",
+    "relSE": 0.05,
+    "goal": "o2"
+   }
+  ],
+  "absNoise": 0.3,
+  "candidates": {
+   "min": 0,
+   "max": 90,
+   "count": 91,
+   "round": 1
+  }
+ },
+ "model": {
+  "formulas": [
+   {
+    "text": "T(t) = Tₑ + (T₀ − Tₑ) · e^(−t/τ)",
+    "note": "뉴턴의 냉각 법칙"
+   }
+  ],
+  "assumptions": [
+   "물 전체의 온도가 고르다.",
+   "시간 상수는 물 200 mL, 뚜껑 없음에서 30분이라고 놓았다. 실제 비커로 잰 값이 아니다.",
+   "뚜껑을 덮으면 시간 상수가 1.6배가 된다고 놓았다."
+  ],
+  "limits": [
+   "증발과 복사를 따로 다루지 않으므로 60 °C 이상에서는 실제보다 천천히 식는 것으로 나올 수 있다."
+  ],
+  "unverified": [
+   "실제 비커로 잰 데이터와의 비교"
+  ]
+ }
+}

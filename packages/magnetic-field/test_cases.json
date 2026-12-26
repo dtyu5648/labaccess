@@ -1,0 +1,101 @@
+{
+ "cases": [
+  {
+   "name": "솔레노이드 중심, 0.5 A",
+   "state": {
+    "pos": 15,
+    "iset": 0.5,
+    "panel": 0
+   },
+   "wires": "solenoid",
+   "expect": {
+    "bx": 3.343078
+   },
+   "tol": 0.001,
+   "source": "비오-사바르 적분을 조각 합으로 계산한 별도 파이썬 코드"
+  },
+  {
+   "name": "솔레노이드 끝 부근",
+   "state": {
+    "pos": 9.5,
+    "iset": 0.5,
+    "panel": 0
+   },
+   "wires": "solenoid",
+   "expect": {
+    "bx": 1.93404
+   },
+   "tol": 0.001,
+   "source": "비오-사바르 적분을 조각 합으로 계산한 별도 파이썬 코드"
+  },
+  {
+   "name": "원형 코일 중심, 1 A",
+   "state": {
+    "pos": 15,
+    "iset": 1,
+    "panel": 0
+   },
+   "wires": "coil",
+   "expect": {
+    "bx": 2.314858
+   },
+   "tol": 0.001,
+   "source": "비오-사바르 적분을 조각 합으로 계산한 별도 파이썬 코드"
+  },
+  {
+   "name": "헬름홀츠 가운데 부근",
+   "state": {
+    "pos": 17.8,
+    "iset": 1,
+    "panel": 0
+   },
+   "wires": "helmholtz",
+   "expect": {
+    "bx": 3.312755
+   },
+   "tol": 0.001,
+   "source": "비오-사바르 적분을 조각 합으로 계산한 별도 파이썬 코드"
+  },
+  {
+   "name": "반대 방향이면 한쪽은 음수",
+   "state": {
+    "pos": 21,
+    "iset": 1,
+    "panel": 0
+   },
+   "wires": "opposed",
+   "expect": {
+    "bx": -1.548948
+   },
+   "tol": 0.001,
+   "source": "비오-사바르 적분을 조각 합으로 계산한 별도 파이썬 코드"
+  },
+  {
+   "name": "센서 한계에서 잘림",
+   "state": {
+    "pos": 15,
+    "iset": 1,
+    "panel": 0
+   },
+   "wires": "solenoid",
+   "expect": {
+    "bx": 5.0
+   },
+   "tol": 1e-09,
+   "source": "매뉴얼 센서 사양 (x채널 최대 5 mT)"
+  },
+  {
+   "name": "전원을 끄면 전류 0",
+   "state": {
+    "psOn": false
+   },
+   "wires": "coil",
+   "expect": {
+    "amp": 0,
+    "bx": 0
+   },
+   "tol": 1e-09,
+   "source": "회로 조건"
+  }
+ ]
+}

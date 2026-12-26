@@ -1,0 +1,12 @@
+{
+ "spec": "labaccess/1",
+ "id": "cooling-spec-example",
+ "version": "1.0.0",
+ "title": "물의 냉각 (규격 예제)",
+ "field": "열물리",
+ "modelType": "approx",
+ "summary": "뜨거운 물이 식는 과정을 재어 냉각 시간 상수를 구합니다. 패키지 규격을 보여 주는 작은 예제입니다.",
+ "generator": "Claude (규격 예제)",
+ "devSample": true,
+ "notice": "규격을 설명하려고 만든 예제입니다. 특정 수업의 실험이 아닙니다."
+}

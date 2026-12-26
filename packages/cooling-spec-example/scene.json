@@ -1,0 +1,336 @@
+{
+ "bench": {
+  "size": [
+   70,
+   44
+  ],
+  "color": "#7f8b99"
+ },
+ "views": [
+  {
+   "id": "all",
+   "label": "전체",
+   "position": [
+    0,
+    24,
+    46
+   ],
+   "target": [
+    0,
+    6,
+    0
+   ]
+  },
+  {
+   "id": "meter",
+   "label": "온도계 화면",
+   "position": [
+    13,
+    13,
+    24
+   ],
+   "target": [
+    13,
+    6,
+    0
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "type": "group",
+   "id": "beaker",
+   "pos": [
+    -8,
+    0,
+    0
+   ],
+   "parts": [
+    {
+     "type": "cylinder",
+     "radius": 5.6,
+     "height": 0.5,
+     "pos": [
+      0,
+      0.25,
+      0
+     ],
+     "color": "#3a4150",
+     "material": "rubber"
+    },
+    {
+     "type": "pipe",
+     "radius": 4.4,
+     "inner": 4.2,
+     "height": 10,
+     "pos": [
+      0,
+      5.5,
+      0
+     ],
+     "color": "#dcecf5",
+     "material": "glass"
+    },
+    {
+     "type": "cylinder",
+     "radius": 4.15,
+     "height": 0.2,
+     "pos": [
+      0,
+      0.7,
+      0
+     ],
+     "color": "#dcecf5",
+     "material": "glass"
+    },
+    {
+     "type": "group",
+     "id": "water",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "motion": [
+      {
+       "target": "posY",
+       "value": "level"
+      }
+     ],
+     "parts": [
+      {
+       "type": "cylinder",
+       "radius": 4.12,
+       "height": 0.14,
+       "pos": [
+        0,
+        0.8,
+        0
+       ],
+       "color": "#7fc3ea",
+       "material": "paint"
+      },
+      {
+       "type": "cylinder",
+       "radius": 4.1,
+       "height": 2.4,
+       "pos": [
+        0,
+        -0.45,
+        0
+       ],
+       "color": "#5fb0e0",
+       "material": "plastic"
+      }
+     ]
+    },
+    {
+     "type": "slot",
+     "id": "top",
+     "pos": [
+      0,
+      10.6,
+      0
+     ],
+     "size": [
+      7,
+      7
+     ],
+     "accepts": [
+      "LID"
+     ],
+     "label": "비커 위"
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.25,
+     "height": 14,
+     "pos": [
+      2,
+      8.5,
+      0
+     ],
+     "color": "#c9ced6",
+     "material": "metal"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "id": "meterBox",
+   "pos": [
+    13,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    -12,
+    0
+   ],
+   "parts": [
+    {
+     "type": "box",
+     "size": [
+      14,
+      9,
+      5
+     ],
+     "pos": [
+      0,
+      4.9,
+      0
+     ],
+     "color": "#d9dde3",
+     "material": "plastic",
+     "radius": 0.7
+    },
+    {
+     "type": "box",
+     "size": [
+      13,
+      8,
+      0.5
+     ],
+     "pos": [
+      0,
+      4.9,
+      2.5
+     ],
+     "color": "#2b3140",
+     "material": "plastic",
+     "radius": 0.3
+    },
+    {
+     "type": "display",
+     "id": "meter.screen",
+     "size": [
+      9,
+      4.6
+     ],
+     "pos": [
+      -1.4,
+      6,
+      2.8
+     ],
+     "source": "meter",
+     "label": "온도계 화면"
+    },
+    {
+     "type": "button",
+     "id": "meter.go",
+     "pos": [
+      4.9,
+      3,
+      2.75
+     ],
+     "size": [
+      1.8,
+      1,
+      0.4
+     ],
+     "color": "#2fa35c",
+     "label": "측정 시작 버튼"
+    },
+    {
+     "type": "knob",
+     "id": "meter.ti",
+     "pos": [
+      4.9,
+      6.4,
+      2.75
+     ],
+     "radius": 1,
+     "height": 0.9,
+     "label": "처음 온도 다이얼"
+    },
+    {
+     "type": "text",
+     "text": "처음 온도",
+     "pos": [
+      4.9,
+      8.2,
+      2.78
+     ],
+     "textSize": 0.5,
+     "color": "#e8edf5"
+    },
+    {
+     "type": "text",
+     "text": "시작",
+     "pos": [
+      4.9,
+      1.7,
+      2.78
+     ],
+     "textSize": 0.5,
+     "color": "#e8edf5"
+    }
+   ]
+  },
+  {
+   "type": "tube",
+   "radius": 0.18,
+   "path": [
+    [
+     -6,
+     15.5,
+     0
+    ],
+    [
+     -3,
+     17,
+     0
+    ],
+    [
+     3,
+     10,
+     -2
+    ],
+    [
+     9,
+     5,
+     -3
+    ]
+   ],
+   "color": "#23272e",
+   "material": "rubber"
+  }
+ ],
+ "components": [
+  {
+   "id": "LID",
+   "label": "뚜껑",
+   "home": [
+    -20,
+    0.2,
+    9
+   ],
+   "parts": [
+    {
+     "type": "cylinder",
+     "radius": 4.7,
+     "height": 0.4,
+     "pos": [
+      0,
+      0.2,
+      0
+     ],
+     "color": "#c9ced6",
+     "material": "metal"
+    },
+    {
+     "type": "sphere",
+     "radius": 0.6,
+     "pos": [
+      0,
+      0.9,
+      0
+     ],
+     "color": "#23272e",
+     "material": "rubber"
+    }
+   ]
+  }
+ ]
+}

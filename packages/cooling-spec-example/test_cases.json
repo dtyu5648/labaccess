@@ -1,0 +1,33 @@
+{
+ "cases": [
+  {
+   "name": "시간 상수가 지난 때",
+   "state": {
+    "run": true,
+    "Ti": 80,
+    "speed": 60,
+    "Tenv": 22
+   },
+   "t": 30,
+   "expect": {
+    "time": 30,
+    "temp": 43.337
+   },
+   "tol": 1e-05,
+   "source": "22 + 58/e 를 따로 계산"
+  },
+  {
+   "name": "시작 전",
+   "state": {
+    "run": false,
+    "Ti": 80
+   },
+   "t": 0,
+   "expect": {
+    "temp": 80
+   },
+   "tol": 1e-09,
+   "source": "처음 조건"
+  }
+ ]
+}

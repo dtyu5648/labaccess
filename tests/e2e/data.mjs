@@ -1,0 +1,26 @@
+import { open } from './common.mjs';
+const t = await open(), { page, ok, until } = t;
+await t.go('lab/magnetic-field/in');
+// 위치는 mm, 자기장은 G로 적힌 실측 CSV를 흉내 낸다(합성). 단위를 고르면 cm·mT로 바뀌어야 한다.
+const f = (p, x0 = 15.2) => { const u = p - x0, c = v => v / Math.hypot(1.6, v); return (4 * Math.PI * 1e-2 * 630 / 11.4 / 2) * (c(u + 5.7) - c(u - 5.7)) * 0.49; };
+const rows = Array.from({ length: 25 }, (_, i) => 3 + i / 2).filter(p => p < 8.4 || p > 11.2), csv = ['위치 (mm),전류 (mA),자기장 (G)', ...rows.map((p, i) => `${p * 10},490,${i === 2 ? '' : (f(p) * 10).toFixed(2)}`)].join('\n');
+await page.locator('input[type=file]').setInputFiles({ name: 'mine.csv', mimeType: 'text/csv', buffer: Buffer.from('\ufeff' + csv) });
+const units = await page.locator('.map tbody select[aria-label$="단위"]').evaluateAll(l => l.map(e => e.value)); ok('CSV 머리글에서 단위를 읽음', units.join() === 'mm,mA,G', units.join()); await t.shot('mapping');
+await page.locator('.modal .btn.primary').click(); await page.waitForTimeout(200);
+ok('첫 줄이 기준 단위로 바뀜', (await page.locator('.data tbody tr').first().locator('input').evaluateAll(l => l.map(e => e.value))).filter(Boolean).slice(0, 2).join() === '3,0.49');
+await page.getByRole('link', { name: 'Exit Check로 확인' }).click(); await page.waitForSelector('.verdict'); await until(() => page.locator('.sug tbody tr').count());
+const say = await page.locator('.findings').innerText(); ok('빈칸을 찾음', say.includes('빈칸이나 숫자가 아닌 값이 1줄')); ok('빠진 위치를 찾음', /8\.5 cm/.test(say)); ok('빠진 필수 측정을 먼저 추천', (await page.locator('.sug').innerText()).includes('빠진 필수 측정')); await t.shot('exit');
+await page.getByRole('button', { name: '이 결과 저장' }).click(); await page.getByRole('button', { name: '추천 측정을 기록표로 보내기' }).click(); await page.waitForSelector('.todo');
+// 추천받은 점을 실제로 채운다.
+for (let guard = 0; guard < 40; guard++) {
+  const chip = page.locator('.todo .chip').first(); if (!(await chip.count())) break; const p = parseFloat(await chip.innerText()); await chip.click();
+  const r = page.locator('.data tbody tr').last().locator('input'); await r.nth(2).fill('0.49'); await r.nth(2).blur(); await r.nth(3).fill(f(p).toFixed(3)); await r.nth(3).blur();
+}
+const blank = page.locator('td.blank input'); if (await blank.count()) { await blank.first().fill(f(4).toFixed(3)); await blank.first().blur(); }
+await t.go('lab/magnetic-field/exit'); await page.waitForSelector('.verdict'); ok('채운 뒤 필수 데이터 부족이 사라짐', await until(async () => !(await page.locator('.verdict').innerText()).includes('필수 데이터 부족')), (await page.locator('.verdict').innerText()).replace('\n', ': ')); await t.shot('exit2');
+await page.waitForTimeout(500); await page.reload(); await page.waitForSelector('.verdict'); ok('새로고침해도 데이터가 남음', /실측값 (2[5-9]|3\d)/.test((await page.locator('main .seg').first().innerText()).replace(/\s+/g, ' ')), (await page.locator('main .seg').first().innerText()).replace(/\s+/g, ' '));
+await t.go('lab/magnetic-field/in'); const [d] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'CSV 내려받기' }).click()]); ok('CSV를 내려받음', /measured\.csv$/.test(d.suggestedFilename()));
+await t.go('lab/magnetic-field/post'); await page.waitForSelector('.chart svg'); await page.waitForTimeout(500); ok('이론값과의 차이를 계산', (await page.locator('main').innerText()).includes('RMSE')); await t.shot('post');
+await t.go('lab/magnetic-field/about'); await page.waitForTimeout(400); await t.shot('about');
+await t.go('make'); await t.shot('make'); const [z] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: '규격 묶음 내려받기' }).click()]); ok('규격 묶음을 내려받음', z.suggestedFilename() === 'labaccess-kit.zip'); if (process.env.SHOTS) await z.saveAs(`${process.env.SHOTS}/labaccess-kit.zip`);
+ok('콘솔 오류 없음', !t.errors.length, t.errors.join(' | ')); await t.close();

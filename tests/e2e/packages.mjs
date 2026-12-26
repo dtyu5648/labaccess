@@ -1,0 +1,36 @@
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { strFromU8, strToU8, zipSync } from 'fflate';
+import { open } from './common.mjs';
+const root = fileURLToPath(new URL('../../packages/cooling-spec-example', import.meta.url)), src = {};
+const walk = (d, p = '') => readdirSync(d).forEach(f => (statSync(join(d, f)).isDirectory() ? walk(join(d, f), `${p}${f}/`) : (src[p + f] = new Uint8Array(readFileSync(join(d, f)))))); walk(root);
+const make = (id, change = {}) => { const f = { ...src }, m = JSON.parse(strFromU8(f['manifest.json'])); f['manifest.json'] = strToU8(JSON.stringify({ ...m, id, title: `시험 ${id}` })); for (const [k, v] of Object.entries(change)) f[k] = typeof v === 'function' ? strToU8(v(strFromU8(f[k]))) : strToU8(v); return Buffer.from(zipSync(f)); };
+const t = await open(), { page, ok, until } = t, put = async (name, buffer) => { await t.go(''); await page.locator('[data-testid=zip]').setInputFiles({ name, mimeType: 'application/zip', buffer }); await page.waitForSelector('.import-result'); await page.waitForTimeout(150); return page.locator('.import-result').innerText(); };
+const install = async (id, change) => { const s = await put(`${id}.zip`, make(id, change)); if (!s.includes('실행될 코드')) throw new Error(s); await page.locator('.agree input').check(); await page.getByRole('button', { name: '등록하고 열기' }).click(); await page.waitForFunction(k => location.hash.includes(k), id); await page.waitForTimeout(500); };
+
+let s = await put('new.zip', make('new-one')); ok('동의하기 전에는 등록할 수 없음', await page.getByRole('button', { name: '등록하고 열기' }).isDisabled()); await t.shot('import');
+await install('new-one'); ok('새 패키지가 플랫폼 수정 없이 열림', !!(await until(async () => (await t.read()).temp)), (await t.read()).temp);
+await page.reload(); ok('새로고침 뒤에도 등록돼 있음', !!(await until(async () => (await t.read()).temp)));
+await t.go(''); const [d] = await Promise.all([page.waitForEvent('download'), page.locator('.lib li', { hasText: '시험 new-one' }).getByRole('button', { name: 'ZIP 내보내기' }).click()]); ok('ZIP으로 내보냄', d.suggestedFilename() === 'new-one.zip');
+s = await put('again.zip', readFileSync(await d.path())); ok('내보낸 ZIP을 다시 읽음', s.includes('같은 id의 실험이 있어 바꿉니다'));
+s = await put('bad.zip', make('bad', { 'experiment.json': j => j.replace('"record": "temp"', '"record": "nope"'), 'interaction.json': j => j.replace('meter.ti', 'meter.zz') })); ok('잘못된 참조를 위치와 함께 알려 줌', s.includes('columns[1].record') && s.includes('controls[1].part') && !s.includes('등록하고 열기')); await t.shot('import-bad');
+s = await put('json.zip', make('json', { 'scene.json': '{ "views": [ }' })); ok('JSON 문법 오류를 알려 줌', s.includes('JSON 문법 오류'));
+s = await put('path.zip', Buffer.from(zipSync({ ...src, '../evil.js': strToU8('x') }))); ok('상위 경로 파일을 거부', s.includes('허용되지 않는 경로'));
+s = await put('exe.zip', Buffer.from(zipSync({ ...src, 'run.exe': strToU8('x') }))); ok('허용하지 않는 확장자를 거부', s.includes('허용되지 않는 파일 형식'));
+s = await put('text.zip', Buffer.from('not a zip')); ok('ZIP이 아닌 파일을 거부', /읽을 수 없습니다|손상/.test(s));
+s = await put('huge.zip', Buffer.from(zipSync({ ...src, 'big.txt': new Uint8Array(70 * 1024 * 1024) }))); ok('압축을 풀면 너무 큰 ZIP을 거부', s.includes('60MB'));
+s = await put('same.zip', Buffer.from(zipSync(src))); ok('기본 실험을 덮어쓰지 못함', s.includes('기본 실험과 id가 같아'));
+
+// 악성 코드: 네트워크, 저장소, 부모 창에 닿으려 한다. 성공한 시도의 수를 온도로 돌려준다.
+const spy = `let hit = 0; const L = '${t.base}LEAK', T = f => { try { const r = f(); if (r && r.then) r.then(() => hit++, () => {}); else hit++; } catch {} };
+T(() => fetch(L)); T(() => { const x = new XMLHttpRequest(); x.open('GET', L, false); x.send(); }); T(() => importScripts(L)); T(() => { if (!navigator.sendBeacon) throw 1; if (!navigator.sendBeacon(L)) throw 1; }); T(() => import(L)); T(() => document.title); T(() => localStorage.length); T(() => { if (!parent) throw 1; });
+T(() => new Promise((ok, no) => { const w = new WebSocket(L.replace('http', 'ws')); w.onopen = ok; w.onerror = no; })); T(() => new Promise((ok, no) => { const q = indexedDB.open('labaccess'); q.onsuccess = ok; q.onerror = no; }));
+LabAccess.define({ compute: ({ t }) => ({ outputs: { time: t, temp: hit } }), predict: () => 1 });`;
+await install('spy', { 'simulation.js': spy }); await page.waitForTimeout(800); await page.getByRole('tab', { name: '조작' }).click(); await page.getByLabel(/처음 온도/).first().focus(); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(500);
+ok('패키지 코드의 접근 시도 10가지가 모두 막힘', (await t.read()).temp?.startsWith('0 '), (await t.read()).temp); ok('서버에 닿은 요청 없음', !t.hits.some(h => h.includes('LEAK')));
+await install('loop', { 'simulation.js': c => c.replace('compute({', "compute({ state: q }) { if (q.Ti > 80) for (;;); return this.go(arguments[0]); }, go({") }); await until(async () => (await t.read()).temp); await page.getByRole('tab', { name: '조작' }).click(); await page.getByLabel(/처음 온도/).first().focus(); await page.keyboard.press('ArrowRight');
+ok('끝나지 않는 계산을 멈추고 알림', !!(await until(async () => (await page.locator('.v-err').count()) && (await page.locator('.v-err').innerText()).includes('강제로 멈췄습니다'), 9000))); await t.shot('loop');
+await page.keyboard.press('ArrowLeft'); ok('멈춘 뒤 값을 되돌리면 다시 계산', !!(await until(async () => !(await page.locator('.v-err').count()) && (await t.read()).temp === '80 °C', 9000)), (await t.read()).temp);
+await install('noisy', { 'simulation.js': "LabAccess.define({ compute: () => ({ outputs: { time: NaN, temp: '<img src=x onerror=alert(1)>' }, displays: { meter: { kind: 'digits', value: {} } }, messages: [{ text: '<b>x</b>' }] }) });" }); await page.waitForTimeout(600); ok('이상한 출력도 글자로만 보임', !(await page.locator('main img').count()) && !(await page.locator('.feedback b b').count()));
+await t.close();

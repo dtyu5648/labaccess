@@ -1,0 +1,245 @@
+{
+ "controls": [
+  {
+   "part": "fg.power",
+   "variable": "fgOn",
+   "gesture": "press"
+  },
+  {
+   "part": "fg.freq",
+   "variable": "freq",
+   "gesture": "knob",
+   "step": 100
+  },
+  {
+   "part": "fg.fine",
+   "variable": "freq",
+   "gesture": "knob",
+   "step": 10
+  },
+  {
+   "part": "fg.amp",
+   "variable": "amp",
+   "gesture": "knob"
+  },
+  {
+   "part": "scope.power",
+   "variable": "scopeOn",
+   "gesture": "press"
+  },
+  {
+   "part": "scope.tdiv",
+   "variable": "tdiv",
+   "gesture": "knob"
+  },
+  {
+   "part": "scope.trig",
+   "variable": "trig",
+   "gesture": "knob"
+  },
+  {
+   "part": "scope.v1",
+   "variable": "vdiv1",
+   "gesture": "knob"
+  },
+  {
+   "part": "scope.v2",
+   "variable": "vdiv2",
+   "gesture": "knob"
+  },
+  {
+   "part": "scope.ch1",
+   "variable": "ch1On",
+   "gesture": "press"
+  },
+  {
+   "part": "scope.ch2",
+   "variable": "ch2On",
+   "gesture": "press"
+  }
+ ],
+ "terminals": [
+  {
+   "id": "fg.out",
+   "label": "함수발생기 출력"
+  },
+  {
+   "id": "fg.gnd",
+   "label": "함수발생기 접지"
+  },
+  {
+   "id": "ch1.in",
+   "label": "CH1 입력"
+  },
+  {
+   "id": "ch2.in",
+   "label": "CH2 입력"
+  },
+  {
+   "id": "scope.gnd",
+   "label": "오실로스코프 접지"
+  },
+  {
+   "id": "s1.a",
+   "label": "자리 1 왼쪽"
+  },
+  {
+   "id": "s1.b",
+   "label": "자리 1 오른쪽"
+  },
+  {
+   "id": "s2.a",
+   "label": "자리 2 왼쪽"
+  },
+  {
+   "id": "s2.b",
+   "label": "자리 2 오른쪽"
+  },
+  {
+   "id": "s3.a",
+   "label": "자리 3 왼쪽"
+  },
+  {
+   "id": "s3.b",
+   "label": "자리 3 오른쪽"
+  }
+ ],
+ "start": "wired",
+ "presets": [
+  {
+   "id": "wired",
+   "label": "완성된 회로",
+   "wires": [
+    [
+     "fg.out",
+     "s1.a"
+    ],
+    [
+     "s1.b",
+     "s2.a"
+    ],
+    [
+     "s2.b",
+     "s3.a"
+    ],
+    [
+     "s3.b",
+     "fg.gnd"
+    ],
+    [
+     "ch1.in",
+     "s1.a"
+    ],
+    [
+     "ch2.in",
+     "s3.a"
+    ],
+    [
+     "scope.gnd",
+     "fg.gnd"
+    ]
+   ],
+   "placements": {
+    "s1": "L",
+    "s2": "C",
+    "s3": "R"
+   }
+  },
+  {
+   "id": "empty",
+   "label": "빈 회로에서 시작",
+   "state": {
+    "fgOn": false,
+    "scopeOn": false
+   },
+   "wires": [],
+   "placements": {}
+  }
+ ],
+ "guide": [
+  {
+   "id": "g1",
+   "view": "board",
+   "text": "부품 세 개를 브레드보드에 놓으세요. 저항은 자리 3에 둡니다.",
+   "hint": "부품을 누른 다음 빈자리를 누르세요. 저항이 접지 쪽에 있어야 CH2로 저항 전압만 잴 수 있습니다.",
+   "done": "placed('s1') != '' && placed('s2') != '' && placed('s3') == 'R' && placed('s1') != 'R' && placed('s2') != 'R'"
+  },
+  {
+   "id": "g2",
+   "view": "board",
+   "text": "부품을 직렬로 잇고, 함수발생기의 출력과 접지를 회로 양 끝에 연결하세요.",
+   "hint": "자리 1 왼쪽 ← 출력, 자리 1 오른쪽 – 자리 2 왼쪽, 자리 2 오른쪽 – 자리 3 왼쪽, 자리 3 오른쪽 → 접지",
+   "done": "wired('fg.out','s1.a') && wired('s1.b','s2.a') && wired('s2.b','s3.a') && wired('s3.b','fg.gnd')"
+  },
+  {
+   "id": "g3",
+   "view": "all",
+   "text": "CH1을 회로 입력에, CH2를 저항 위쪽에, 오실로스코프 접지를 공통 접지에 연결하세요.",
+   "hint": "CH1 – 자리 1 왼쪽, CH2 – 자리 3 왼쪽, GND – 함수발생기 접지",
+   "done": "wired('ch1.in','s1.a') && wired('ch2.in','s3.a') && wired('scope.gnd','fg.gnd')"
+  },
+  {
+   "id": "g4",
+   "view": "all",
+   "text": "두 장비의 전원을 켜세요.",
+   "done": "fgOn && scopeOn"
+  },
+  {
+   "id": "g5",
+   "view": "scope",
+   "text": "시간축을 조절해 한 화면에 파형이 1~5주기 보이게 하세요.",
+   "hint": "화면 전체 시간은 s/div의 10배입니다.",
+   "done": "scopeOn && triggered && freq*tdiv*10 >= 1 && freq*tdiv*10 <= 5"
+  },
+  {
+   "id": "g6",
+   "view": "fg",
+   "text": "주파수를 바꾸면서 CH2가 가장 커지는 지점을 찾으세요.",
+   "hint": "CH1과 CH2의 위상이 겹치는 곳을 살펴보세요.",
+   "done": "fgOn && gain > 0.985 && !clipped"
+  },
+  {
+   "id": "g7",
+   "view": "all",
+   "text": "공명점과 그 양쪽에서 가상 측정값을 5개 이상 기록하세요.",
+   "done": "recorded() >= 5"
+  }
+ ],
+ "feedback": [
+  {
+   "when": "fgOn && wired('fg.out','fg.gnd')",
+   "level": "error",
+   "text": "함수발생기 출력이 접지와 바로 이어져 있습니다. 실제 장비라면 즉시 분리하세요."
+  },
+  {
+   "when": "scopeOn && fgOn && !grounded",
+   "level": "warn",
+   "text": "오실로스코프와 함수발생기의 접지가 이어져 있지 않아 측정값을 믿을 수 없습니다."
+  },
+  {
+   "when": "placed('s3') != '' && placed('s3') != 'R' && wired('ch2.in','s3.a')",
+   "level": "warn",
+   "text": "CH2가 저항이 아닌 부품의 전압을 재고 있습니다. 저항을 접지 쪽 자리 3에 놓으세요."
+  },
+  {
+   "when": "clipped",
+   "level": "warn",
+   "text": "파형이 화면 밖으로 잘렸습니다. V/div를 키운 뒤 읽으세요."
+  },
+  {
+   "when": "scopeOn && fgOn && vin > 0.001 && !triggered",
+   "level": "warn",
+   "text": "트리거 레벨이 CH1 진폭을 벗어나 파형이 흐릅니다. 트리거 다이얼을 0 V 쪽으로 돌리세요."
+  },
+  {
+   "when": "scopeOn && freq*tdiv*10 > 12",
+   "level": "info",
+   "text": "파형이 너무 촘촘합니다. 시간축을 줄여 보세요."
+  },
+  {
+   "when": "scopeOn && fgOn && vr > 0.0001 && ch2On && vr/vdiv2 < 0.4",
+   "level": "info",
+   "text": "CH2 파형이 작아 읽기 오차가 커집니다. CH2 V/div를 줄여 보세요."
+  }
+ ]
+}

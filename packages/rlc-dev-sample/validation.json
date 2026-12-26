@@ -1,0 +1,117 @@
+{
+ "rules": [
+  {
+   "id": "missing_value",
+   "type": "required",
+   "label": "빈칸 없음",
+   "goal": "o1",
+   "severity": "missing",
+   "source": "기본값 (매뉴얼 근거 없음)",
+   "columns": [
+    "freq",
+    "vin",
+    "vr"
+   ],
+   "why": "이득은 두 전압이 모두 있어야 계산됩니다."
+  },
+  {
+   "id": "unit_error",
+   "type": "range",
+   "label": "주파수 범위와 단위",
+   "goal": "o1",
+   "severity": "error",
+   "source": "기본값 (매뉴얼 근거 없음)",
+   "column": "freq",
+   "min": 1000,
+   "max": 10000,
+   "why": "계획한 측정 범위는 1~10 kHz입니다."
+  },
+  {
+   "id": "few_repeats",
+   "type": "repeats",
+   "label": "반복 측정 횟수",
+   "goal": "o3",
+   "severity": "missing",
+   "source": "기본값 (매뉴얼 근거 없음)",
+   "by": [
+    "freq"
+   ],
+   "count": 3,
+   "why": "3회보다 적으면 우연한 오차를 가려내기 어렵습니다."
+  },
+  {
+   "id": "outlier",
+   "type": "outlier",
+   "label": "반복 측정의 일관성",
+   "goal": "o3",
+   "severity": "check",
+   "source": "기본값 (매뉴얼 근거 없음)",
+   "column": "gain",
+   "by": [
+    "freq"
+   ],
+   "threshold": 0.1,
+   "why": "읽기 실수, 접촉 불량, V/div 설정 오류를 의심할 수 있습니다."
+  },
+  {
+   "id": "missing_resonance",
+   "type": "coverage",
+   "label": "공명 대역의 측정점",
+   "goal": "o1",
+   "severity": "missing",
+   "source": "기본값 (매뉴얼 근거 없음)",
+   "column": "freq",
+   "min": "f0*(sqrt(1+1/(4*Q^2))-1/(2*Q))",
+   "max": "f0*(sqrt(1+1/(4*Q^2))+1/(2*Q))",
+   "count": 3,
+   "why": "반전력점 사이에 점이 적으면 공명 봉우리의 위치를 정하기 어렵습니다."
+  },
+  {
+   "id": "both_sides",
+   "type": "both_sides",
+   "label": "공명점 양쪽의 응답",
+   "goal": "o1",
+   "severity": "missing",
+   "source": "기본값 (매뉴얼 근거 없음)",
+   "column": "freq",
+   "center": "f0",
+   "minEach": 2,
+   "why": "한쪽만 재면 봉우리와 단조로운 변화를 구별할 수 없습니다."
+  },
+  {
+   "id": "low_edge",
+   "type": "coverage",
+   "label": "아래쪽 반전력점 근처",
+   "goal": "o2",
+   "severity": "check",
+   "source": "기본값 (매뉴얼 근거 없음)",
+   "column": "freq",
+   "min": "f0*(sqrt(1+1/(4*Q^2))-1/(2*Q))*0.88",
+   "max": "f0*(sqrt(1+1/(4*Q^2))-1/(2*Q))*1.12",
+   "count": 1,
+   "why": "대역폭은 양쪽 반전력점의 차이로 정해집니다."
+  },
+  {
+   "id": "high_edge",
+   "type": "coverage",
+   "label": "위쪽 반전력점 근처",
+   "goal": "o2",
+   "severity": "check",
+   "source": "기본값 (매뉴얼 근거 없음)",
+   "column": "freq",
+   "min": "f0*(sqrt(1+1/(4*Q^2))+1/(2*Q))*0.88",
+   "max": "f0*(sqrt(1+1/(4*Q^2))+1/(2*Q))*1.12",
+   "count": 1,
+   "why": "대역폭은 양쪽 반전력점의 차이로 정해집니다."
+  },
+  {
+   "id": "estimable",
+   "type": "estimable",
+   "label": "공명주파수와 대역폭의 정밀도",
+   "goal": "o2",
+   "severity": "check",
+   "source": "기본값 (매뉴얼 근거 없음)",
+   "why": "목표로 정한 상대 표준오차보다 작아야 결론을 내릴 수 있습니다."
+  }
+ ]
+}

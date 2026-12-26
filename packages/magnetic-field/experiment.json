@@ -1,0 +1,503 @@
+{
+ "objectives": [
+  {
+   "id": "o1",
+   "text": "전류가 만드는 자기장의 방향과 크기를 확인한다.",
+   "source": "매뉴얼 실험 목적"
+  },
+  {
+   "id": "o2",
+   "text": "위치에 따른 자기장을 재고 이론 곡선과 비교한다.",
+   "source": "매뉴얼 실험 과정, 결과 정리"
+  },
+  {
+   "id": "o3",
+   "text": "오차의 원인을 데이터로 따질 수 있게 한다.",
+   "source": "매뉴얼 토의 항목"
+  }
+ ],
+ "background": "전류가 흐르는 도선 둘레에는 자기장이 생깁니다. 비오-사바르 법칙을 코일의 축 위에서 적분하면 위치에 따른 자기장을 식으로 쓸 수 있습니다.",
+ "variables": [
+  {
+   "id": "psOn",
+   "label": "전원 공급기 출력",
+   "type": "toggle",
+   "default": true,
+   "group": "전원 공급기"
+  },
+  {
+   "id": "iset",
+   "label": "전류 설정",
+   "unit": "A",
+   "type": "number",
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "default": 0.5,
+   "group": "전원 공급기"
+  },
+  {
+   "id": "dmmOn",
+   "label": "멀티미터 전원",
+   "type": "toggle",
+   "default": true,
+   "group": "측정 장비"
+  },
+  {
+   "id": "zeroed",
+   "label": "자기장 센서 영점 맞춤",
+   "type": "toggle",
+   "default": true,
+   "group": "측정 장비"
+  },
+  {
+   "id": "pos",
+   "label": "센서 홀더 위치",
+   "unit": "cm",
+   "type": "number",
+   "min": 0,
+   "max": 25,
+   "step": 0.1,
+   "default": 9,
+   "group": "트랙",
+   "validRange": [
+    3,
+    21
+   ]
+  },
+  {
+   "id": "offset",
+   "label": "홀더 기준선에서 센서까지 거리",
+   "unit": "cm",
+   "type": "number",
+   "min": 10,
+   "max": 20,
+   "step": 0.1,
+   "default": 15,
+   "group": "모델 조건"
+  },
+  {
+   "id": "panel",
+   "label": "전류 표시와 실제 전류의 차이",
+   "unit": "%",
+   "type": "number",
+   "min": -10,
+   "max": 10,
+   "step": 0.5,
+   "default": -3,
+   "group": "모델 조건"
+  },
+  {
+   "id": "bias",
+   "label": "영점 전 센서 치우침",
+   "unit": "mT",
+   "type": "number",
+   "min": -0.5,
+   "max": 0.5,
+   "step": 0.01,
+   "default": 0.12,
+   "group": "모델 조건"
+  }
+ ],
+ "outputs": [
+  {
+   "id": "bx",
+   "label": "자기장 x성분",
+   "unit": "mT",
+   "digits": 4
+  },
+  {
+   "id": "amp",
+   "label": "멀티미터 전류",
+   "unit": "A",
+   "digits": 3
+  },
+  {
+   "id": "bfield",
+   "label": "센서 위치의 이론값",
+   "unit": "mT",
+   "digits": 4
+  },
+  {
+   "id": "saturated",
+   "label": "센서 한계"
+  },
+  {
+   "id": "closed",
+   "label": "회로 이어짐"
+  }
+ ],
+ "procedure": [
+  {
+   "id": "p1",
+   "text": "솔레노이드를 트랙 30 cm에 놓고 전원 공급기, 멀티미터와 직렬로 잇는다.",
+   "source": "매뉴얼 실험 과정"
+  },
+  {
+   "id": "p2",
+   "text": "전류를 흘리지 않은 상태에서 자기장 센서의 영점을 맞춘다.",
+   "source": "매뉴얼 실험 과정"
+  },
+  {
+   "id": "p3",
+   "text": "전류를 0.5 A로 맞추고 멀티미터의 실제 전류를 적는다.",
+   "source": "매뉴얼 실험 과정"
+  },
+  {
+   "id": "p4",
+   "text": "센서 홀더를 3 cm에서 15 cm까지 0.5 cm씩 옮기며 자기장을 잰다.",
+   "source": "매뉴얼 실험 과정"
+  },
+  {
+   "id": "p5",
+   "text": "나침반으로 자기장 방향을 보고, 전류 방향을 바꿔 다시 확인한다.",
+   "source": "매뉴얼 실험 과정"
+  },
+  {
+   "id": "p6",
+   "text": "원형 코일을 30 cm에 놓고 1.0 A로 7~15 cm를 0.5 cm씩 잰다.",
+   "source": "매뉴얼 실험 과정"
+  },
+  {
+   "id": "p7",
+   "text": "코일 두 개를 30 cm와 35.7 cm에 놓고 1.0 A로 7~21 cm를 0.5 cm씩 잰다.",
+   "source": "매뉴얼 실험 과정"
+  },
+  {
+   "id": "p8",
+   "text": "한 코일의 전류만 반대로 바꿔 같은 범위를 다시 잰다.",
+   "source": "매뉴얼 실험 과정"
+  }
+ ],
+ "columns": [
+  {
+   "id": "pos",
+   "label": "홀더 위치",
+   "unit": "cm",
+   "role": "condition",
+   "altUnits": {
+    "mm": 0.1,
+    "m": 100
+   },
+   "range": [
+    0,
+    60
+   ],
+   "required": true,
+   "record": "pos"
+  },
+  {
+   "id": "trial",
+   "label": "회차",
+   "role": "trial"
+  },
+  {
+   "id": "amp",
+   "label": "전류",
+   "unit": "A",
+   "role": "measured",
+   "altUnits": {
+    "mA": 0.001
+   },
+   "required": true,
+   "record": "amp"
+  },
+  {
+   "id": "bx",
+   "label": "자기장 x성분",
+   "unit": "mT",
+   "role": "measured",
+   "altUnits": {
+    "G": 0.1,
+    "T": 1000,
+    "µT": 0.001
+   },
+   "required": true,
+   "record": "bx"
+  }
+ ],
+ "derived": [
+  {
+   "id": "bpi",
+   "label": "1 A당 자기장",
+   "unit": "mT/A",
+   "expr": "bx/amp"
+  }
+ ],
+ "plot": {
+  "x": "pos",
+  "y": "bpi"
+ },
+ "runs": [
+  {
+   "id": "solenoid",
+   "label": "솔레노이드",
+   "preset": "solenoid",
+   "state": {
+    "iset": 0.5
+   },
+   "analysis": {
+    "x": "pos",
+    "y": "bpi",
+    "parameters": [
+     {
+      "id": "x0",
+      "label": "코일 중심에 오는 홀더 위치",
+      "init": 15,
+      "min": 10,
+      "max": 20,
+      "priorRel": 0.05,
+      "unit": "cm"
+     },
+     {
+      "id": "S",
+      "label": "측정값/이론값 비",
+      "init": 1,
+      "min": 0.3,
+      "max": 2,
+      "priorRel": 0.15
+     }
+    ],
+    "targets": [
+     {
+      "id": "x0",
+      "label": "코일 중심에 오는 홀더 위치",
+      "unit": "cm",
+      "relSE": 0.005,
+      "goal": "o2"
+     },
+     {
+      "id": "S",
+      "label": "측정값/이론값 비",
+      "relSE": 0.01,
+      "goal": "o2"
+     }
+    ],
+    "relNoise": 0.015,
+    "absNoise": 0.03,
+    "candidates": {
+     "min": 3,
+     "max": 15,
+     "count": 25,
+     "round": 0.5
+    }
+   },
+   "note": "30 cm 자리, 0.5 A, 홀더 3~15 cm"
+  },
+  {
+   "id": "coil",
+   "label": "원형 코일 1개",
+   "preset": "coil",
+   "state": {
+    "iset": 1.0
+   },
+   "analysis": {
+    "x": "pos",
+    "y": "bpi",
+    "parameters": [
+     {
+      "id": "x0",
+      "label": "코일 중심에 오는 홀더 위치",
+      "init": 15,
+      "min": 10,
+      "max": 20,
+      "priorRel": 0.05,
+      "unit": "cm"
+     },
+     {
+      "id": "S",
+      "label": "측정값/이론값 비",
+      "init": 1,
+      "min": 0.3,
+      "max": 2,
+      "priorRel": 0.15
+     },
+     {
+      "id": "R",
+      "label": "유효 반지름",
+      "init": 5.7,
+      "min": 3,
+      "max": 9,
+      "priorRel": 0.12,
+      "unit": "cm"
+     }
+    ],
+    "targets": [
+     {
+      "id": "x0",
+      "label": "코일 중심에 오는 홀더 위치",
+      "unit": "cm",
+      "relSE": 0.02,
+      "goal": "o2"
+     },
+     {
+      "id": "S",
+      "label": "측정값/이론값 비",
+      "relSE": 0.05,
+      "goal": "o2"
+     },
+     {
+      "id": "R",
+      "label": "유효 반지름",
+      "unit": "cm",
+      "relSE": 0.05,
+      "goal": "o2"
+     }
+    ],
+    "relNoise": 0.015,
+    "absNoise": 0.03,
+    "candidates": {
+     "min": 7,
+     "max": 21,
+     "count": 29,
+     "round": 0.5
+    }
+   },
+   "note": "30 cm 자리, 1.0 A, 홀더 7~15 cm"
+  },
+  {
+   "id": "helmholtz",
+   "label": "헬름홀츠 (같은 방향)",
+   "preset": "helmholtz",
+   "state": {
+    "iset": 1.0
+   },
+   "analysis": {
+    "x": "pos",
+    "y": "bpi",
+    "parameters": [
+     {
+      "id": "x0",
+      "label": "코일 중심에 오는 홀더 위치",
+      "init": 15,
+      "min": 10,
+      "max": 20,
+      "priorRel": 0.05,
+      "unit": "cm"
+     },
+     {
+      "id": "S",
+      "label": "측정값/이론값 비",
+      "init": 1,
+      "min": 0.3,
+      "max": 2,
+      "priorRel": 0.15
+     }
+    ],
+    "targets": [
+     {
+      "id": "x0",
+      "label": "코일 중심에 오는 홀더 위치",
+      "unit": "cm",
+      "relSE": 0.005,
+      "goal": "o2"
+     },
+     {
+      "id": "S",
+      "label": "측정값/이론값 비",
+      "relSE": 0.01,
+      "goal": "o2"
+     }
+    ],
+    "relNoise": 0.015,
+    "absNoise": 0.03,
+    "candidates": {
+     "min": 7,
+     "max": 21,
+     "count": 29,
+     "round": 0.5
+    }
+   },
+   "note": "30 cm와 35.7 cm, 1.0 A, 홀더 7~21 cm"
+  },
+  {
+   "id": "opposed",
+   "label": "코일 2개 (반대 방향)",
+   "preset": "opposed",
+   "state": {
+    "iset": 1.0
+   },
+   "analysis": {
+    "x": "pos",
+    "y": "bpi",
+    "parameters": [
+     {
+      "id": "x0",
+      "label": "코일 중심에 오는 홀더 위치",
+      "init": 15,
+      "min": 10,
+      "max": 20,
+      "priorRel": 0.05,
+      "unit": "cm"
+     },
+     {
+      "id": "S",
+      "label": "측정값/이론값 비",
+      "init": 1,
+      "min": 0.3,
+      "max": 2,
+      "priorRel": 0.15
+     }
+    ],
+    "targets": [
+     {
+      "id": "x0",
+      "label": "코일 중심에 오는 홀더 위치",
+      "unit": "cm",
+      "relSE": 0.005,
+      "goal": "o2"
+     },
+     {
+      "id": "S",
+      "label": "측정값/이론값 비",
+      "relSE": 0.01,
+      "goal": "o2"
+     }
+    ],
+    "relNoise": 0.015,
+    "absNoise": 0.03,
+    "candidates": {
+     "min": 7,
+     "max": 21,
+     "count": 29,
+     "round": 0.5
+    }
+   },
+   "note": "두 번째 코일의 전류만 반대로"
+  }
+ ],
+ "model": {
+  "formulas": [
+   {
+    "text": "솔레노이드: B = ½ μ₀ n I (cos θ₁ + cos θ₂)",
+    "note": "n은 1 m당 감은 수, θ는 축 위의 점에서 양 끝을 본 각"
+   },
+   {
+    "text": "원형 코일: Bx = (μ₀ N I / 2R) · (1 + x²/R²)^(−3/2)"
+   },
+   {
+    "text": "헬름홀츠 코일: 두 코일의 Bx를 더한다. 가운데에서 (4/5)^(3/2) μ₀ N I / R"
+   }
+  ],
+  "assumptions": [
+   "솔레노이드는 길이 11.4 cm, 반지름 1.6 cm, 630회로 놓았다. 원형 코일은 반지름 5.7 cm, 210회이며 굵기가 없는 고리로 본다 (매뉴얼의 바깥 지름을 그대로 썼다).",
+   "홀더 기준선에서 센서까지의 거리는 매뉴얼에 값이 없다. 스캔 범위에서 짐작한 15 cm를 처음 값으로 쓰고, 실측 데이터에서 다시 추정한다.",
+   "실제 전류는 전원 공급기 표시보다 3% 작다고 놓았다. 표시값 대신 멀티미터 값을 적는 연습을 위한 가정이다.",
+   "코일과 멀티미터의 저항은 임의로 정한 값이다. 정전류로 동작하는 동안 자기장에는 영향을 주지 않는다.",
+   "나침반 자리의 지구 자기장은 축에 수직으로 0.03 mT라고 놓았다.",
+   "그래프의 이론 곡선과 가상 측정값에는 측정 잡음이 없다."
+  ],
+  "limits": [
+   "코일 권선의 두께를 무시했다. 실제 권선의 평균 반지름은 바깥 반지름보다 작으므로 중심 자기장이 이론보다 크게 나올 수 있다.",
+   "축에서 벗어난 위치의 자기장은 계산하지 않는다.",
+   "센서 x채널은 ±5 mT에서 잘린다고 단순하게 다룬다.",
+   "영점은 맞췄는지만 구분한다. 전류가 흐를 때 영점을 맞추면 생기는 오차는 흉내 내지 않는다.",
+   "코일 발열은 다루지 않는다."
+  ],
+  "unverified": [
+   "실제 장비의 겉모습과 조작부 배치 (3D 모양은 매뉴얼의 치수와 일반적인 장비를 참고했다)",
+   "실제 수업에서 잰 데이터와의 비교",
+   "센서 오프셋 15 cm와 측정 잡음 1.5% + 0.03 mT/A 가정"
+  ]
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "spec": "labaccess/1",
+ "id": "rlc-dev-sample",
+ "version": "1.0.0",
+ "title": "RLC 회로 공명 실험",
+ "field": "전기전자·물리",
+ "modelType": "formula",
+ "summary": "함수발생기와 오실로스코프로 직렬 RLC 회로의 공명주파수와 대역폭을 구합니다.",
+ "generator": "Claude (플랫폼 개발용 견본)",
+ "devSample": true,
+ "notice": "특정 수업의 매뉴얼을 옮긴 것이 아닌 일반 교육용 실험입니다. ChatGPT Edu가 생성한 패키지가 아닙니다."
+}

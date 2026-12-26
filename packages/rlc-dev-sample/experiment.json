@@ -1,0 +1,515 @@
+{
+ "objectives": [
+  {
+   "id": "o1",
+   "text": "공명주파수 f₀를 찾는다.",
+   "source": "일반 교육용 RLC 이론 (수업 매뉴얼 아님)"
+  },
+  {
+   "id": "o2",
+   "text": "반전력점에서 대역폭과 Q를 구한다.",
+   "source": "일반 교육용 RLC 이론 (수업 매뉴얼 아님)"
+  },
+  {
+   "id": "o3",
+   "text": "반복 측정으로 결과의 불확도를 말할 수 있다.",
+   "source": "일반 교육용 RLC 이론 (수업 매뉴얼 아님)"
+  }
+ ],
+ "background": "직렬 RLC 회로에서는 인덕터와 커패시터의 리액턴스가 상쇄되는 주파수에서 전류가 가장 커집니다.",
+ "variables": [
+  {
+   "id": "fgOn",
+   "label": "함수발생기 전원",
+   "type": "toggle",
+   "default": true,
+   "group": "함수발생기"
+  },
+  {
+   "id": "freq",
+   "label": "주파수",
+   "unit": "Hz",
+   "type": "number",
+   "min": 100,
+   "max": 20000,
+   "step": 10,
+   "default": 2000,
+   "group": "함수발생기",
+   "scale": "log",
+   "validRange": [
+    100,
+    20000
+   ]
+  },
+  {
+   "id": "amp",
+   "label": "출력 진폭 (무부하 피크)",
+   "unit": "V",
+   "type": "number",
+   "min": 0.1,
+   "max": 5,
+   "step": 0.05,
+   "default": 1,
+   "group": "함수발생기"
+  },
+  {
+   "id": "scopeOn",
+   "label": "오실로스코프 전원",
+   "type": "toggle",
+   "default": true,
+   "group": "오실로스코프"
+  },
+  {
+   "id": "tdiv",
+   "label": "시간축",
+   "unit": "s/div",
+   "type": "choice",
+   "values": [
+    {
+     "value": 1e-05,
+     "label": "10 µs"
+    },
+    {
+     "value": 2e-05,
+     "label": "20 µs"
+    },
+    {
+     "value": 5e-05,
+     "label": "50 µs"
+    },
+    {
+     "value": 0.0001,
+     "label": "100 µs"
+    },
+    {
+     "value": 0.0002,
+     "label": "200 µs"
+    },
+    {
+     "value": 0.0005,
+     "label": "500 µs"
+    },
+    {
+     "value": 0.001,
+     "label": "1 ms"
+    }
+   ],
+   "default": 0.0001,
+   "group": "오실로스코프"
+  },
+  {
+   "id": "ch1On",
+   "label": "CH1 표시",
+   "type": "toggle",
+   "default": true,
+   "group": "오실로스코프"
+  },
+  {
+   "id": "vdiv1",
+   "label": "CH1 전압축",
+   "unit": "V/div",
+   "type": "choice",
+   "values": [
+    {
+     "value": 0.05,
+     "label": "50 mV"
+    },
+    {
+     "value": 0.1,
+     "label": "100 mV"
+    },
+    {
+     "value": 0.2,
+     "label": "200 mV"
+    },
+    {
+     "value": 0.5,
+     "label": "500 mV"
+    },
+    {
+     "value": 1,
+     "label": "1 V"
+    },
+    {
+     "value": 2,
+     "label": "2 V"
+    },
+    {
+     "value": 5,
+     "label": "5 V"
+    }
+   ],
+   "default": 0.5,
+   "group": "오실로스코프"
+  },
+  {
+   "id": "ch2On",
+   "label": "CH2 표시",
+   "type": "toggle",
+   "default": true,
+   "group": "오실로스코프"
+  },
+  {
+   "id": "vdiv2",
+   "label": "CH2 전압축",
+   "unit": "V/div",
+   "type": "choice",
+   "values": [
+    {
+     "value": 0.05,
+     "label": "50 mV"
+    },
+    {
+     "value": 0.1,
+     "label": "100 mV"
+    },
+    {
+     "value": 0.2,
+     "label": "200 mV"
+    },
+    {
+     "value": 0.5,
+     "label": "500 mV"
+    },
+    {
+     "value": 1,
+     "label": "1 V"
+    },
+    {
+     "value": 2,
+     "label": "2 V"
+    },
+    {
+     "value": 5,
+     "label": "5 V"
+    }
+   ],
+   "default": 0.5,
+   "group": "오실로스코프"
+  },
+  {
+   "id": "trig",
+   "label": "트리거 레벨 (CH1)",
+   "unit": "V",
+   "type": "number",
+   "min": -5,
+   "max": 5,
+   "step": 0.05,
+   "default": 0,
+   "group": "오실로스코프"
+  },
+  {
+   "id": "R",
+   "label": "저항 R",
+   "unit": "Ω",
+   "type": "choice",
+   "values": [
+    {
+     "value": 47,
+     "label": "47 Ω"
+    },
+    {
+     "value": 100,
+     "label": "100 Ω"
+    },
+    {
+     "value": 200,
+     "label": "200 Ω"
+    },
+    {
+     "value": 470,
+     "label": "470 Ω"
+    }
+   ],
+   "default": 100,
+   "group": "회로 부품"
+  },
+  {
+   "id": "L",
+   "label": "인덕턴스 L",
+   "unit": "H",
+   "type": "choice",
+   "values": [
+    {
+     "value": 0.0047,
+     "label": "4.7 mH"
+    },
+    {
+     "value": 0.01,
+     "label": "10 mH"
+    },
+    {
+     "value": 0.022,
+     "label": "22 mH"
+    }
+   ],
+   "default": 0.01,
+   "group": "회로 부품"
+  },
+  {
+   "id": "C",
+   "label": "커패시턴스 C",
+   "unit": "F",
+   "type": "choice",
+   "values": [
+    {
+     "value": 4.7e-08,
+     "label": "47 nF"
+    },
+    {
+     "value": 1e-07,
+     "label": "100 nF"
+    },
+    {
+     "value": 2.2e-07,
+     "label": "220 nF"
+    }
+   ],
+   "default": 1e-07,
+   "group": "회로 부품"
+  },
+  {
+   "id": "rL",
+   "label": "인덕터 내부 저항",
+   "unit": "Ω",
+   "type": "number",
+   "min": 0,
+   "max": 60,
+   "step": 1,
+   "default": 0,
+   "group": "모델 조건"
+  },
+  {
+   "id": "Rs",
+   "label": "함수발생기 출력 저항",
+   "unit": "Ω",
+   "type": "number",
+   "min": 1,
+   "max": 600,
+   "step": 1,
+   "default": 50,
+   "group": "모델 조건"
+  }
+ ],
+ "outputs": [
+  {
+   "id": "vin",
+   "label": "입력 전압 (CH1 피크)",
+   "unit": "V"
+  },
+  {
+   "id": "vr",
+   "label": "저항 전압 (CH2 피크)",
+   "unit": "V"
+  },
+  {
+   "id": "gain",
+   "label": "이득 CH2/CH1"
+  },
+  {
+   "id": "phase",
+   "label": "위상 CH2−CH1",
+   "unit": "°"
+  },
+  {
+   "id": "triggered",
+   "label": "트리거"
+  },
+  {
+   "id": "clipped",
+   "label": "화면 밖으로 잘림"
+  },
+  {
+   "id": "grounded",
+   "label": "공통 접지"
+  }
+ ],
+ "clock": {
+  "runWhen": "scopeOn && fgOn && vin > 0.000001 && !triggered",
+  "resetOn": []
+ },
+ "procedure": [
+  {
+   "id": "p1",
+   "text": "저항, 인덕터, 커패시터를 직렬로 놓는다. 저항은 접지 쪽에 둔다.",
+   "source": "일반 교육용 RLC 이론 (수업 매뉴얼 아님)"
+  },
+  {
+   "id": "p2",
+   "text": "함수발생기 출력을 회로 양 끝에 연결한다.",
+   "source": "일반 교육용 RLC 이론 (수업 매뉴얼 아님)"
+  },
+  {
+   "id": "p3",
+   "text": "CH1은 회로 입력에, CH2는 저항 위쪽에, 접지는 공통으로 연결한다.",
+   "source": "일반 교육용 RLC 이론 (수업 매뉴얼 아님)"
+  },
+  {
+   "id": "p4",
+   "text": "1~10 kHz에서 주파수를 바꾸며 CH1과 CH2의 피크 전압을 기록한다. 조건마다 3회 잰다.",
+   "source": "일반 교육용 RLC 이론 (수업 매뉴얼 아님)"
+  },
+  {
+   "id": "p5",
+   "text": "공명점과 반전력점 근처는 간격을 좁혀 더 잰다.",
+   "source": "일반 교육용 RLC 이론 (수업 매뉴얼 아님)"
+  },
+  {
+   "id": "p6",
+   "text": "실험실을 나가기 전에 Exit Check로 데이터가 충분한지 확인한다.",
+   "source": "일반 교육용 RLC 이론 (수업 매뉴얼 아님)"
+  }
+ ],
+ "columns": [
+  {
+   "id": "freq",
+   "label": "주파수",
+   "unit": "Hz",
+   "role": "condition",
+   "altUnits": {
+    "kHz": 1000,
+    "MHz": 1000000.0
+   },
+   "range": [
+    1000,
+    10000
+   ],
+   "required": true,
+   "record": "freq"
+  },
+  {
+   "id": "trial",
+   "label": "회차",
+   "role": "trial"
+  },
+  {
+   "id": "vin",
+   "label": "입력 전압",
+   "unit": "V",
+   "role": "measured",
+   "altUnits": {
+    "mV": 0.001
+   },
+   "required": true,
+   "record": "vin"
+  },
+  {
+   "id": "vr",
+   "label": "저항 전압",
+   "unit": "V",
+   "role": "measured",
+   "altUnits": {
+    "mV": 0.001
+   },
+   "required": true,
+   "record": "vr"
+  }
+ ],
+ "derived": [
+  {
+   "id": "gain",
+   "label": "이득",
+   "expr": "vr/vin"
+  }
+ ],
+ "plot": {
+  "x": "freq",
+  "y": "gain",
+  "xScale": "log"
+ },
+ "analysis": {
+  "x": "freq",
+  "y": "gain",
+  "parameters": [
+   {
+    "id": "f0",
+    "label": "공명주파수",
+    "unit": "Hz",
+    "init": 5032.92,
+    "min": 1000,
+    "max": 10000,
+    "priorRel": 0.1
+   },
+   {
+    "id": "Q",
+    "label": "Q",
+    "init": 3.1623,
+    "min": 0.3,
+    "max": 30,
+    "priorRel": 0.3
+   },
+   {
+    "id": "A",
+    "label": "최대 이득",
+    "init": 0.98,
+    "min": 0.2,
+    "max": 1.1,
+    "priorRel": 0.1
+   }
+  ],
+  "targets": [
+   {
+    "id": "f0",
+    "label": "공명주파수",
+    "unit": "Hz",
+    "relSE": 0.005,
+    "goal": "o1"
+   },
+   {
+    "id": "bw",
+    "label": "대역폭",
+    "unit": "Hz",
+    "relSE": 0.03,
+    "goal": "o2"
+   }
+  ],
+  "relNoise": 0.02,
+  "absNoise": 0.002,
+  "candidates": {
+   "min": 1000,
+   "max": 10000,
+   "count": 120,
+   "scale": "log",
+   "round": 50
+  }
+ },
+ "model": {
+  "formulas": [
+   {
+    "text": "Z = R + r_L + j(2πfL − 1/(2πfC))"
+   },
+   {
+    "text": "이득 = V_R / V_in = R / |Z|",
+    "note": "V_in은 CH1에서 잰 값"
+   },
+   {
+    "text": "f₀ = 1 / (2π√(LC))"
+   },
+   {
+    "text": "대역폭 = (R + r_L) / (2πL),  Q = f₀ / 대역폭",
+    "note": "V_in을 기준으로 한 값이므로 함수발생기 출력 저항은 들어가지 않는다"
+   },
+   {
+    "text": "이득(f) = A / √(1 + Q²(f/f₀ − f₀/f)²)",
+    "note": "실측 데이터에서 f₀, Q, A를 추정할 때 쓰는 식"
+   }
+  ],
+  "assumptions": [
+   "부품은 선형이고 값은 표시값과 같다.",
+   "정상 상태의 사인파만 다룬다.",
+   "전압은 피크값이다. RMS는 피크값을 √2로 나눈 값이다.",
+   "오실로스코프 입력은 1 MΩ이고 입력 용량은 무시한다.",
+   "측정 잡음은 이득의 2%로 가정해 추가 측정을 추천한다."
+  ],
+  "limits": [
+   "1~10 kHz 밖에서는 부품의 기생 성분을 확인하지 않았다.",
+   "인덕터 코어 손실, 전선과 브레드보드의 기생 용량은 넣지 않았다.",
+   "과도 응답은 다루지 않는다."
+  ],
+  "unverified": [
+   "특정 제조사 장비의 외형과 메뉴 구조",
+   "실제 수업 매뉴얼과의 일치 여부",
+   "실제 부품으로 잰 데이터와의 비교"
+  ]
+ }
+}

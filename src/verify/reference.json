@@ -1,0 +1,474 @@
+{
+ "note": "자기장은 권선을 작은 조각으로 나눠 비오-사바르 법칙을 직접 더한 값, RLC는 이상적인 직렬 회로의 임피던스 식으로 계산한 값입니다. 둘 다 사이트의 계산 코드와 따로 작성한 파이썬 코드에서 나왔습니다. 실제 실험값과의 비교는 아닙니다.",
+ "cases": [
+  {
+   "pkg": "magnetic-field",
+   "run": "solenoid",
+   "name": "솔레노이드 3 cm",
+   "state": {
+    "pos": 3,
+    "iset": 0.5,
+    "panel": 0
+   },
+   "expect": {
+    "bx": 0.04637
+   }
+  },
+  {
+   "pkg": "magnetic-field",
+   "run": "solenoid",
+   "name": "솔레노이드 6 cm",
+   "state": {
+    "pos": 6,
+    "iset": 0.5,
+    "panel": 0
+   },
+   "expect": {
+    "bx": 0.163743
+   }
+  },
+  {
+   "pkg": "magnetic-field",
+   "run": "solenoid",
+   "name": "솔레노이드 9 cm",
+   "state": {
+    "pos": 9,
+    "iset": 0.5,
+    "panel": 0
+   },
+   "expect": {
+    "bx": 1.400178
+   }
+  },
+  {
+   "pkg": "magnetic-field",
+   "run": "solenoid",
+   "name": "솔레노이드 9.5 cm",
+   "state": {
+    "pos": 9.5,
+    "iset": 0.5,
+    "panel": 0
+   },
+   "expect": {
+    "bx": 1.93404
+   }
+  },
+  {
+   "pkg": "magnetic-field",
+   "run": "solenoid",
+   "name": "솔레노이드 12 cm",
+   "state": {
+    "pos": 12,
+    "iset": 0.5,
+    "panel": 0
+   },
+   "expect": {
+    "bx": 3.201099
+   }
+  },
+  {
+   "pkg": "magnetic-field",
+   "run": "solenoid",
+   "name": "솔레노이드 15 cm",
+   "state": {
+    "pos": 15,
+    "iset": 0.5,
+    "panel": 0
+   },
+   "expect": {
+    "bx": 3.343078
+   }
+  },
+  {
+   "pkg": "magnetic-field",
+   "run": "coil",
+   "name": "원형 코일 7 cm",
+   "state": {
+    "pos": 7,
+    "iset": 1,
+    "panel": 0
+   },
+   "expect": {
+    "bx": 0.452299
+   }
+  },
+  {
+   "pkg": "magnetic-field",
+   "run": "coil",
+   "name": "원형 코일 10 cm",
+   "state": {
+    "pos": 10,
+    "iset": 1,
+    "panel": 0
+   },
+   "expect": {
+    "bx": 0.983468
+   }
+  },
+  {
+   "pkg": "magnetic-field",
+   "run": "coil",
+   "name": "원형 코일 12 cm",
+   "state": {
+    "pos": 12,
+    "iset": 1,
+    "panel": 0
+   },
+   "expect": {
+    "bx": 1.604108
+   }
+  },
+  {
+   "pkg": "magnetic-field",
+   "run": "coil",
+   "name": "원형 코일 13.5 cm",
+   "state": {
+    "pos": 13.5,
+    "iset": 1,
+    "panel": 0
+   },
+   "expect": {
+    "bx": 2.09365
+   }
+  },
+  {
+   "pkg": "magnetic-field",
+   "run": "coil",
+   "name": "원형 코일 15 cm",
+   "state": {
+    "pos": 15,
+    "iset": 1,
+    "panel": 0
+   },
+   "expect": {
+    "bx": 2.314858
+   }
+  },
+  {
+   "pkg": "magnetic-field",
+   "run": "helmholtz",
+   "name": "헬름홀츠 7 cm",
+   "state": {
+    "pos": 7,
+    "iset": 1,
+    "panel": 0
+   },
+   "expect": {
+    "bx": 0.583513
+   }
+  },
+  {
+   "pkg": "magnetic-field",
+   "run": "opposed",
+   "name": "반대 방향 7 cm",
+   "state": {
+    "pos": 7,
+    "iset": 1,
+    "panel": 0
+   },
+   "expect": {
+    "bx": 0.321084
+   }
+  },
+  {
+   "pkg": "magnetic-field",
+   "run": "helmholtz",
+   "name": "헬름홀츠 12 cm",
+   "state": {
+    "pos": 12,
+    "iset": 1,
+    "panel": 0
+   },
+   "expect": {
+    "bx": 1.985111
+   }
+  },
+  {
+   "pkg": "magnetic-field",
+   "run": "opposed",
+   "name": "반대 방향 12 cm",
+   "state": {
+    "pos": 12,
+    "iset": 1,
+    "panel": 0
+   },
+   "expect": {
+    "bx": 1.223105
+   }
+  },
+  {
+   "pkg": "magnetic-field",
+   "run": "helmholtz",
+   "name": "헬름홀츠 15 cm",
+   "state": {
+    "pos": 15,
+    "iset": 1,
+    "panel": 0
+   },
+   "expect": {
+    "bx": 3.133284
+   }
+  },
+  {
+   "pkg": "magnetic-field",
+   "run": "opposed",
+   "name": "반대 방향 15 cm",
+   "state": {
+    "pos": 15,
+    "iset": 1,
+    "panel": 0
+   },
+   "expect": {
+    "bx": 1.496432
+   }
+  },
+  {
+   "pkg": "magnetic-field",
+   "run": "helmholtz",
+   "name": "헬름홀츠 17.8 cm",
+   "state": {
+    "pos": 17.8,
+    "iset": 1,
+    "panel": 0
+   },
+   "expect": {
+    "bx": 3.312755
+   }
+  },
+  {
+   "pkg": "magnetic-field",
+   "run": "opposed",
+   "name": "반대 방향 17.8 cm",
+   "state": {
+    "pos": 17.8,
+    "iset": 1,
+    "panel": 0
+   },
+   "expect": {
+    "bx": 0.034868
+   }
+  },
+  {
+   "pkg": "magnetic-field",
+   "run": "helmholtz",
+   "name": "헬름홀츠 21 cm",
+   "state": {
+    "pos": 21,
+    "iset": 1,
+    "panel": 0
+   },
+   "expect": {
+    "bx": 3.061597
+   }
+  },
+  {
+   "pkg": "magnetic-field",
+   "run": "opposed",
+   "name": "반대 방향 21 cm",
+   "state": {
+    "pos": 21,
+    "iset": 1,
+    "panel": 0
+   },
+   "expect": {
+    "bx": -1.548948
+   }
+  },
+  {
+   "pkg": "rlc-dev-sample",
+   "name": "RLC 100 Hz",
+   "state": {
+    "freq": 100,
+    "R": 100,
+    "L": 0.01,
+    "C": 1e-07,
+    "rL": 0
+   },
+   "expect": {
+    "gain": 0.006286
+   }
+  },
+  {
+   "pkg": "rlc-dev-sample",
+   "name": "RLC 300 Hz",
+   "state": {
+    "freq": 300,
+    "R": 100,
+    "L": 0.01,
+    "C": 1e-07,
+    "rL": 0
+   },
+   "expect": {
+    "gain": 0.018913
+   }
+  },
+  {
+   "pkg": "rlc-dev-sample",
+   "name": "RLC 1000 Hz",
+   "state": {
+    "freq": 1000,
+    "R": 100,
+    "L": 0.01,
+    "C": 1e-07,
+    "rL": 0
+   },
+   "expect": {
+    "gain": 0.065275
+   }
+  },
+  {
+   "pkg": "rlc-dev-sample",
+   "name": "RLC 2000 Hz",
+   "state": {
+    "freq": 2000,
+    "R": 100,
+    "L": 0.01,
+    "C": 1e-07,
+    "rL": 0
+   },
+   "expect": {
+    "gain": 0.147595
+   }
+  },
+  {
+   "pkg": "rlc-dev-sample",
+   "name": "RLC 3000 Hz",
+   "state": {
+    "freq": 3000,
+    "R": 100,
+    "L": 0.01,
+    "C": 1e-07,
+    "rL": 0
+   },
+   "expect": {
+    "gain": 0.280631
+   }
+  },
+  {
+   "pkg": "rlc-dev-sample",
+   "name": "RLC 4000 Hz",
+   "state": {
+    "freq": 4000,
+    "R": 100,
+    "L": 0.01,
+    "C": 1e-07,
+    "rL": 0
+   },
+   "expect": {
+    "gain": 0.563617
+   }
+  },
+  {
+   "pkg": "rlc-dev-sample",
+   "name": "RLC 4500 Hz",
+   "state": {
+    "freq": 4500,
+    "R": 100,
+    "L": 0.01,
+    "C": 1e-07,
+    "rL": 0
+   },
+   "expect": {
+    "gain": 0.815636
+   }
+  },
+  {
+   "pkg": "rlc-dev-sample",
+   "name": "RLC 5000 Hz",
+   "state": {
+    "freq": 5000,
+    "R": 100,
+    "L": 0.01,
+    "C": 1e-07,
+    "rL": 0
+   },
+   "expect": {
+    "gain": 0.99914
+   }
+  },
+  {
+   "pkg": "rlc-dev-sample",
+   "name": "RLC 5500 Hz",
+   "state": {
+    "freq": 5500,
+    "R": 100,
+    "L": 0.01,
+    "C": 1e-07,
+    "rL": 0
+   },
+   "expect": {
+    "gain": 0.871752
+   }
+  },
+  {
+   "pkg": "rlc-dev-sample",
+   "name": "RLC 6000 Hz",
+   "state": {
+    "freq": 6000,
+    "R": 100,
+    "L": 0.01,
+    "C": 1e-07,
+    "rL": 0
+   },
+   "expect": {
+    "gain": 0.6669
+   }
+  },
+  {
+   "pkg": "rlc-dev-sample",
+   "name": "RLC 7000 Hz",
+   "state": {
+    "freq": 7000,
+    "R": 100,
+    "L": 0.01,
+    "C": 1e-07,
+    "rL": 0
+   },
+   "expect": {
+    "gain": 0.425865
+   }
+  },
+  {
+   "pkg": "rlc-dev-sample",
+   "name": "RLC 10000 Hz",
+   "state": {
+    "freq": 10000,
+    "R": 100,
+    "L": 0.01,
+    "C": 1e-07,
+    "rL": 0
+   },
+   "expect": {
+    "gain": 0.208463
+   }
+  },
+  {
+   "pkg": "rlc-dev-sample",
+   "name": "RLC 15000 Hz",
+   "state": {
+    "freq": 15000,
+    "R": 100,
+    "L": 0.01,
+    "C": 1e-07,
+    "rL": 0
+   },
+   "expect": {
+    "gain": 0.118718
+   }
+  },
+  {
+   "pkg": "rlc-dev-sample",
+   "name": "RLC 20000 Hz",
+   "state": {
+    "freq": 20000,
+    "R": 100,
+    "L": 0.01,
+    "C": 1e-07,
+    "rL": 0
+   },
+   "expect": {
+    "gain": 0.084653
+   }
+  }
+ ]
+}

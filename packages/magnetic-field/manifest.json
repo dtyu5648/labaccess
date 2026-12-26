@@ -1,0 +1,11 @@
+{
+ "spec": "labaccess/1",
+ "id": "magnetic-field",
+ "version": "1.0.0",
+ "title": "전류가 만드는 자기장",
+ "field": "물리",
+ "modelType": "formula",
+ "summary": "솔레노이드, 원형 코일, 헬름홀츠 코일의 축 위 자기장을 센서로 훑어 재고 이론값과 비교합니다.",
+ "generator": "Claude (대표 실험, 매뉴얼을 읽고 직접 작성)",
+ "notice": "수업 매뉴얼을 근거로 Claude가 만든 패키지입니다. ChatGPT Edu가 생성한 패키지가 아닙니다. 매뉴얼 원문과 그림은 넣지 않았습니다."
+}

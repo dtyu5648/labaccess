@@ -1,0 +1,33 @@
+import { expect, test } from 'vitest';
+import { derive, guessMapping, mapRows, parseCSV, csv } from '../src/core/data';
+import { evaluate } from '../src/core/expr';
+import { exitCheck, screen } from '../src/core/exit';
+import { parsePkg, readZip, writeZip } from '../src/core/pkg';
+import type { Row, Rule } from '../src/core/types';
+import { load } from './helpers';
+
+test('식 해석기는 정해 둔 문법만 받는다', () => {
+  expect(evaluate('2^3 + 4*(1-3)', {})).toBe(0); expect(evaluate("on && placed('s') == 'R'", { on: true }, { placed: () => 'R' })).toBe(true);
+  for (const s of ['constructor', 'a.b.c', 'alert(1)', 'a = 1', '`x`', '[1]', "'a'.length"]) expect(() => evaluate(s, {})).toThrow();
+});
+test('CSV의 단위를 바꾸고 원본 줄을 남긴다', () => {
+  const x = load('magnetic-field').experiment, t = parseCSV('\ufeff"홀더 위치 (mm)",전류 (mA),자기장 (G)\r\n"30",490,1.2\r\n35,,"1,234.5"\n');
+  const { rows } = mapRows(t.slice(1), x.columns, guessMapping(t[0], x.columns));
+  expect(rows[0].values).toMatchObject({ pos: 3, amp: 0.49, bx: 0.12 }); expect(rows[1].values.amp).toBeNull(); expect(rows[1].values.bx).toBe(123.45); expect(rows[0].raw).toBe('30,490,1.2'); expect(derive(x, rows[1]).bpi).toBeNull();
+});
+test('내보낸 CSV에서 수식이 실행되지 않는다', () => { expect(csv([['=1+1', '+a', '-3', '@x']])).toBe("\uFEFF'=1+1,'+a,-3,'@x"); });
+test('데이터가 없거나 적으면 단정하지 않는다', () => {
+  const p = load('magnetic-field'), rules = p.validation.rules.filter(r => !r.runs || r.runs.includes('solenoid')), x = { ...p.experiment, analysis: p.experiment.runs![0].analysis };
+  const none = exitCheck(x, rules, [], null, { x0: 15, S: 1 }); expect(none.findings.filter(f => f.status === 'ok')).toEqual([]);
+  const one: Row[] = [{ id: 'a', raw: '', values: { pos: 9, trial: 1, amp: 0.5, bx: 1.3 } }]; expect(exitCheck(x, rules, one, null, { x0: 15, S: 1 }).findings.find(f => f.type === 'outlier')!.status).toBe('unknown');
+});
+test('걸린 값은 추정에서만 빠지고 데이터에는 남는다', () => {
+  const p = load('magnetic-field'), rows: Row[] = [{ id: 'a', raw: '', values: { pos: 9, trial: 1, amp: 0.5, bx: 5 } }], x = { ...p.experiment, analysis: p.experiment.runs![0].analysis }, r = screen(x, p.validation.rules as Rule[], rows); expect(Object.keys(r.excluded)).toEqual(['a']); expect(r.points).toEqual([]); expect(rows[0].values.bx).toBe(5);
+});
+test('모든 기본 패키지가 검사를 통과하고 ZIP으로 오간다', async () => {
+  for (const id of ['magnetic-field', 'rlc-dev-sample', 'cooling-spec-example']) { const p = load(id), back = parsePkg(await readZip(writeZip(p.files)), 'imported'); expect(back.issues, id).toEqual([]); expect(back.pkg!.manifest).toEqual(p.manifest); }
+});
+test('조건 열이 없는 패키지를 거부한다', () => {
+  const p = load('cooling-spec-example'), x = JSON.parse(new TextDecoder().decode(p.files['experiment.json'])); x.columns.forEach((c: any) => (c.role = 'measured'));
+  const r = parsePkg({ ...p.files, 'experiment.json': new TextEncoder().encode(JSON.stringify(x)) }, 'imported'); expect(r.pkg).toBeUndefined(); expect(r.issues.some(i => i.message.includes('condition'))).toBe(true);
+});

@@ -1,0 +1,67 @@
+{
+ "controls": [
+  {
+   "part": "meter.go",
+   "variable": "run",
+   "gesture": "press"
+  },
+  {
+   "part": "meter.ti",
+   "variable": "Ti",
+   "gesture": "knob"
+  }
+ ],
+ "terminals": [],
+ "start": "open",
+ "presets": [
+  {
+   "id": "open",
+   "label": "뚜껑 없이",
+   "state": {
+    "run": false
+   },
+   "wires": [],
+   "placements": {}
+  },
+  {
+   "id": "lid",
+   "label": "뚜껑 덮기",
+   "state": {
+    "run": false
+   },
+   "wires": [],
+   "placements": {
+    "top": "LID"
+   }
+  }
+ ],
+ "guide": [
+  {
+   "id": "g1",
+   "text": "측정을 시작하세요.",
+   "hint": "온도계의 초록 버튼을 누르세요.",
+   "done": "run",
+   "view": "meter"
+  },
+  {
+   "id": "g2",
+   "text": "5분 넘게 지켜보며 값을 3개 이상 기록하세요.",
+   "done": "time > 5 && recorded() >= 3",
+   "view": "all"
+  },
+  {
+   "id": "g3",
+   "text": "뚜껑을 덮고 다시 재면 어떻게 달라지나요?",
+   "hint": "뚜껑을 누른 다음 비커 위의 자리를 누르세요.",
+   "done": "placed('top') == 'LID' && run",
+   "view": "all"
+  }
+ ],
+ "feedback": [
+  {
+   "when": "run && temp - Tenv < 2",
+   "level": "info",
+   "text": "실내 온도에 거의 가까워졌습니다. 더 재도 시간 상수에 대한 정보는 조금만 늘어납니다."
+  }
+ ]
+}
