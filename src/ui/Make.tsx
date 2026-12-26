@@ -7,7 +7,7 @@ import { builtins } from '../core/library';
 import { writeZip } from '../core/pkg';
 import { download } from '../core/data';
 
-const ask = 'LabAccess 스킬로 이 매뉴얼의 실험 패키지를 만들어 줘. 분석표부터 보여 줘.';
+const ask = 'LabAccess 스킬로 이 매뉴얼의 실험 패키지를 ZIP까지 한 번에 만들어 줘. 중간 확인은 필요 없어.';
 
 export function Make() {
   const [ok, setOk] = useState('');
@@ -18,9 +18,8 @@ export function Make() {
         <div className="btns"><button className="btn primary" onClick={() => { const ex = builtins().find(p => p.manifest.id === 'cooling-spec-example')!; download('labaccess-kit.zip', writeZip({ 'SKILL.md': strToU8(skill), 'references/SPEC.md': strToU8(spec), ...Object.fromEntries(Object.entries(ex.files).map(([k, v]) => [`references/example/${k}`, v])) }) as BlobPart, 'application/zip'); }}>LabAccess 스킬 내려받기</button><button className="btn" onClick={() => download('SPEC.md', spec, 'text/markdown')}>규격 문서만</button></div></li>
       <li><h2>매뉴얼만 첨부합니다</h2><p>새 대화에 실험 매뉴얼을 첨부하고 아래 한 줄을 보내세요.</p><p><code>{ask}</code></p><button className="btn primary" onClick={() => copy('a', ask)}>{ok === 'a' ? '복사했습니다' : '한 줄 복사'}</button>
         <details><summary>스킬 추가 단추가 없을 때</summary><p>학교 설정에 따라 스킬을 올리지 못할 수 있습니다. 그때는 매뉴얼과 위 파일을 함께 첨부하고 아래 지시문을 붙여 넣으세요.</p><button className="btn" onClick={() => copy('p', prompt)}>{ok === 'p' ? '복사했습니다' : '생성 지시문 복사'}</button><pre className="code">{prompt}</pre></details></li>
-      <li><h2>ChatGPT의 분석표를 매뉴얼과 대조합니다</h2><p>ChatGPT는 코드를 쓰기 전에 실험 목적, 변수, 장비, 점검 규칙을 근거 위치와 함께 보여 줍니다. 틀린 곳이 있으면 이때 고치세요.</p></li>
       <li><h2>ZIP을 가져옵니다</h2><p><a href="#/">실험 목록</a>에서 ZIP을 고르면 구조를 먼저 검사합니다. 문제가 나오면 복사해서 ChatGPT에 다시 보내세요.</p></li>
-      <li><h2>계산을 확인합니다</h2><p>실험의 ‘모델과 근거’에서 시험을 실행하고, 매뉴얼의 예제나 손계산과 한 번 더 비교하세요.</p></li>
+      <li><h2>계산을 확인합니다</h2><p>수업에서 나눠 주기 전에는 ChatGPT가 마지막에 적은 ‘매뉴얼과 대조할 곳’을 한 번 확인하세요. 실험의 ‘모델과 근거’에서 시험을 실행하고, 매뉴얼의 예제나 손계산과 한 번 더 비교하세요.</p></li>
     </ol>
     <h2>공유하는 방법</h2><p>가져온 실험은 이 브라우저에서만 보입니다. 다른 사람에게는 실험 목록의 ‘ZIP 내보내기’로 파일을 보내세요. 매뉴얼의 그림이나 문장을 그대로 넣은 패키지는 저작권을 확인한 뒤 공유하세요.</p></div>;
 }
