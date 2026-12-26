@@ -47,3 +47,8 @@ test('단위를 잘못 적은 줄 때문에 다시 재라고 하지 않는다', 
   const s = (l: ReturnType<typeof run>, t: string) => l.find(f => f.type === t)!.status;
   expect(s(run(1), 'spacing')).toBe('ok'); expect(s(run(10), 'range')).toBe('error'); expect(s(run(10), 'spacing')).toBe('unknown'); expect(s(run(10, 4), 'spacing')).toBe('missing');
 });
+test('규격 문서의 experiment.json 예제가 실제 검사를 통과한다', async () => {
+  const { readFileSync } = await import('node:fs'), blocks = [...readFileSync('docs/SPEC.md', 'utf8').matchAll(/```json\n([\s\S]*?)```/g)].map(m => m[1]), x = JSON.parse(blocks.find(b => b.includes('"objectives"'))!), w = JSON.parse(`{${blocks.find(b => b.trimStart().startsWith('"whatIf"'))}}`);
+  Object.assign(x, w); const p = load('cooling-spec-example'), r = parsePkg({ ...p.files, 'experiment.json': new TextEncoder().encode(JSON.stringify(x)), 'manual_check.json': new TextEncoder().encode(blocks.find(b => b.includes('"checked"'))!) }, 'imported');
+  expect(r.issues.filter(i => i.level === 'error' && ['experiment.json', 'manual_check.json'].includes(i.file))).toEqual([]);
+});

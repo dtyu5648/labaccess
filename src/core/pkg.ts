@@ -165,7 +165,7 @@ export function parsePkg(files: Record<string, Uint8Array>, origin: Pkg['origin'
     if (!cols.some(c => c.role === 'condition' && inRun(c.id, r.id))) x.E(`runs.${r.id}`, 'role이 condition인 열이 하나 이상 필요합니다.');
   }
   const anaIds = new Set(['estimate']);
-  if (X.analyses !== undefined) { const l = x.arr(X, 'analyses', 1); x.uniq(l, 'analyses').forEach(k => anaIds.add(k)); l.forEach((a, i) => {
+  if (X.analyses !== undefined) { const l = x.arr(X, 'analyses'); x.uniq(l, 'analyses').forEach(k => anaIds.add(k)); l.forEach((a, i) => {
     const p = `analyses[${i}].`; x.str(a, 'label', p); if (a.goal !== undefined && !goals.has(a.goal)) x.E(`${p}goal`, `objectives에 없는 목표입니다: ${a.goal}`);
     if (a.id === 'estimate') x.E(`${p}id`, 'estimate는 사이트가 쓰는 이름입니다. 매개변수 추정은 analysis에서 자동으로 만듭니다.');
     if (!Array.isArray(a.needs) || !a.needs.length || a.needs.some((c: any) => !derivedIds.has(c))) x.E(`${p}needs`, 'columns 또는 derived의 이름 배열이어야 합니다.');
@@ -173,7 +173,7 @@ export function parsePkg(files: Record<string, Uint8Array>, origin: Pkg['origin'
     (a.runs ?? []).forEach?.((k: string) => { if (!runIds.has(k)) x.E(`${p}runs`, `runs에 없는 이름입니다: ${k}`); });
     for (const k of Array.isArray(a.runs) && a.runs.length ? a.runs : [...runIds]) for (const c of Array.isArray(a.needs) ? a.needs : []) if (!inRun(c, k)) x.E(`${p}needs`, `${c}는 세부 실험 ${k}의 열이 아닙니다.`);
   }); }
-  const labs = X.whatIf === undefined ? [] : x.arr(X, 'whatIf', 1), labIds = x.uniq(labs, 'whatIf');
+  const labs = X.whatIf === undefined ? [] : x.arr(X, 'whatIf'), labIds = x.uniq(labs, 'whatIf');
   labs.forEach((w, i) => {
     const p = `whatIf[${i}].`; x.str(w, 'label', p); x.str(w, 'question', p); const ins = x.arr(w, 'inputs', 1, p), inIds = x.uniq(ins, `${p}inputs`), outs = x.arr(w, 'results', 1, p), resIds = x.uniq(outs, `${p}results`);
     ins.forEach((q, k) => { const g = `${p}inputs[${k}].`; x.str(q, 'label', g); if (['min', 'max', 'step', 'manual'].map(n => x.num(q, n, g)).every(Boolean)) { if (!(q.min < q.max)) x.E(`${g}max`, 'min보다 커야 합니다.'); if (!(q.step > 0)) x.E(`${g}step`, '0보다 커야 합니다.'); if (!(q.manual >= q.min && q.manual <= q.max)) x.E(`${g}manual`, 'min과 max 사이여야 합니다.'); if (q.scale === 'log' && !(q.min > 0)) x.E(`${g}min`, '로그 눈금에서는 0보다 커야 합니다.'); }

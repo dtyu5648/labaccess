@@ -14,6 +14,7 @@
 | `test_cases.json` | ○ | 계산 시험 |
 | `sources.json` | ○ | 근거와 가정 |
 | `simulation.js` | ○ | 계산 코드 |
+| `manual_check.json` |  | 매뉴얼을 검산한 결과. 새로 만드는 패키지에는 꼭 넣습니다 |
 | `recommendation.js` |  | 추천을 바꾸는 코드 |
 | `README.md` |  | 설명 |
 | `assets/` |  | GLB·glTF 모델, 합성 예시 CSV |
@@ -50,7 +51,8 @@
   "columns": [
     { "id": "V", "label": "전압", "unit": "V", "role": "condition", "required": true, "record": "V", "altUnits": { "mV": 0.001 } },
     { "id": "trial", "label": "회차", "role": "trial" },
-    { "id": "I", "label": "전류", "unit": "A", "role": "measured", "required": true, "record": "I" }
+    { "id": "I", "label": "전류", "unit": "A", "role": "measured", "required": true, "record": "I", "physical": [0, null],
+      "recover": { "from": "data", "text": "전압과 저항을 적어 두었다면 V/R로 구할 수 있습니다.", "expr": "V/100" } }
   ],
   "derived": [{ "id": "Rm", "label": "저항", "unit": "Ω", "expr": "V/I" }],
   "plot": { "x": "V", "y": "I", "xScale": "linear" },
@@ -61,7 +63,10 @@
     "relNoise": 0.02, "absNoise": 0.0005,
     "candidates": { "min": 0.5, "max": 10, "count": 40, "scale": "linear", "round": 0.1 }
   },
-  "runs": [],
+  "analyses": [
+    { "id": "line", "label": "전류–전압 그래프 그리기", "goal": "o1", "needs": ["V", "I"], "conditions": { "column": "V", "count": 5 } },
+    { "id": "ohm", "label": "저항 구하기", "goal": "o1", "needs": ["Rm"], "rows": 3 }
+  ],
   "model": { "formulas": [{ "text": "I = V / R", "note": "선택" }], "assumptions": ["가정"], "limits": ["한계"], "unverified": ["확인하지 못한 점"] }
 }
 ```
@@ -73,7 +78,32 @@
 - `derived`: 열로 계산하는 값입니다. 앞에서 만든 derived도 쓸 수 있습니다. 0으로 나누거나 빈칸이 있어 계산할 수 없으면 플랫폼이 빈칸으로 보여 주므로 −1 같은 대체 숫자를 만들지 마세요. `runs`로 필요한 세부 실험에서만 보이게 할 수 있습니다.
 - `analysis`: 데이터에 모델을 맞추고 다음 측정을 고르는 데 씁니다. `y ≈ predict(x, 매개변수)`가 됩니다. 서로 구별할 수 없는 매개변수를 함께 넣지 마세요(예: 곱으로만 나타나는 두 값). `priorRel`은 설계값을 얼마나 믿는지를 상대 표준편차로 적은 것입니다. `relNoise`(상대)와 `absNoise`(y 단위)는 측정 잡음 가정입니다. `candidates`는 실제로 잴 수 있는 조건의 범위입니다. 모델이 없는 실험이면 `analysis`를 빼세요.
 - `targets`의 id는 매개변수 id이거나 `derive`가 돌려주는 값의 id입니다. `relSE`는 목표 상대 표준오차입니다.
+- `physical`(열): `[최소, 최대]`. 물리로 정해지는 한계만 적고 한쪽은 `null`이어도 됩니다. 벗어난 값은 ‘불가능한 값’이 됩니다. 예: 질량과 시간은 `[0, null]`. 계획한 측정 범위는 여기가 아니라 규칙의 `range`에 적습니다.
+- `recover`(열): 값이 빠졌을 때 다시 재지 않고 되살리는 방법. `from`은 `video`(찍어 둔 영상), `record`(장비나 다른 기록), `data`(표의 다른 값). `expr`에는 열의 id만 쓸 수 있으며, 플랫폼이 계산한 값을 보여 주고 학생이 확인해 적습니다. 정말 되살릴 수 있을 때만 적습니다.
+- `analyses`: 이 데이터로 하려는 분석의 목록. 어떤 측정이 빠지면 어떤 분석과 목표를 못 하는지 Exit Check가 이것으로 알려 줍니다. 보고서에 쓸 계산, 그래프, 결론을 3~8개로 나눕니다. `needs`는 필요한 열이나 `derived`의 id, `rows`는 필요한 줄 수, `conditions`는 서로 다른 조건의 수입니다. `runs`로 세부 실험을 좁힙니다. 매개변수 추정은 플랫폼이 `estimate`라는 이름으로 넣으므로 적지 않습니다.
 - `runs`: 매뉴얼 하나에 세부 실험이 여럿이면 `[{ "id": "coil", "label": "원형 코일", "preset": "coil", "state": {"iset": 1}, "analysis": {...}, "note": "짧은 조건" }]`로 나눕니다. 데이터와 점검이 따로 저장됩니다. `preset`은 interaction.json의 시작 상태 id입니다. 세부 실험마다 그래프 축이 다르면 `"plot": { "x": ..., "y": ... }`도 넣습니다. 열은 기본으로 모든 세부 실험이 함께 쓰며, 열의 `runs`로 좁힐 수 있습니다. 세부 실험마다 값이 다른 `choice` 변수는 세부 실험 단추가 정하므로 조작 화면에서 숨겨집니다. 하나뿐이면 `runs`를 빼세요.
+
+### What-if Lab
+
+`whatIf`는 실험을 마친 학생이 가설을 세우고 조건을 바꿔 보는 탐구입니다. 매뉴얼에 없는 조건도 계산할 물리 모델이 있을 때만 넣습니다. 모델이 없으면 빼세요. 이때 `analysis`가 있는 실험에서는 플랫폼이 그 곡선만 바꿔 보게 합니다.
+
+```json
+"whatIf": [{ "id": "heat", "label": "저항과 전압 바꾸기", "question": "전압을 두 배로 올리면 소비 전력도 두 배가 될까?", "runs": [],
+  "inputs": [{ "id": "V", "label": "전압", "unit": "V", "min": 0.5, "max": 40, "step": 0.5, "manual": 5, "valid": [0.5, 20], "note": "20 V를 넘으면 저항이 뜨거워져 식이 맞지 않는다" },
+             { "id": "R", "label": "저항", "unit": "Ω", "min": 10, "max": 1000, "step": 10, "manual": 100, "scale": "log" }],
+  "results": [{ "id": "I", "label": "전류", "unit": "A" }, { "id": "P", "label": "소비 전력", "unit": "W" }],
+  "curve": { "x": "전압", "y": "전류", "xUnit": "V", "yUnit": "A" },
+  "assumptions": ["저항이 온도에 따라 달라지지 않는다"], "limits": ["전원의 최대 전류를 따지지 않는다"],
+  "match": { "inputs": { "V": "V" }, "results": { "I": "I" } } }]
+```
+
+- `manual`은 매뉴얼의 조건입니다. ‘매뉴얼 실험 재현’은 이 값으로 계산합니다. 매뉴얼에 값이 없으면 `note`에 가정이라고 적습니다.
+- `min`·`max`는 고를 수 있는 범위, `valid`는 모델을 믿을 수 있는 범위입니다. `valid`를 벗어나면 플랫폼이 경고합니다. 모델이 완전히 깨지는 조건은 `min`·`max`로 막습니다.
+- `inputs`는 2~6개. 실험의 핵심 조건(질량, 처음 속력, 각도, 반발계수, 마찰 등)을 고릅니다. 서로 구별되지 않는 조건을 함께 넣지 않습니다.
+- `results`는 1~6개. 입력을 그대로 돌려주는 값은 넣지 않습니다.
+- `curve`는 선택입니다. 넣으면 `explore`가 곡선의 점을 돌려줘야 합니다.
+- `match`는 실측한 줄을 같은 조건의 모델과 견주는 식입니다. 왼쪽은 `inputs`와 `results`의 id, 오른쪽은 열과 `derived`로 쓴 식입니다(예: `"speed": "sqrt(u1x^2+u1y^2)"`). 단위가 다르면 식에서 바꿉니다.
+- 계산은 `simulation.js`의 `explore`가 합니다(6번). 계산 시험에 `whatIf` 시험도 넣습니다(8번).
 
 ### 식
 
@@ -167,19 +197,29 @@ LabAccess.define({
   },
   predict: (x, p, run) => x / p.R0,        // analysis가 있으면 필수. 숫자를 돌려준다
   derive: (p, run) => ({ G: 1 / p.R0 }),   // 선택: 매개변수로 만드는 목표값
+  // whatIf가 있으면 필수. values에는 inputs의 모든 값이 들어온다.
+  explore({ id, values: v, run }) {
+    const I = v.V / v.R;
+    return { results: { I, P: v.V * I },    // results의 id. 정할 수 없으면 null
+      curve: [{ x: 0, y: 0 }, { x: v.V, y: I }], // curve를 적었을 때만. 600점까지
+      note: '' };                           // 선택: 이 조건에서 알릴 점
+  },
 });
 ```
 
 - `state`는 변수 값, `wires`는 `[단자, 단자]` 배열, `placements`는 `{ slot id: 부품 id }`입니다.
 - 화면 `kind`: `digits`(value, unit, footer), `text`(lines), `wave`와 `plot`(divX, divY, traces: `[{color, label, y: [...]}]`, y는 가운데가 0인 눈금 칸 단위, badge, footer).
 - 배선이나 부품이 빠졌으면 실제처럼 0이나 null이 나와야 합니다. 정답처럼 보이는 값을 내보내지 마세요.
-- `compute`와 `predict`는 같은 물리식을 써야 합니다.
+- `compute`, `predict`, `explore`는 같은 물리식을 써야 합니다. 식을 함수 하나로 빼고 셋이 함께 부르세요.
+- `explore`는 한 번에 40개쯤의 조건으로 불립니다. 한 조건을 0.05초 안에 계산하세요.
 
 ## 7. validation.json
 
-`{ "rules": [ ... ] }`. 공통: `id`, `type`, `label`, `goal`(objectives의 id), `severity`, `source`, `why`, 선택 `runs: ["run id"]`.
+`{ "rules": [ ... ] }`. 공통: `id`, `type`, `label`, `goal`(objectives의 id), `severity`, `source`, `why`, 선택 `runs: ["run id"]`, 선택 `affects: ["analyses의 id"]`.
 
-`severity`: `missing`(필수 데이터 부족), `error`(오류 가능성), `check`(추가 확인 필요). 정보가 없으면 사이트가 스스로 ‘현재 정보로 판단 불가’라고 합니다.
+`affects`는 이 규칙이 걸리면 못 하게 되는 분석입니다(매개변수 추정은 `"estimate"`). 빼면 플랫폼이 열의 쓰임으로 짐작합니다. 짐작이 틀리는 때, 예를 들어 냉각 측정이 빠져 가열 분석의 보정을 못 하는 때에 적습니다.
+
+`severity`: `missing`(데이터 누락), `error`(측정 오류 가능성), `check`(추가 확인 필요). 나머지 상태인 ‘단위·형식 오류’, ‘불가능한 값’, ‘정상적인 실험 오차’, ‘현재 정보로 판단 불가’는 사이트가 스스로 정합니다. 이론값과 다르다는 까닭만으로 `error`를 쓰지 마세요.
 
 | type | 값 | 뜻 |
 |---|---|---|
@@ -200,6 +240,8 @@ LabAccess.define({
 
 `{ "cases": [{ "name": "", "state": {}, "wires": "preset id", "t": 0, "expect": { "I": 0.05 }, "tol": 0.001, "source": "" }] }`
 
+`whatIf`의 시험은 `"explore": { "id": "heat", "values": { "V": 10 } }`를 넣고 `expect`에 `results`의 id를 씁니다. 적지 않은 조건은 `manual` 값이 됩니다. 매뉴얼 조건 하나와 바꾼 조건 하나 이상을 넣으세요.
+
 값이 없어야 하는 출력(예: 빗나가서 충돌 시각이 없음)은 `expect`에 `null`로 적습니다.
 
 `tol`은 상대오차입니다. 기대값은 `simulation.js`를 실행해 얻지 말고 매뉴얼의 예제, 손계산, 따로 짠 코드에서 가져오고 `source`에 적습니다. 3개 이상, 극단 조건을 하나 이상 넣으세요.
@@ -209,6 +251,18 @@ LabAccess.define({
 `{ "items": [{ "id": "s1", "title": "매뉴얼 이름", "kind": "수업 매뉴얼", "locator": "3쪽 실험 과정", "usedFor": "측정 범위", "url": "선택" }] }`
 
 지어낸 문헌이나 주소를 넣지 마세요. 가정으로 정한 값도 `"kind": "가정"`으로 적습니다. 매뉴얼의 문장과 그림을 그대로 옮기지 말고 위치만 적으세요.
+
+### manual_check.json
+
+매뉴얼을 패키지로 바꾸기 전에 검산한 결과입니다. 매뉴얼의 원문은 고치지 않습니다.
+
+```json
+{ "checked": ["단위와 차원", "기호의 뜻", "절차와 기록 항목", "필요한 측정이 충분한지", "앞뒤가 맞는지"],
+  "items": [{ "where": "3쪽 식 (4)", "problem": "열손실률의 단위가 J로 적혀 있다.", "level": "error", "grounds": "에너지를 시간으로 나눈 양이라 단위는 W다.", "suggest": "W로 적는다.", "used": "W로 계산했다." }] }
+```
+
+- `level`: `error`는 계산이나 차원으로 틀렸음을 보일 수 있는 것, `candidate`는 틀렸거나 빠졌을 수 있지만 확인이 필요한 것입니다. `used`(선택)는 패키지에서 어떻게 했는지입니다.
+- 찾은 것이 없으면 `items`를 빈 배열로 둡니다. `checked`에는 실제로 검산한 것만 적습니다.
 
 ## 10. recommendation.js (선택)
 
