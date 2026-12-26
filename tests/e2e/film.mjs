@@ -1,3 +1,4 @@
+// 영상이 3.5초쯤이라 그래픽 장치가 없는 CI에서는 저장이 15초를 넘기도 한다. 그래서 넉넉히 기다린다.
 // 학생이 하는 순서 그대로: 촬영을 켜고 원판을 당겼다 놓은 뒤, 영상에서 기준 길이와 위치를 찍어 속도를 구하고 표에 적는다.
 import { open } from './common.mjs';
 const t = await open({ exact: false }), { page, ok, press, until } = t; await t.go('lab/billiards-mechanics/pre'); await page.waitForFunction(() => window.__lab); await page.waitForTimeout(700);
@@ -7,7 +8,7 @@ ok('정확한 계산값은 처음에 숨김', !(await page.locator('[data-out]')
 await page.locator('.runs button').nth(2).click(); await page.waitForTimeout(300); await view('전체 장치'); await press('air.power'); await until(async () => (await S()).blower); await view(/수직 위/);
 { const a = await spot('puck1'); await page.waitForTimeout(1300); const b = await spot('puck1'); ok('고른 시점을 안내가 바꾸지 않음', Math.hypot(a.x - b.x, a.y - b.y) < 1); }
 await B('촬영 시작').click(); await B('촬영 끝내기').click(); await page.waitForTimeout(300); ok('움직임이 없으면 영상이 남지 않음', !(await page.getByTestId('film').count()));
-await B('촬영 시작').click(); await pull('puck1', -55, 5); const s = await S(); ok('촬영이 저절로 끝나고 분석이 열림', await until(async () => page.getByTestId('film').count(), 15000)); await t.shot('film-open');
+await B('촬영 시작').click(); await pull('puck1', -55, 5); const s = await S(); ok('촬영이 저절로 끝나고 분석이 열림', await until(async () => page.getByTestId('film').count(), 45000)); await t.shot('film-open');
 const n = Number((await page.getByTestId('frame').innerText()).split('/')[1]); ok('60 fps로 저장', n > 20, `${n + 1}프레임`);
 for (const p of [[9, 11.48, 23.72], [19, 11.48, 23.72]]) { const q = await spot(p); await page.mouse.click(q.x, q.y); await page.waitForTimeout(80); }
 ok('기준 길이 두 점', await page.locator('.film-svg path.rul').count() === 2);
@@ -24,7 +25,7 @@ await t.go('lab/billiards-mechanics/pre'); await page.waitForFunction(() => wind
 await t.go('lab/billiards-mechanics/in'); await page.getByRole('button', { name: /^가상 측정값/ }).click(); ok('측정 기록에 한 줄', (await page.locator('table.data tbody tr').count()) === 1 && (await page.locator('table.data tbody tr').innerText()).length > 0); await t.shot('film-table');
 await t.go('lab/billiards-mechanics/pre'); await page.waitForFunction(() => window.__lab); await page.waitForTimeout(500); ok('다녀와도 영상이 남음', await B('영상 분석').count() === 1);
 // 늦게 켠 촬영
-await view('전체 장치'); await press('timer.reset'); await view(/수직 위/); await pull('puck1', -14, 1); await page.waitForTimeout(300); await B('촬영 시작').click(); await until(async () => page.getByTestId('film').count(), 15000); { const a = await page.evaluate(() => window.__lab.outputs.elapsed); ok('늦게 켜면 앞부분이 없음', a > 0.15, `${a.toFixed(2)}초부터`); }
+await view('전체 장치'); await press('timer.reset'); await view(/수직 위/); await pull('puck1', -14, 1); await page.waitForTimeout(300); await B('촬영 시작').click(); await until(async () => page.getByTestId('film').count(), 45000); { const a = await page.evaluate(() => window.__lab.outputs.elapsed); ok('늦게 켜면 앞부분이 없음', a > 0.15, `${a.toFixed(2)}초부터`); }
 // 계기를 읽어 적는 실험
 await t.go('lab/magnetic-field/pre'); await page.waitForFunction(() => window.__lab?.pkg.manifest.id === 'magnetic-field'); ok('움직임이 없는 실험에는 촬영이 없음', !(await B('촬영 시작').count()));
 await page.getByRole('button', { name: /읽은 값 적기/ }).click(); await page.locator('.rowform input').first().fill('10'); await page.locator('.rowform input').last().fill('0.8'); await t.shot('read'); await B('이 줄을 표에 저장').click(); ok('읽은 값이 저장됨', await page.getByRole('button', { name: '읽은 값 적기 (1)' }).count() === 1);
