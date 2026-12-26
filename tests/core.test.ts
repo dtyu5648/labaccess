@@ -31,3 +31,8 @@ test('조건 열이 없는 패키지를 거부한다', () => {
   const p = load('cooling-spec-example'), x = JSON.parse(new TextDecoder().decode(p.files['experiment.json'])); x.columns.forEach((c: any) => (c.role = 'measured'));
   const r = parsePkg({ ...p.files, 'experiment.json': new TextEncoder().encode(JSON.stringify(x)) }, 'imported'); expect(r.pkg).toBeUndefined(); expect(r.issues.some(i => i.message.includes('condition'))).toBe(true);
 });
+
+test('스킬과 붙여 넣는 지시문의 순서와 규칙이 같음', async () => {
+  const { readFileSync } = await import('node:fs'), cut = (f: string) => { const t = readFileSync(f, 'utf8'); return t.slice(t.indexOf('## 순서')).replace('먼저 1번 분석표부터 보여 줘.', '').trim(); };
+  expect(cut('docs/skill/SKILL.md')).toBe(cut('docs/chatgpt-prompt.md'));
+});

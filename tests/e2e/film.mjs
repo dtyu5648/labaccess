@@ -9,7 +9,7 @@ await page.locator('.runs button').nth(2).click(); await page.waitForTimeout(300
 await B('촬영 시작').click(); await B('촬영 끝내기').click(); await page.waitForTimeout(300); ok('움직임이 없으면 영상이 남지 않음', !(await page.getByTestId('film').count()));
 await B('촬영 시작').click(); await pull('puck1', -55, 5); const s = await S(); ok('촬영이 저절로 끝나고 분석이 열림', await until(async () => page.getByTestId('film').count(), 15000)); await t.shot('film-open');
 const n = Number((await page.getByTestId('frame').innerText()).split('/')[1]); ok('60 fps로 저장', n > 20, `${n + 1}프레임`);
-for (const p of [[9, 9.8, 19.8], [19, 9.8, 19.8]]) { const q = await spot(p); await page.mouse.click(q.x, q.y); await page.waitForTimeout(80); }
+for (const p of [[9, 11.48, 23.72], [19, 11.48, 23.72]]) { const q = await spot(p); await page.mouse.click(q.x, q.y); await page.waitForTimeout(80); }
 ok('기준 길이 두 점', await page.locator('.film-svg path.rul').count() === 2);
 { const q = await spot('puck1'); await page.mouse.click(q.x, q.y); } ok('자동 추적', await until(async () => (await page.locator('.film-svg circle').count()) > 20));
 const T = await page.evaluate(async () => 0), val = async () => parseFloat((await page.getByTestId('fit-x').locator('b').innerText())), at = async f => page.getByRole('slider', { name: '프레임' }).fill(String(f));

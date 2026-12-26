@@ -22,5 +22,5 @@ await page.waitForTimeout(500); await page.reload(); await page.waitForSelector(
 await t.go('lab/magnetic-field/in'); const [d] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'CSV 내려받기' }).click()]); ok('CSV를 내려받음', /measured\.csv$/.test(d.suggestedFilename()));
 await t.go('lab/magnetic-field/post'); await page.waitForSelector('.chart svg'); await page.waitForTimeout(500); ok('이론값과의 차이를 계산', (await page.locator('main').innerText()).includes('RMSE')); await t.shot('post');
 await t.go('lab/magnetic-field/about'); await page.waitForTimeout(400); await t.shot('about');
-await t.go('make'); await t.shot('make'); const [z] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: '규격 묶음 내려받기' }).click()]); ok('규격 묶음을 내려받음', z.suggestedFilename() === 'labaccess-kit.zip'); if (process.env.SHOTS) await z.saveAs(`${process.env.SHOTS}/labaccess-kit.zip`);
+await t.go('make'); await t.shot('make'); const [z] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'LabAccess 스킬 내려받기' }).click()]); ok('스킬을 내려받음', z.suggestedFilename() === 'labaccess-kit.zip'); if (process.env.SHOTS) await z.saveAs(`${process.env.SHOTS}/labaccess-kit.zip`);
 ok('콘솔 오류 없음', !t.errors.length, t.errors.join(' | ')); await t.close();

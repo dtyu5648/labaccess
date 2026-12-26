@@ -23,15 +23,15 @@
     },
     {
       "id": "top",
-      "label": "Tracker용 수직 위 보기",
+      "label": "촬영용 수직 위 보기",
       "position": [
         0,
-        124,
+        104,
         0.01
       ],
       "target": [
         0,
-        9,
+        11.5,
         0
       ]
     },
@@ -75,6 +75,20 @@
         44,
         3,
         -7
+      ]
+    },
+    {
+      "id": "levelView",
+      "label": "수평기와 수평 나사",
+      "position": [
+        -30,
+        34,
+        53
+      ],
+      "target": [
+        -15,
+        8,
+        23
       ]
     }
   ],
@@ -3891,38 +3905,6 @@
           "color": "#c8cdd0"
         },
         {
-          "type": "box",
-          "size": [
-            10.4,
-            0.055,
-            1.8
-          ],
-          "material": "paint",
-          "radius": 0.08,
-          "pos": [
-            14,
-            9.82,
-            20.5
-          ],
-          "color": "#e6e2ca"
-        },
-        {
-          "type": "text",
-          "text": "10 cm",
-          "textSize": 0.54,
-          "pos": [
-            14,
-            9.88,
-            21.0
-          ],
-          "color": "#1b2931",
-          "rot": [
-            -90,
-            0,
-            0
-          ]
-        },
-        {
           "type": "text",
           "text": "철선  +x →",
           "textSize": 0.92,
@@ -3939,225 +3921,422 @@
           ]
         },
         {
-          "type": "box",
-          "size": [
-            0.055,
-            0.025,
-            0.64
-          ],
-          "material": "paint",
-          "radius": 0.0,
-          "pos": [
-            9,
-            9.86,
-            20.04
-          ],
-          "color": "#34404a"
-        },
-        {
-          "type": "box",
-          "size": [
-            0.055,
-            0.025,
-            0.33
-          ],
-          "material": "paint",
-          "radius": 0.0,
-          "pos": [
-            10,
-            9.86,
-            19.884999999999998
-          ],
-          "color": "#34404a"
-        },
-        {
-          "type": "box",
-          "size": [
-            0.055,
-            0.025,
-            0.33
-          ],
-          "material": "paint",
-          "radius": 0.0,
-          "pos": [
-            11,
-            9.86,
-            19.884999999999998
-          ],
-          "color": "#34404a"
-        },
-        {
-          "type": "box",
-          "size": [
-            0.055,
-            0.025,
-            0.33
-          ],
-          "material": "paint",
-          "radius": 0.0,
-          "pos": [
-            12,
-            9.86,
-            19.884999999999998
-          ],
-          "color": "#34404a"
-        },
-        {
-          "type": "box",
-          "size": [
-            0.055,
-            0.025,
-            0.33
-          ],
-          "material": "paint",
-          "radius": 0.0,
-          "pos": [
-            13,
-            9.86,
-            19.884999999999998
-          ],
-          "color": "#34404a"
-        },
-        {
-          "type": "box",
-          "size": [
-            0.055,
-            0.025,
-            0.64
-          ],
-          "material": "paint",
-          "radius": 0.0,
+          "type": "group",
+          "id": "videoRuler",
           "pos": [
             14,
-            9.86,
-            20.04
-          ],
-          "color": "#34404a"
-        },
-        {
-          "type": "box",
-          "size": [
-            0.055,
-            0.025,
-            0.33
-          ],
-          "material": "paint",
-          "radius": 0.0,
-          "pos": [
-            15,
-            9.86,
-            19.884999999999998
-          ],
-          "color": "#34404a"
-        },
-        {
-          "type": "box",
-          "size": [
-            0.055,
-            0.025,
-            0.33
-          ],
-          "material": "paint",
-          "radius": 0.0,
-          "pos": [
-            16,
-            9.86,
-            19.884999999999998
-          ],
-          "color": "#34404a"
-        },
-        {
-          "type": "box",
-          "size": [
-            0.055,
-            0.025,
-            0.33
-          ],
-          "material": "paint",
-          "radius": 0.0,
-          "pos": [
-            17,
-            9.86,
-            19.884999999999998
-          ],
-          "color": "#34404a"
-        },
-        {
-          "type": "box",
-          "size": [
-            0.055,
-            0.025,
-            0.33
-          ],
-          "material": "paint",
-          "radius": 0.0,
-          "pos": [
-            18,
-            9.86,
-            19.884999999999998
-          ],
-          "color": "#34404a"
-        },
-        {
-          "type": "box",
-          "size": [
-            0.055,
-            0.025,
-            0.64
-          ],
-          "material": "paint",
-          "radius": 0.0,
-          "pos": [
-            19,
-            9.86,
-            20.04
-          ],
-          "color": "#34404a"
-        },
-        {
-          "type": "box",
-          "size": [
-            5.5,
-            0.28,
-            1.35
-          ],
-          "material": "plastic",
-          "radius": 0.25,
-          "pos": [
-            -19.3,
-            9.92,
-            20.3
-          ],
-          "color": "#b7b35d"
-        },
-        {
-          "type": "pipe",
-          "radius": 0.38,
-          "inner": 0.28,
-          "height": 3.85,
-          "material": "glass",
-          "rot": [
             0,
-            0,
-            90
+            24.1
           ],
-          "pos": [
-            -19.3,
-            10.07,
-            20.3
-          ],
-          "color": "#2e4433"
+          "parts": [
+            {
+              "type": "box",
+              "pos": [
+                0,
+                10.39,
+                -0.38
+              ],
+              "size": [
+                10.8,
+                2,
+                0.6
+              ],
+              "color": "#5d6665",
+              "material": "metal",
+              "radius": 0.08
+            },
+            {
+              "type": "box",
+              "pos": [
+                0,
+                11.37,
+                0
+              ],
+              "size": [
+                11.8,
+                0.2,
+                2.24
+              ],
+              "color": "#f7e9b8",
+              "material": "paint",
+              "radius": 0.12
+            },
+            {
+              "type": "box",
+              "pos": [
+                0,
+                11.478,
+                -0.58
+              ],
+              "size": [
+                10,
+                0.024,
+                0.055
+              ],
+              "color": "#26333a",
+              "material": "paint",
+              "radius": 0
+            },
+            {
+              "type": "box",
+              "pos": [
+                -4,
+                11.481,
+                -0.38
+              ],
+              "size": [
+                0.08,
+                0.029,
+                0.3
+              ],
+              "color": "#26333a",
+              "material": "paint",
+              "radius": 0
+            },
+            {
+              "type": "box",
+              "pos": [
+                -3,
+                11.481,
+                -0.38
+              ],
+              "size": [
+                0.08,
+                0.029,
+                0.3
+              ],
+              "color": "#26333a",
+              "material": "paint",
+              "radius": 0
+            },
+            {
+              "type": "box",
+              "pos": [
+                -2,
+                11.481,
+                -0.38
+              ],
+              "size": [
+                0.08,
+                0.029,
+                0.3
+              ],
+              "color": "#26333a",
+              "material": "paint",
+              "radius": 0
+            },
+            {
+              "type": "box",
+              "pos": [
+                -1,
+                11.481,
+                -0.38
+              ],
+              "size": [
+                0.08,
+                0.029,
+                0.3
+              ],
+              "color": "#26333a",
+              "material": "paint",
+              "radius": 0
+            },
+            {
+              "type": "box",
+              "pos": [
+                0,
+                11.481,
+                -0.38
+              ],
+              "size": [
+                0.08,
+                0.029,
+                0.42
+              ],
+              "color": "#26333a",
+              "material": "paint",
+              "radius": 0
+            },
+            {
+              "type": "box",
+              "pos": [
+                1,
+                11.481,
+                -0.38
+              ],
+              "size": [
+                0.08,
+                0.029,
+                0.3
+              ],
+              "color": "#26333a",
+              "material": "paint",
+              "radius": 0
+            },
+            {
+              "type": "box",
+              "pos": [
+                2,
+                11.481,
+                -0.38
+              ],
+              "size": [
+                0.08,
+                0.029,
+                0.3
+              ],
+              "color": "#26333a",
+              "material": "paint",
+              "radius": 0
+            },
+            {
+              "type": "box",
+              "pos": [
+                3,
+                11.481,
+                -0.38
+              ],
+              "size": [
+                0.08,
+                0.029,
+                0.3
+              ],
+              "color": "#26333a",
+              "material": "paint",
+              "radius": 0
+            },
+            {
+              "type": "box",
+              "pos": [
+                4,
+                11.481,
+                -0.38
+              ],
+              "size": [
+                0.08,
+                0.029,
+                0.3
+              ],
+              "color": "#26333a",
+              "material": "paint",
+              "radius": 0
+            },
+            {
+              "type": "cylinder",
+              "pos": [
+                -5,
+                11.484,
+                -0.58
+              ],
+              "radius": 0.23,
+              "height": 0.032,
+              "color": "#282a2c",
+              "material": "paint"
+            },
+            {
+              "type": "cylinder",
+              "pos": [
+                5,
+                11.484,
+                -0.58
+              ],
+              "radius": 0.23,
+              "height": 0.032,
+              "color": "#282a2c",
+              "material": "paint"
+            },
+            {
+              "type": "text",
+              "pos": [
+                0,
+                11.5,
+                0.44
+              ],
+              "text": "10 cm",
+              "textSize": 0.78,
+              "color": "#202b31",
+              "rot": [
+                -90,
+                0,
+                0
+              ]
+            }
+          ]
         },
         {
-          "type": "sphere",
-          "radius": 0.23,
-          "material": "plastic",
+          "type": "group",
+          "id": "spiritLevel",
           "pos": [
-            -19.3,
-            10.06,
-            20.3
+            -20,
+            0,
+            24.2
           ],
-          "color": "#f8e461"
+          "parts": [
+            {
+              "type": "box",
+              "pos": [
+                0,
+                10.36,
+                -0.35
+              ],
+              "size": [
+                4,
+                1.9,
+                0.5
+              ],
+              "color": "#626964",
+              "material": "metal",
+              "radius": 0.07
+            },
+            {
+              "type": "cylinder",
+              "pos": [
+                0,
+                11.33,
+                0
+              ],
+              "radius": 2.23,
+              "height": 0.37,
+              "color": "#29363a",
+              "material": "plastic"
+            },
+            {
+              "type": "cylinder",
+              "pos": [
+                0,
+                11.55,
+                0
+              ],
+              "radius": 1.96,
+              "height": 0.09,
+              "color": "#abc95e",
+              "material": "plastic"
+            },
+            {
+              "type": "torus",
+              "pos": [
+                0,
+                11.64,
+                0
+              ],
+              "rot": [
+                -90,
+                0,
+                0
+              ],
+              "radius": 0.49,
+              "tube": 0.045,
+              "color": "#31473f",
+              "material": "paint"
+            },
+            {
+              "type": "group",
+              "id": "levelBubble",
+              "pos": [
+                0,
+                11.65,
+                0
+              ],
+              "motion": [
+                {
+                  "target": "posX",
+                  "value": "bubbleX"
+                },
+                {
+                  "target": "posZ",
+                  "value": "bubbleZ"
+                }
+              ],
+              "parts": [
+                {
+                  "type": "sphere",
+                  "pos": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "radius": 0.24,
+                  "color": "#fff9cc",
+                  "material": "paint"
+                },
+                {
+                  "type": "sphere",
+                  "pos": [
+                    -0.055,
+                    0.18,
+                    -0.045
+                  ],
+                  "radius": 0.056,
+                  "color": "#ffffff",
+                  "material": "paint"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "pos": [
+                5,
+                4.3,
+                -0.78
+              ],
+              "size": [
+                20,
+                4.2,
+                0.32
+              ],
+              "color": "#29363a",
+              "material": "metal",
+              "radius": 0.18
+            },
+            {
+              "type": "knob",
+              "id": "level.screwX",
+              "pos": [
+                0.1,
+                4.45,
+                -0.46
+              ],
+              "radius": 1.02,
+              "height": 0.64,
+              "label": "X축 수평 나사",
+              "color": "#d3bc7b"
+            },
+            {
+              "type": "knob",
+              "id": "level.screwY",
+              "pos": [
+                9.9,
+                4.45,
+                -0.46
+              ],
+              "radius": 1.02,
+              "height": 0.64,
+              "label": "Y축 수평 나사",
+              "color": "#b3c4b4"
+            },
+            {
+              "type": "text",
+              "pos": [
+                0.1,
+                2.96,
+                -0.46
+              ],
+              "text": "X축 수평 나사",
+              "textSize": 0.68,
+              "color": "#f1f5f5"
+            },
+            {
+              "type": "text",
+              "pos": [
+                9.9,
+                2.96,
+                -0.46
+              ],
+              "text": "Y축 수평 나사",
+              "textSize": 0.68,
+              "color": "#f1f5f5"
+            }
+          ]
         }
       ],
       "pos": [
@@ -4228,7 +4407,7 @@
             11.43,
             0
           ],
-          "color": "#ffcc73"
+          "color": "#fff194"
         },
         {
           "type": "slot",
@@ -4251,6 +4430,18 @@
             11.4,
             0
           ]
+        },
+        {
+          "type": "cylinder",
+          "pos": [
+            0,
+            11.485,
+            0
+          ],
+          "radius": 0.17,
+          "height": 0.03,
+          "color": "#263235",
+          "material": "paint"
         }
       ],
       "motion": [
@@ -4331,7 +4522,7 @@
             11.43,
             0
           ],
-          "color": "#83f0df"
+          "color": "#d2fffc"
         },
         {
           "type": "slot",
@@ -4354,6 +4545,18 @@
             11.4,
             0
           ]
+        },
+        {
+          "type": "cylinder",
+          "pos": [
+            0,
+            11.485,
+            0
+          ],
+          "radius": 0.17,
+          "height": 0.03,
+          "color": "#263235",
+          "material": "paint"
         }
       ],
       "motion": [

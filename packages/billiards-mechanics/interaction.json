@@ -40,6 +40,18 @@
       "variable": "playing",
       "gesture": "set",
       "value": false
+    },
+    {
+      "part": "level.screwX",
+      "variable": "levelX",
+      "gesture": "knob",
+      "step": 0.02
+    },
+    {
+      "part": "level.screwY",
+      "variable": "levelY",
+      "gesture": "knob",
+      "step": 0.02
     }
   ],
   "terminals": [],
@@ -57,7 +69,9 @@
         "diskE": 1,
         "angle1": 0,
         "speed2": 0,
-        "angle2": 180
+        "angle2": 180,
+        "levelX": 0.24,
+        "levelY": -0.16
       },
       "wires": [],
       "placements": {
@@ -76,7 +90,9 @@
         "diskE": 1,
         "angle1": 0,
         "speed2": 0,
-        "angle2": 180
+        "angle2": 180,
+        "levelX": -0.22,
+        "levelY": 0.18
       },
       "wires": [],
       "placements": {
@@ -96,7 +112,9 @@
         "diskE": 1,
         "angle1": 0,
         "speed2": 0,
-        "angle2": 180
+        "angle2": 180,
+        "levelX": 0.12,
+        "levelY": 0.28
       },
       "wires": [],
       "placements": {
@@ -115,7 +133,9 @@
         "diskE": 1,
         "angle1": 0,
         "speed2": 0,
-        "angle2": 180
+        "angle2": 180,
+        "levelX": -0.3,
+        "levelY": -0.14
       },
       "wires": [],
       "placements": {
@@ -134,7 +154,9 @@
         "diskE": 1,
         "angle1": 0,
         "speed2": 0,
-        "angle2": 180
+        "angle2": 180,
+        "levelX": 0.18,
+        "levelY": -0.26
       },
       "wires": [],
       "placements": {
@@ -152,7 +174,9 @@
         "speed1": 0,
         "angle1": 0,
         "speed2": 0,
-        "angle2": 180
+        "angle2": 180,
+        "levelX": -0.16,
+        "levelY": 0.3
       },
       "wires": [],
       "placements": {}
@@ -161,50 +185,55 @@
   "guide": [
     {
       "id": "g1",
-      "text": "측정 I–V를 선택하세요. 호스를 연결하고 필요한 고리를 원판 윗면에 올리세요.",
-      "hint": "IV의 밀봉 원판에는 고리를 올리지 않습니다.",
-      "done": "hoseReady && ringsReady",
-      "view": "loading"
+      "text": "측정 I–V를 고르고 호스를 연결하세요.",
+      "done": "hoseReady",
+      "view": "all"
     },
     {
       "id": "g2",
-      "text": "송풍기를 켜세요. 수직 위 보기에서 원판과 10 cm 기준선이 보이게 맞추세요.",
-      "hint": "가상 장면을 녹화할 때는 화면 구도를 먼저 고정하세요.",
+      "text": "송풍기 전원을 켜세요.",
       "done": "airReady",
       "view": "setup"
     },
     {
       "id": "g3",
-      "text": "먼저 촬영을 시작하세요. I·II·IV는 원판 2를 먼저 당겼다 놓고, III·V는 원판 1부터 당기세요.",
-      "hint": "원판을 나아갈 방향의 반대쪽으로 당기세요. 많이 당길수록 빨라집니다. 손으로 끌기 어렵다면 조작 탭에서 속력과 방향을 숫자로 입력한 뒤 ‘재생’을 켜세요.",
+      "text": "X·Y 수평 나사를 돌려 기포를 가운데 원 안으로 옮기세요.",
+      "hint": "두 나사를 번갈아 돌리면서 기포를 보세요. 기울기를 남겨 둔 채 출발해 경로를 비교할 수도 있습니다.",
+      "done": "levelReady || playing",
+      "view": "levelView"
+    },
+    {
+      "id": "g4",
+      "text": "측정에 맞게 고리를 올리고 전자저울의 질량을 읽으세요.",
+      "hint": "IV에서 밀봉 원판은 충돌 후 영상으로 질량을 추정한 뒤 확인하세요.",
+      "done": "ringsReady",
+      "view": "loading"
+    },
+    {
+      "id": "g5",
+      "text": "수직 위 보기에서 원판과 10 cm 자를 확인하고 ‘촬영 시작’을 누르세요.",
+      "hint": "촬영을 켠 뒤 I·II·IV는 원판 2를 먼저 당겼다 놓으세요. III·V는 원판 1부터 당기세요.",
       "done": "playing || ((mode == 'equal' || mode == 'unequal' || mode == 'unknown') && speed2 > 0)",
       "view": "top"
     },
     {
-      "id": "g4",
-      "text": "I·II·IV에서는 원판 2를 준비한 뒤 원판 1을 당겼다 놓아 두 원판을 함께 출발시키세요.",
-      "hint": "III에서는 원판 2가 정지합니다. V에서는 원판 1을 오른쪽 철선으로 보내세요.",
-      "done": "playing && canRun",
-      "view": "top"
-    },
-    {
-      "id": "g5",
-      "text": "충돌 전후를 촬영하세요. 다시 시도하려면 3D의 ‘다시 놓기’를 눌러 원판을 처음 자리로 돌리세요.",
-      "hint": "손으로 끌기 어렵다면 조작 탭에서 원판의 속력과 방향을 숫자로 넣고 ‘재생’을 켜세요.",
+      "id": "g6",
+      "text": "원판 1을 나아갈 방향의 반대쪽으로 당겼다 놓으세요.",
+      "hint": "V에서는 오른쪽 철선으로 보내세요. 다시 찍으려면 ‘다시 놓기’를 누르세요.",
       "done": "finished && hasHit && !wrongWall && !scatterUnavailable",
       "view": "top"
     },
     {
-      "id": "g6",
-      "text": "Tracker에서 충돌 직전과 직후의 직선 구간을 따로 골라 t–x와 t–y 기울기를 구하세요.",
-      "hint": "충돌 프레임과 후속 충돌을 빼고 가능하면 구간마다 세 프레임 이상을 쓰세요. IV에서는 먼저 질량을 추정한 뒤 저울을 누르세요.",
-      "done": "finished && hasHit && !wrongWall && !scatterUnavailable && (mode != 'unknown' || revealed)",
+      "id": "g7",
+      "text": "영상 분석에서 10 cm 자의 두 끝 눈금을 누르고 원판마다 가운데 표시 하나를 추적하세요.",
+      "hint": "첫 충돌 전후를 나눠 t–x와 t–y 기울기를 구하세요. 이후 철선에 닿았다면 철선에 닿기 전의 구간만 쓰세요.",
+      "done": "recorded() >= 1",
       "view": "top"
     },
     {
-      "id": "g7",
-      "text": "충돌 한 번마다 표에 한 줄을 기록하고 저울 질량과 Tracker 속도 성분을 채우세요.",
-      "hint": "가상 기록에는 원판 1의 출발 속력 설정이 들어갑니다.",
+      "id": "g8",
+      "text": "첫 충돌의 속도 성분과 저울에서 읽은 질량을 표에 저장하세요.",
+      "hint": "IV에서는 영상으로 질량을 추정한 뒤 저울에서 밀봉 원판의 질량을 확인하세요.",
       "done": "recorded() >= 1",
       "view": "all"
     }
@@ -243,7 +272,7 @@
     {
       "when": "wrongWall",
       "level": "warn",
-      "text": "오른쪽 철선을 향해 다시 놓으세요. 측정 V의 Tracker 분석은 오른쪽 철선을 기준으로 합니다."
+      "text": "다시 놓은 뒤 오른쪽 철선을 향해 출발시키세요. 측정 V에서는 오른쪽 철선에서의 첫 반사를 분석합니다."
     },
     {
       "when": "scatterUnavailable",
@@ -254,6 +283,16 @@
       "when": "weakMassTransfer",
       "level": "info",
       "text": "미지 질량을 추정하려면 두 축에서 속도 변화가 필요합니다. 다시 놓은 뒤 원판 중심선을 비스듬하게 맞히도록 조정하세요."
+    },
+    {
+      "when": "playing && canRun && !levelReady",
+      "level": "info",
+      "text": "수평을 맞추지 않은 채 출발했습니다. 원판의 경로가 휘었는지 영상에서 확인하세요."
+    },
+    {
+      "when": "wallAfterImpact",
+      "level": "info",
+      "text": "첫 충돌 뒤 철선에 닿았습니다. 철선에 닿기 전의 구간만 골라 충돌 후 속도를 구하세요."
     }
   ]
 }
