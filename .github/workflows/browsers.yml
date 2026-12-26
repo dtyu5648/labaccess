@@ -1,0 +1,32 @@
+name: 다른 브라우저 시험
+on: workflow_dispatch
+permissions: { contents: read }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix: { browser: [firefox, webkit] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: mkdir -p shots
+      # 하나가 실패해도 나머지를 끝까지 돌리고, 마지막에 결과를 모아 보여 준다.
+      - run: |
+          for t in device lab film data packages verify; do
+            echo "== $t"; timeout 240 xvfb-run -a node tests/e2e/$t.mjs 2>&1 | tee -a result.txt || true
+          done
+          { echo '```'; grep -vE '^PASS' result.txt | tail -60; echo "통과 $(grep -c ^PASS result.txt), 실패 $(grep -c ^FAIL result.txt)"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        env: { BROWSER: '${{ matrix.browser }}', SHOTS: shots }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: result-${{ matrix.browser }}
+          path: |
+            result.txt
+            shots

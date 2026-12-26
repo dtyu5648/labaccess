@@ -1,5 +1,5 @@
 // 빌드한 dist를 저장소 하위 경로(/labaccess/)로 띄우고 실제 Chromium으로 조작한다. GitHub Pages와 같은 정적 제공 조건이다.
-import { chromium } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
 import { createServer } from 'node:http';
 import { existsSync, readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
@@ -14,7 +14,8 @@ export async function open({ calm = true, exact = true, ...options } = {}) {
     r.writeHead(200, { 'content-type': TYPE[extname(f)] ?? 'application/octet-stream' }); r.end(readFileSync(f));
   });
   await new Promise(ok => srv.listen(0, ok));
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const other = { firefox, webkit }[process.env.BROWSER]; // 기본은 Chromium. BROWSER=firefox, webkit으로 다른 엔진에서도 돌린다.
+  const browser = other ? await other.launch(process.env.BROWSER === 'firefox' ? { firefoxUserPrefs: { 'webgl.force-enabled': true, 'webgl.disabled': false } } : {}) : await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true, ...options }), page = await ctx.newPage(), errors = [];
   if (calm) await ctx.addInitScript(() => { try { localStorage.setItem('la-calm', '1'); } catch { /* 격리된 iframe */ } });
   if (exact) await ctx.addInitScript(() => { try { localStorage.setItem('la-exact', '1'); } catch { /* 격리된 iframe */ } });
@@ -28,6 +29,6 @@ export async function open({ calm = true, exact = true, ...options } = {}) {
   const press = async id => { const p = await at(id); await page.mouse.click(p.x, p.y); await page.waitForTimeout(120); };
   const drag = async (id, dx, dy = 0) => { const p = await at(id); await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(p.x + dx, p.y + dy, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(120); };
   const lab3d = async () => { await page.waitForFunction(() => window.__lab); await until(async () => Object.keys(await read()).length); await page.getByRole('tab', { name: '조작' }).click(); await page.waitForTimeout(700); await page.locator('.v-top .seg').first().locator('button').first().click(); await page.waitForTimeout(250); };
-  const close = async () => { await browser.close(); srv.close(); console.log(failed ? `실패 ${failed}건` : '모두 통과'); process.exit(failed ? 1 : 0); };
+  const close = async (exit = true) => { await browser.close(); srv.close(); if (!exit) return; console.log(failed ? `실패 ${failed}건` : '모두 통과'); process.exit(failed ? 1 : 0); };
   return { page, ctx, base, hits, bad, errors, ok, go, read, until, at, press, drag, lab3d, close, shot: n => process.env.SHOTS && page.screenshot({ path: join(process.env.SHOTS, `${n}.png`), fullPage: true }) };
 }
