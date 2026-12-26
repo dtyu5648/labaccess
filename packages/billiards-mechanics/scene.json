@@ -37,7 +37,7 @@
     },
     {
       "id": "setup",
-      "label": "송풍과 출발 설정",
+      "label": "송풍기와 반발 설정",
       "position": [
         78,
         36,
@@ -4469,95 +4469,23 @@
         },
         {
           "type": "knob",
-          "id": "ctl.speed",
-          "radius": 0.91,
-          "height": 0.68,
-          "label": "출발 속력",
-          "pos": [
-            -5.2,
-            3.25,
-            4.48
-          ],
-          "color": "#546671"
-        },
-        {
-          "type": "knob",
-          "id": "ctl.offset",
-          "radius": 0.91,
-          "height": 0.68,
-          "label": "빗맞음",
-          "pos": [
-            -1.78,
-            3.25,
-            4.48
-          ],
-          "color": "#546671"
-        },
-        {
-          "type": "knob",
-          "id": "ctl.angle",
-          "radius": 0.91,
-          "height": 0.68,
-          "label": "입사각",
-          "pos": [
-            1.68,
-            3.25,
-            4.48
-          ],
-          "color": "#546671"
-        },
-        {
-          "type": "knob",
           "id": "ctl.bounce",
           "radius": 0.91,
           "height": 0.68,
           "label": "원판 반발",
           "pos": [
-            5.14,
+            0,
             3.25,
             4.48
           ],
           "color": "#546671"
-        },
-        {
-          "type": "text",
-          "text": "속력",
-          "textSize": 0.64,
-          "pos": [
-            -5.2,
-            1.62,
-            4.5
-          ],
-          "color": "#f1f5f5"
-        },
-        {
-          "type": "text",
-          "text": "빗맞음",
-          "textSize": 0.64,
-          "pos": [
-            -1.78,
-            1.62,
-            4.5
-          ],
-          "color": "#f1f5f5"
-        },
-        {
-          "type": "text",
-          "text": "입사각",
-          "textSize": 0.64,
-          "pos": [
-            1.68,
-            1.62,
-            4.5
-          ],
-          "color": "#f1f5f5"
         },
         {
           "type": "text",
           "text": "원판 반발",
           "textSize": 0.64,
           "pos": [
-            5.14,
+            0,
             1.62,
             4.5
           ],
@@ -4565,7 +4493,7 @@
         },
         {
           "type": "text",
-          "text": "가상 충돌 설정",
+          "text": "반발계수 설정",
           "textSize": 0.84,
           "pos": [
             0,
@@ -4956,13 +4884,13 @@
         },
         {
           "type": "button",
-          "id": "timer.play",
+          "id": "timer.reset",
           "size": [
             2.3,
             1.18,
             0.45
           ],
-          "label": "재생 / 초기화",
+          "label": "다시 놓기",
           "pos": [
             4.23,
             2.3,
@@ -4972,7 +4900,7 @@
         },
         {
           "type": "text",
-          "text": "재생",
+          "text": "다시 놓기",
           "textSize": 0.6,
           "pos": [
             4.23,

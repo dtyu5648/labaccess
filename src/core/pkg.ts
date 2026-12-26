@@ -265,7 +265,7 @@ export function parsePkg(files: Record<string, Uint8Array>, origin: Pkg['origin'
     if (c.wires !== undefined && !presetIds.has(c.wires)) t.E(`${p}wires`, 'interaction.json의 preset id여야 합니다.');
     Object.keys(c.state ?? {}).forEach(k => { if (!varIds.has(k)) t.E(`${p}state`, `모르는 변수입니다: ${k}`); });
     if (!c.expect || !Object.keys(c.expect).length) t.E(`${p}expect`, '기대값이 필요합니다.');
-    else Object.entries(c.expect).forEach(([k, v]) => { if (!outIds.has(k) || typeof v !== 'number') t.E(`${p}expect`, `출력 이름과 숫자여야 합니다: ${k}`); });
+    else Object.entries(c.expect).forEach(([k, v]) => { if (!outIds.has(k) || (v !== null && typeof v !== 'number')) t.E(`${p}expect`, `출력 이름과 숫자(값이 없어야 하면 null)여야 합니다: ${k}`); });
   });
   const o = at('sources.json');
   o.arr(J.sources, 'items', 1).forEach((q, i) => { o.str(q, 'title', `items[${i}].`); o.str(q, 'usedFor', `items[${i}].`); if (q.url !== undefined && !/^https?:\/\//.test(q.url)) o.E(`items[${i}].url`, 'http(s) 주소여야 합니다.'); });

@@ -5,7 +5,7 @@ import { fmt } from '../core/data';
 import type { Pkg } from '../core/types';
 import { MODEL } from './Lab';
 
-export interface CaseResult { name: string; output: string; expected: number; got: number | null; diff: number; ok: boolean; source: string }
+export interface CaseResult { name: string; output: string; expected: number | null; got: number | null; diff: number; ok: boolean; source: string }
 /** 패키지에 든 시험을 실제 계산 코드로 돌린다. */
 export async function runCases(pkg: Pkg, box: Sandbox): Promise<CaseResult[]> {
   const out: CaseResult[] = [];
@@ -13,7 +13,7 @@ export async function runCases(pkg: Pkg, box: Sandbox): Promise<CaseResult[]> {
     const pr = pkg.interaction.presets.find(p => p.id === (c.wires ?? pkg.interaction.start)) ?? pkg.interaction.presets[0];
     let sim: ReturnType<typeof cleanSim> | null = null;
     try { sim = cleanSim(pkg, await box.call('compute', { state: { ...defaults(pkg.experiment), ...pr.state, ...c.state }, t: c.t ?? 0, wires: pr.wires ?? [], placements: pr.placements ?? {} })); } catch { /* 실패로 기록 */ }
-    for (const [k, v] of Object.entries(c.expect)) { const g = sim?.outputs[k], n = typeof g === 'number' ? g : null, diff = n === null ? Infinity : Math.abs(n - v) / Math.max(Math.abs(v), 1e-12); out.push({ name: c.name, output: k, expected: v, got: n, diff, ok: n !== null && (diff <= c.tol || Math.abs(n - v) <= c.tol * 1e-3), source: c.source }); }
+    for (const [k, v] of Object.entries(c.expect)) { const g = sim?.outputs[k], n = typeof g === 'number' ? g : null; if (v === null) { out.push({ name: c.name, output: k, expected: null, got: n, diff: g === null ? 0 : Infinity, ok: g === null, source: c.source }); continue; } const diff = n === null ? Infinity : Math.abs(n - v) / Math.max(Math.abs(v), 1e-12); out.push({ name: c.name, output: k, expected: v, got: n, diff, ok: n !== null && (diff <= c.tol || Math.abs(n - v) <= c.tol * 1e-3), source: c.source }); }
   }
   return out;
 }

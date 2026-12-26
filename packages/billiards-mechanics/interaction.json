@@ -1,22 +1,23 @@
 {
   "controls": [
     {
-      "part": "ctl.speed",
+      "part": "puck1",
+      "gesture": "launch",
       "variable": "speed1",
-      "gesture": "knob",
-      "step": 0.05
+      "angle": "angle1",
+      "perCm": 0.1,
+      "start": "playing",
+      "when": "airReady && ringsReady"
     },
     {
-      "part": "ctl.offset",
-      "variable": "offset",
-      "gesture": "knob",
-      "step": 0.1
-    },
-    {
-      "part": "ctl.angle",
-      "variable": "wallAngle",
-      "gesture": "knob",
-      "step": 5
+      "part": "puck2",
+      "gesture": "launch",
+      "variable": "speed2",
+      "angle": "angle2",
+      "perCm": 0.1,
+      "start": "playing",
+      "arm": true,
+      "when": "airReady && ringsReady && (mode == 'equal' || mode == 'unequal' || mode == 'unknown')"
     },
     {
       "part": "ctl.bounce",
@@ -30,14 +31,15 @@
       "gesture": "press"
     },
     {
-      "part": "timer.play",
-      "variable": "playing",
-      "gesture": "press"
-    },
-    {
       "part": "scale.weigh",
       "variable": "weigh",
       "gesture": "press"
+    },
+    {
+      "part": "timer.reset",
+      "variable": "playing",
+      "gesture": "set",
+      "value": false
     }
   ],
   "terminals": [],
@@ -51,10 +53,11 @@
         "playing": false,
         "blower": false,
         "weigh": false,
-        "speed1": 0.45,
-        "offset": 0.5,
-        "wallAngle": 30,
-        "diskE": 1
+        "speed1": 0,
+        "diskE": 1,
+        "angle1": 0,
+        "speed2": 0,
+        "angle2": 180
       },
       "wires": [],
       "placements": {
@@ -69,10 +72,11 @@
         "playing": false,
         "blower": false,
         "weigh": false,
-        "speed1": 0.45,
-        "offset": 0.5,
-        "wallAngle": 30,
-        "diskE": 1
+        "speed1": 0,
+        "diskE": 1,
+        "angle1": 0,
+        "speed2": 0,
+        "angle2": 180
       },
       "wires": [],
       "placements": {
@@ -88,10 +92,11 @@
         "playing": false,
         "blower": false,
         "weigh": false,
-        "speed1": 0.45,
-        "offset": 0.5,
-        "wallAngle": 30,
-        "diskE": 1
+        "speed1": 0,
+        "diskE": 1,
+        "angle1": 0,
+        "speed2": 0,
+        "angle2": 180
       },
       "wires": [],
       "placements": {
@@ -106,10 +111,11 @@
         "playing": false,
         "blower": false,
         "weigh": false,
-        "speed1": 0.45,
-        "offset": 0.5,
-        "wallAngle": 30,
-        "diskE": 1
+        "speed1": 0,
+        "diskE": 1,
+        "angle1": 0,
+        "speed2": 0,
+        "angle2": 180
       },
       "wires": [],
       "placements": {
@@ -124,10 +130,11 @@
         "playing": false,
         "blower": false,
         "weigh": false,
-        "speed1": 0.45,
-        "offset": 0.5,
-        "wallAngle": 30,
-        "diskE": 1
+        "speed1": 0,
+        "diskE": 1,
+        "angle1": 0,
+        "speed2": 0,
+        "angle2": 180
       },
       "wires": [],
       "placements": {
@@ -141,7 +148,11 @@
         "mode": "equal",
         "playing": false,
         "blower": false,
-        "weigh": false
+        "weigh": false,
+        "speed1": 0,
+        "angle1": 0,
+        "speed2": 0,
+        "angle2": 180
       },
       "wires": [],
       "placements": {}
@@ -150,36 +161,50 @@
   "guide": [
     {
       "id": "g1",
-      "text": "측정 I–V를 선택하세요. 호스를 연결하고 필요한 고리를 원판 윗면에 직접 올리세요.",
-      "hint": "고리는 충돌 중 원판과 함께 움직입니다. IV의 밀봉 원판에는 고리를 올리지 않습니다.",
+      "text": "측정 I–V를 선택하세요. 호스를 연결하고 필요한 고리를 원판 윗면에 올리세요.",
+      "hint": "IV의 밀봉 원판에는 고리를 올리지 않습니다.",
       "done": "hoseReady && ringsReady",
       "view": "loading"
     },
     {
       "id": "g2",
-      "text": "송풍 전원을 켜고 충돌 조건을 맞추세요. 수직 위 보기에서 카메라와 10 cm 기준선을 확인하세요.",
-      "hint": "III에서는 원판 2가 정지합니다. V에서는 입사각 다이얼을 쓰고, 나머지는 빗맞음 다이얼을 씁니다.",
-      "done": "canRun",
+      "text": "송풍기를 켜세요. 수직 위 보기에서 원판과 10 cm 기준선이 보이게 맞추세요.",
+      "hint": "가상 장면을 녹화할 때는 화면 구도를 먼저 고정하세요.",
+      "done": "airReady",
       "view": "setup"
     },
     {
       "id": "g3",
-      "text": "촬영을 먼저 시작하고 3D 재생을 눌러 충돌 전후를 담으세요.",
-      "hint": "수직 위 보기에서 화면을 고정하세요. 다시 재려면 재생을 한 번 눌러 초기화하고 다시 켜세요.",
-      "done": "playing && finished",
+      "text": "먼저 촬영을 시작하세요. I·II·IV는 원판 2를 먼저 당겼다 놓고, III·V는 원판 1부터 당기세요.",
+      "hint": "원판을 나아갈 방향의 반대쪽으로 당기세요. 많이 당길수록 빨라집니다. 손으로 끌기 어렵다면 조작 탭에서 속력과 방향을 숫자로 입력한 뒤 ‘재생’을 켜세요.",
+      "done": "playing || ((mode == 'equal' || mode == 'unequal' || mode == 'unknown') && speed2 > 0)",
       "view": "top"
     },
     {
       "id": "g4",
-      "text": "Tracker에서 충돌 프레임 양쪽의 직선 구간을 따로 골라 t–x와 t–y 기울기를 구하세요.",
-      "hint": "충돌 프레임과 후속 충돌을 빼고 가능하면 구간마다 서로 다른 프레임 3개 이상을 쓰세요. IV는 먼저 추정한 뒤 저울을 누르세요.",
-      "done": "finished && (mode != 'unknown' || revealed)",
+      "text": "I·II·IV에서는 원판 2를 준비한 뒤 원판 1을 당겼다 놓아 두 원판을 함께 출발시키세요.",
+      "hint": "III에서는 원판 2가 정지합니다. V에서는 원판 1을 오른쪽 철선으로 보내세요.",
+      "done": "playing && canRun",
       "view": "top"
     },
     {
       "id": "g5",
-      "text": "충돌 한 번마다 표에 한 줄을 기록하고 Tracker의 질량·속도 성분을 채우세요.",
-      "hint": "가상 기록에는 출발 설정이 들어갑니다. 저울 질량과 Tracker에서 구한 속도 성분은 직접 입력하세요.",
+      "text": "충돌 전후를 촬영하세요. 다시 시도하려면 3D의 ‘다시 놓기’를 눌러 원판을 처음 자리로 돌리세요.",
+      "hint": "손으로 끌기 어렵다면 조작 탭에서 원판의 속력과 방향을 숫자로 넣고 ‘재생’을 켜세요.",
+      "done": "finished && hasHit && !wrongWall && !scatterUnavailable",
+      "view": "top"
+    },
+    {
+      "id": "g6",
+      "text": "Tracker에서 충돌 직전과 직후의 직선 구간을 따로 골라 t–x와 t–y 기울기를 구하세요.",
+      "hint": "충돌 프레임과 후속 충돌을 빼고 가능하면 구간마다 세 프레임 이상을 쓰세요. IV에서는 먼저 질량을 추정한 뒤 저울을 누르세요.",
+      "done": "finished && hasHit && !wrongWall && !scatterUnavailable && (mode != 'unknown' || revealed)",
+      "view": "top"
+    },
+    {
+      "id": "g7",
+      "text": "충돌 한 번마다 표에 한 줄을 기록하고 저울 질량과 Tracker 속도 성분을 채우세요.",
+      "hint": "가상 기록에는 원판 1의 출발 속력 설정이 들어갑니다.",
       "done": "recorded() >= 1",
       "view": "all"
     }
@@ -201,19 +226,34 @@
       "text": "선택된 실험의 질량 조건을 확인하세요. IV의 밀봉 원판에는 고리를 추가하지 않습니다."
     },
     {
-      "when": "playing && speed1 < 0.1",
+      "when": "playing && airReady && ringsReady && speed1 < 0.1",
       "level": "warn",
-      "text": "출발하려면 가상 출발 속력을 0.10 m/s 이상으로 설정하세요."
+      "text": "다시 놓은 뒤 원판 1을 더 많이 당겨 0.10 m/s 이상으로 출발시키세요."
     },
     {
-      "when": "mode == 'stationary' && abs(offset) < 0.05",
+      "when": "playing && canRun && (mode == 'equal' || mode == 'unequal' || mode == 'unknown') && speed2 == 0",
       "level": "info",
-      "text": "정면 탄성충돌에서는 한 원판이 멈춥니다. 산란각을 비교하려면 빗맞음 값을 바꾸세요."
+      "text": "원판 2가 준비되지 않아 정지 상태에서 시작했습니다. 다시 놓은 뒤 원판 2를 먼저 당기고 원판 1을 놓으세요."
     },
     {
-      "when": "mode == 'unknown' && (abs(offset) < 0.25 || abs(offset) > 0.85)",
+      "when": "missed",
+      "level": "warn",
+      "text": "원판이 서로 만나기 전에 철선 쪽으로 갔습니다. 다시 놓은 뒤 두 경로가 테이블 안에서 만나도록 당기는 방향을 바꾸세요."
+    },
+    {
+      "when": "wrongWall",
+      "level": "warn",
+      "text": "오른쪽 철선을 향해 다시 놓으세요. 측정 V의 Tracker 분석은 오른쪽 철선을 기준으로 합니다."
+    },
+    {
+      "when": "scatterUnavailable",
       "level": "info",
-      "text": "추정에 필요한 두 속도 성분 변화가 작아질 수 있습니다. 비스듬한 충돌을 찍고 축별 계산 가능 여부를 확인하세요."
+      "text": "정면 충돌 등으로 한 원판이 멈춰 산란각을 비교하기 어렵습니다. 다시 놓은 뒤 원판 1을 조금 비껴 겨냥하세요."
+    },
+    {
+      "when": "weakMassTransfer",
+      "level": "info",
+      "text": "미지 질량을 추정하려면 두 축에서 속도 변화가 필요합니다. 다시 놓은 뒤 원판 중심선을 비스듬하게 맞히도록 조정하세요."
     }
   ]
 }

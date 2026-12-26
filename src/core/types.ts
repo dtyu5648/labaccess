@@ -72,7 +72,7 @@ export interface Rule {
   count?: number; threshold?: number; limit?: number; center?: string; minEach?: number; maxRatio?: number; maxGap?: number;
   why?: string; runs?: string[];
 }
-export interface TestCase { name: string; state: State; wires?: string; t?: number; expect: Record<string, number>; tol: number; source: string }
+export interface TestCase { name: string; state: State; wires?: string; t?: number; expect: Record<string, number | null>; tol: number; source: string }
 export interface SourceItem { id: string; title: string; kind: string; locator?: string; url?: string; usedFor: string }
 export interface Pkg {
   manifest: Manifest; experiment: Experiment; scene: Scene; interaction: Interaction;

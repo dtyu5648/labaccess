@@ -1,220 +1,374 @@
 {
   "cases": [
     {
-      "name": "I. 같은 질량 원판의 출발 위치",
+      "name": "I 정면 탄성충돌 후",
       "state": {
         "mode": "equal",
-        "offset": 0.5,
-        "speed1": 0.45,
-        "playing": false
-      },
-      "wires": "equal",
-      "t": 0,
-      "expect": {
-        "pos1X": -0.18598076211353315,
-        "pos1Y": -0.015,
-        "pos2X": 0.10598076211353316,
-        "pos2Y": 0.015
-      },
-      "tol": 1e-07,
-      "source": "중심선 각도 30°, 접촉 중심의 반간격 0.03 m, 입사 거리 0.16 m와 0.08 m를 기하로 따로 계산."
-    },
-    {
-      "name": "II. 다른 질량에서 좌우 빗맞음 반전",
-      "state": {
-        "mode": "unequal",
-        "offset": -0.5,
-        "speed1": 1,
-        "playing": false
-      },
-      "wires": "unequal",
-      "t": 0,
-      "expect": {
-        "pos1X": -0.18598076211353315,
-        "pos1Y": 0.015,
-        "pos2X": 0.10598076211353316,
-        "pos2Y": -0.015
-      },
-      "tol": 1e-07,
-      "source": "b = −0.5에서 접촉 중심의 x 간격은 같고 y 좌표 부호가 바뀌는 기하 대칭."
-    },
-    {
-      "name": "III. 정지 원판의 출발 위치",
-      "state": {
-        "mode": "stationary",
-        "offset": 0.5,
-        "speed1": 0.45,
-        "playing": false
-      },
-      "wires": "stationary",
-      "t": 0,
-      "expect": {
-        "pos1X": -0.18598076211353315,
-        "pos2X": 0.025980762113533156,
-        "pos2Y": 0.015
-      },
-      "tol": 1e-07,
-      "source": "정지 원판의 출발 위치는 접촉 순간 위치와 일치한다."
-    },
-    {
-      "name": "IV. 밀봉 원판 정면 배치",
-      "state": {
-        "mode": "unknown",
-        "offset": 0,
-        "speed1": 1,
-        "playing": false
-      },
-      "wires": "unknown",
-      "t": 0,
-      "expect": {
-        "pos1X": -0.19,
-        "pos1Y": 0,
-        "pos2X": 0.11,
-        "pos2Y": 0
-      },
-      "tol": 1e-07,
-      "source": "정면 충돌의 접촉 중심은 −0.03 m와 +0.03 m이다. 입사 거리는 0.16 m와 0.08 m이다."
-    },
-    {
-      "name": "V. 최대 입사각의 첫 위치",
-      "state": {
-        "mode": "wall",
-        "wallAngle": 60,
-        "speed1": 1,
-        "playing": false
-      },
-      "wires": "wall",
-      "t": 0,
-      "expect": {
-        "pos1X": 0.19,
-        "pos1Y": -0.13856406460551018
-      },
-      "tol": 1e-07,
-      "source": "철선에 닿는 중심의 x 위치는 0.30−0.03 m이다. 입사 거리 0.16 m를 cos 60°와 sin 60°로 분해."
-    },
-    {
-      "name": "출발 속력 0에서 기록 시각은 0",
-      "state": {
-        "mode": "equal",
-        "offset": 0,
         "playing": true,
         "blower": true,
-        "speed1": 0
-      },
-      "wires": "equal",
-      "t": 20,
-      "expect": {
-        "elapsed": 0,
-        "pos1X": -0.19,
-        "pos2X": 0.11
-      },
-      "tol": 1e-07,
-      "source": "출발 조건 미달이면 t가 주어져도 위치가 준비 상태에 머문다."
-    },
-    {
-      "name": "호스가 분리되면 기록 시각은 0",
-      "state": {
-        "mode": "equal",
-        "offset": 0,
-        "playing": true,
-        "blower": true,
-        "speed1": 1
-      },
-      "wires": "unconnected",
-      "t": 20,
-      "expect": {
-        "elapsed": 0,
-        "pos1X": -0.19,
-        "pos2X": 0.11
-      },
-      "tol": 1e-07,
-      "source": "가상 모델에서 공기 공급이 없으면 유효한 진행 시간이 생기지 않는다."
-    },
-    {
-      "name": "I. 첫 충돌 후 0.08초 위치",
-      "state": {
-        "mode": "equal",
-        "blower": true,
-        "playing": true,
-        "speed1": 0.5,
-        "offset": 0,
-        "wallAngle": 30,
+        "speed1": 0.6,
+        "angle1": 0,
+        "speed2": 0.4,
+        "angle2": 180,
         "diskE": 1
       },
       "wires": "equal",
-      "t": 0.4,
+      "t": 0.30000000000000004,
       "expect": {
-        "pos1X": -0.05,
-        "pos1Y": 0.0,
-        "pos2X": 0.07,
-        "pos2Y": 0.0
+        "pos1X": -0.06,
+        "pos1Y": -0.0,
+        "pos2X": 0.08,
+        "pos2Y": 0.0,
+        "impactTime": 0.22
       },
       "tol": 1e-07,
-      "source": "별도 Python 계산. 두 원판 속도를 질량중심 기준과 충돌 중심선 좌표로 바꾸고 법선 성분을 반발계수로 반전한 뒤, 접촉 위치에 0.08초 동안의 변위를 합산."
+      "source": "독립 계산. 최근접 시각에서 지름 원의 현을 역산한 뒤 질량중심 좌표에서 법선 속도를 반사하고 0.08초 후 좌표를 구했다."
     },
     {
-      "name": "II. 첫 충돌 후 0.08초 위치",
+      "name": "I 비스듬한 충돌 후",
+      "state": {
+        "mode": "equal",
+        "playing": true,
+        "blower": true,
+        "speed1": 0.6,
+        "angle1": 18,
+        "speed2": 0.4,
+        "angle2": 162,
+        "diskE": 1
+      },
+      "wires": "equal",
+      "t": 0.31316831668060785,
+      "expect": {
+        "pos1X": -0.051838401644,
+        "pos1Y": 0.075518223531,
+        "pos2X": 0.071406555299,
+        "pos2Y": 0.021256108423,
+        "impactTime": 0.233168316681
+      },
+      "tol": 1e-07,
+      "source": "독립 계산. 최근접 시각에서 지름 원의 현을 역산한 뒤 질량중심 좌표에서 법선 속도를 반사하고 0.08초 후 좌표를 구했다."
+    },
+    {
+      "name": "II 다른 질량의 충돌 후",
       "state": {
         "mode": "unequal",
-        "blower": true,
         "playing": true,
-        "speed1": 0.5,
-        "offset": 0.5,
-        "wallAngle": 30,
+        "blower": true,
+        "speed1": 0.64,
+        "angle1": 5,
+        "speed2": 0.32,
+        "angle2": -173,
         "diskE": 0.8
       },
       "wires": "unequal",
-      "t": 0.4,
+      "t": 0.3148037622555211,
       "expect": {
-        "pos1X": -0.031763370809,
-        "pos1Y": -0.041432601455,
-        "pos2X": 0.041198153418,
-        "pos2Y": 0.03533277035
+        "pos1X": -0.023683370447,
+        "pos1Y": 0.043276900492,
+        "pos2X": 0.069545296953,
+        "pos2Y": -0.032059275999,
+        "impactTime": 0.234803762256
       },
       "tol": 1e-07,
-      "source": "별도 Python 계산. 두 원판 속도를 질량중심 기준과 충돌 중심선 좌표로 바꾸고 법선 성분을 반발계수로 반전한 뒤, 접촉 위치에 0.08초 동안의 변위를 합산."
+      "source": "독립 계산. 최근접 시각에서 지름 원의 현을 역산한 뒤 질량중심 좌표에서 법선 속도를 반사하고 0.08초 후 좌표를 구했다."
     },
     {
-      "name": "III. 첫 충돌 후 0.08초 위치",
+      "name": "III 정지 원판을 비껴 맞힌 뒤",
       "state": {
         "mode": "stationary",
-        "blower": true,
         "playing": true,
-        "speed1": 0.5,
-        "offset": -0.5,
-        "wallAngle": 30,
+        "blower": true,
+        "speed1": 0.65,
+        "angle1": 10,
+        "speed2": 0.55,
+        "angle2": -85,
         "diskE": 1
       },
       "wires": "stationary",
-      "t": 0.4,
+      "t": 0.45013858436557713,
       "expect": {
-        "pos1X": -0.015980762114,
-        "pos1Y": 0.032320508076,
-        "pos2X": 0.055980762114,
-        "pos2Y": -0.032320508076
+        "pos1X": 0.106276120441,
+        "pos1Y": 0.072023043536,
+        "pos2X": 0.141868858637,
+        "pos2Y": -0.021215309369,
+        "impactTime": 0.370138584366
       },
       "tol": 1e-07,
-      "source": "별도 Python 계산. 두 원판 속도를 질량중심 기준과 충돌 중심선 좌표로 바꾸고 법선 성분을 반발계수로 반전한 뒤, 접촉 위치에 0.08초 동안의 변위를 합산."
+      "source": "독립 계산. 최근접 시각에서 지름 원의 현을 역산한 뒤 질량중심 좌표에서 법선 속도를 반사하고 0.08초 후 좌표를 구했다."
     },
     {
-      "name": "V. 첫 충돌 후 0.08초 위치",
+      "name": "III 정지 원판의 정면 탄성충돌 후",
       "state": {
-        "mode": "wall",
-        "blower": true,
+        "mode": "stationary",
         "playing": true,
-        "speed1": 0.5,
-        "offset": 0,
-        "wallAngle": 30,
+        "blower": true,
+        "speed1": 0.6,
+        "angle1": 0,
+        "speed2": 0,
+        "angle2": 180,
         "diskE": 1
       },
-      "wires": "wall",
-      "t": 0.4,
+      "wires": "stationary",
+      "t": 0.44666666666666677,
       "expect": {
-        "pos1X": 0.242287187079,
-        "pos1Y": 0.02
+        "pos1X": 0.06,
+        "pos1Y": 0.0,
+        "pos2X": 0.168,
+        "pos2Y": 0.0,
+        "impactTime": 0.366666666667
       },
       "tol": 1e-07,
-      "source": "철선에서 접촉 x=0.30−0.03 m. 손계산으로 입사 속력을 cos 30°, sin 30°로 분해하고, 법선 성분을 −0.8배한 뒤 충돌 뒤 0.08초를 적용."
+      "source": "독립 계산. 최근접 시각에서 지름 원의 현을 역산한 뒤 질량중심 좌표에서 법선 속도를 반사하고 0.08초 후 좌표를 구했다."
+    },
+    {
+      "name": "IV 두 원판 충돌 후",
+      "state": {
+        "mode": "unknown",
+        "playing": true,
+        "blower": true,
+        "speed1": 0.65,
+        "angle1": 13,
+        "speed2": 0.45,
+        "angle2": 165,
+        "diskE": 1
+      },
+      "wires": "unknown",
+      "t": 0.28628576383871707,
+      "expect": {
+        "pos1X": -0.070652246791,
+        "pos1Y": 0.051316517508,
+        "pos2X": 0.072201657203,
+        "pos2Y": 0.025463016414,
+        "impactTime": 0.206285763839
+      },
+      "tol": 1e-07,
+      "source": "독립 계산. 최근접 시각에서 지름 원의 현을 역산한 뒤 질량중심 좌표에서 법선 속도를 반사하고 0.08초 후 좌표를 구했다."
+    },
+    {
+      "name": "I 상대 원판을 준비하지 않고 충돌",
+      "state": {
+        "mode": "equal",
+        "playing": true,
+        "blower": true,
+        "speed1": 0.55,
+        "angle1": 0,
+        "speed2": 0,
+        "angle2": 180,
+        "diskE": 1
+      },
+      "wires": "equal",
+      "t": 0.48000000000000004,
+      "expect": {
+        "pos1X": 0.06,
+        "pos1Y": 0.0,
+        "pos2X": 0.164,
+        "pos2Y": 0.0,
+        "impactTime": 0.4
+      },
+      "tol": 1e-07,
+      "source": "독립 계산. 최근접 시각에서 지름 원의 현을 역산한 뒤 질량중심 좌표에서 법선 속도를 반사하고 0.08초 후 좌표를 구했다."
+    },
+    {
+      "name": "I 멀어지는 방향으로 출발",
+      "state": {
+        "mode": "equal",
+        "playing": true,
+        "blower": true,
+        "speed1": 0.6,
+        "angle1": 90,
+        "speed2": 0.4,
+        "angle2": 90
+      },
+      "wires": "equal",
+      "t": 2,
+      "expect": {
+        "impactTime": null,
+        "pos1X": -0.16,
+        "pos1Y": 0.1949,
+        "pos2X": 0.12,
+        "pos2Y": 0.129933333333
+      },
+      "tol": 1e-07,
+      "source": "두 원판은 x 방향으로 0.28 m 떨어진 평행 경로다. 원판 1의 y가 0.195−0.0001 m에서 둘이 멈춘다."
+    },
+    {
+      "name": "I 충돌 후보보다 두 번째 원판이 철선에 먼저 도착",
+      "state": {
+        "mode": "equal",
+        "playing": true,
+        "blower": true,
+        "speed1": 1,
+        "angle1": 0,
+        "speed2": 0.75,
+        "angle2": 0
+      },
+      "wires": "equal",
+      "t": 2,
+      "expect": {
+        "impactTime": null,
+        "pos1X": 0.039866666667,
+        "pos1Y": 0.0,
+        "pos2X": 0.2699,
+        "pos2Y": 0.0
+      },
+      "tol": 1e-07,
+      "source": "두 번째 원판은 0.20초에 오른쪽 철선에 닿지만 따라잡는 데 0.88초가 걸린다. 첫 철선에서 0.1 mm 앞의 시각으로 계산했다."
+    },
+    {
+      "name": "V 오른쪽 철선 반사 후",
+      "state": {
+        "mode": "wall",
+        "playing": true,
+        "blower": true,
+        "speed1": 0.8,
+        "angle1": 15,
+        "speed2": 1,
+        "angle2": 30
+      },
+      "wires": "wall",
+      "t": 0.6464609469704196,
+      "expect": {
+        "pos1X": 0.214362672406,
+        "pos1Y": 0.133853123993,
+        "impactTime": 0.55646094697
+      },
+      "tol": 1e-07,
+      "source": "손계산으로 철선까지의 정상방향 거리를 속도 성분으로 나누었고, 그 성분만 −0.80배하여 접촉 후 0.09초 좌표를 구했다."
+    },
+    {
+      "name": "V 왼쪽 철선 반사 후",
+      "state": {
+        "mode": "wall",
+        "playing": true,
+        "blower": true,
+        "speed1": 0.8,
+        "angle1": 180,
+        "speed2": 1,
+        "angle2": 30
+      },
+      "wires": "wall",
+      "t": 0.2275,
+      "expect": {
+        "pos1X": -0.2124,
+        "pos1Y": 0.0,
+        "impactTime": 0.1375
+      },
+      "tol": 1e-07,
+      "source": "손계산으로 철선까지의 정상방향 거리를 속도 성분으로 나누었고, 그 성분만 −0.80배하여 접촉 후 0.09초 좌표를 구했다."
+    },
+    {
+      "name": "V 위쪽 철선 반사 후",
+      "state": {
+        "mode": "wall",
+        "playing": true,
+        "blower": true,
+        "speed1": 0.8,
+        "angle1": 90,
+        "speed2": 1,
+        "angle2": 30
+      },
+      "wires": "wall",
+      "t": 0.33375,
+      "expect": {
+        "pos1X": -0.16,
+        "pos1Y": 0.1374,
+        "impactTime": 0.24375
+      },
+      "tol": 1e-07,
+      "source": "손계산으로 철선까지의 정상방향 거리를 속도 성분으로 나누었고, 그 성분만 −0.80배하여 접촉 후 0.09초 좌표를 구했다."
+    },
+    {
+      "name": "V 아래쪽 철선 반사 후",
+      "state": {
+        "mode": "wall",
+        "playing": true,
+        "blower": true,
+        "speed1": 0.8,
+        "angle1": -90,
+        "speed2": 1,
+        "angle2": 30
+      },
+      "wires": "wall",
+      "t": 0.33375,
+      "expect": {
+        "pos1X": -0.16,
+        "pos1Y": -0.1374,
+        "impactTime": 0.24375
+      },
+      "tol": 1e-07,
+      "source": "손계산으로 철선까지의 정상방향 거리를 속도 성분으로 나누었고, 그 성분만 −0.80배하여 접촉 후 0.09초 좌표를 구했다."
+    },
+    {
+      "name": "I 준비 중 시작 위치 고정",
+      "state": {
+        "mode": "equal",
+        "playing": false,
+        "blower": true,
+        "speed1": 0.8,
+        "angle1": 90,
+        "speed2": 0.9,
+        "angle2": -90
+      },
+      "wires": "equal",
+      "t": 8,
+      "expect": {
+        "impactTime": null,
+        "elapsed": 0,
+        "pos1X": -0.16,
+        "pos1Y": 0.0,
+        "pos2X": 0.12,
+        "pos2Y": 0.0
+      },
+      "tol": 1e-07,
+      "source": "출발 스위치가 꺼져 있으면 설정값과 상관없이 처음 두 위치에 있다."
+    },
+    {
+      "name": "I 최소 속력 미달",
+      "state": {
+        "mode": "equal",
+        "playing": true,
+        "blower": true,
+        "speed1": 0.09,
+        "angle1": 0,
+        "speed2": 0.9,
+        "angle2": 180
+      },
+      "wires": "equal",
+      "t": 8,
+      "expect": {
+        "impactTime": null,
+        "elapsed": 0,
+        "pos1X": -0.16,
+        "pos1Y": 0.0,
+        "pos2X": 0.12,
+        "pos2Y": 0.0
+      },
+      "tol": 1e-07,
+      "source": "초기 속력 0.10 m/s 기준 미달에서는 두 원판이 출발하지 않는다."
+    },
+    {
+      "name": "호스 분리 상태",
+      "state": {
+        "mode": "equal",
+        "playing": true,
+        "blower": true,
+        "speed1": 1,
+        "angle1": 0,
+        "speed2": 1,
+        "angle2": 180
+      },
+      "wires": "unconnected",
+      "t": 8,
+      "expect": {
+        "impactTime": null,
+        "elapsed": 0,
+        "pos1X": -0.16,
+        "pos1Y": 0.0,
+        "pos2X": 0.12,
+        "pos2Y": 0.0
+      },
+      "tol": 1e-07,
+      "source": "공기가 공급되지 않으면 설정과 관계없이 두 원판이 출발하지 않는다."
     }
   ]
 }

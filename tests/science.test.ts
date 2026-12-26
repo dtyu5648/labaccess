@@ -6,13 +6,14 @@ import { defaults } from '../src/core/control';
 import { load, runner } from './helpers';
 
 const IDS = ['magnetic-field', 'rlc-dev-sample', 'cooling-spec-example'];
-for (const id of IDS) {
+const OWN = [...IDS, 'billiards-mechanics'];
+for (const id of OWN) {
   const p = load(id), call = runner(p);
   test(`${id}: 패키지에 든 계산 시험`, async () => {
     for (const c of p.tests.cases) {
       const pr = p.interaction.presets.find(q => q.id === (c.wires ?? p.interaction.start))!;
       const r = await call('compute', { state: { ...defaults(p.experiment), ...pr.state, ...c.state }, t: c.t ?? 0, wires: pr.wires ?? [], placements: pr.placements ?? {} });
-      for (const [k, v] of Object.entries(c.expect)) expect(Math.abs(r.outputs[k] - v), `${c.name} ${k}`).toBeLessThanOrEqual(Math.max(c.tol * Math.abs(v), c.tol * 1e-3));
+      for (const [k, v] of Object.entries(c.expect)) if (v === null) expect(r.outputs[k], `${c.name} ${k}`).toBeNull(); else expect(Math.abs(r.outputs[k] - v), `${c.name} ${k}`).toBeLessThanOrEqual(Math.max(c.tol * Math.abs(v), c.tol * 1e-3));
     }
   });
   const ref = (refs.cases as unknown as RefCase[]).filter(c => c.pkg === id);

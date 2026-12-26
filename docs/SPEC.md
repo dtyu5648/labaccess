@@ -186,6 +186,8 @@ LabAccess.define({
 
 `{ "cases": [{ "name": "", "state": {}, "wires": "preset id", "t": 0, "expect": { "I": 0.05 }, "tol": 0.001, "source": "" }] }`
 
+값이 없어야 하는 출력(예: 빗나가서 충돌 시각이 없음)은 `expect`에 `null`로 적습니다.
+
 `tol`은 상대오차입니다. 기대값은 `simulation.js`를 실행해 얻지 말고 매뉴얼의 예제, 손계산, 따로 짠 코드에서 가져오고 `source`에 적습니다. 3개 이상, 극단 조건을 하나 이상 넣으세요.
 
 ## 9. sources.json
