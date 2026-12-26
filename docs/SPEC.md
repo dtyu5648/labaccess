@@ -44,7 +44,7 @@
     { "id": "R", "label": "저항", "unit": "Ω", "type": "choice", "values": [{ "value": 100, "label": "100 Ω" }, { "value": 200, "label": "200 Ω" }], "default": 100, "group": "부품" },
     { "id": "on", "label": "전원", "type": "toggle", "default": false, "group": "전원" }
   ],
-  "outputs": [{ "id": "I", "label": "전류", "unit": "A", "digits": 3 }],
+  "outputs": [{ "id": "I", "label": "전류", "unit": "A", "digits": 4 }],
   "clock": { "runWhen": "on", "resetOn": ["on"] },
   "procedure": [{ "id": "p1", "text": "단계", "source": "매뉴얼 3쪽" }],
   "columns": [
@@ -67,7 +67,7 @@
 ```
 
 - `variables`: `scale: "log"`는 로그 눈금입니다(min > 0). `group`이 같은 변수는 화면에 함께 나옵니다. 실제 장비에 없는 모델 값은 group을 `"모델 조건"`으로 둡니다.
-- `outputs`: `compute`가 돌려주는 값입니다. 변수와 id가 겹치면 안 됩니다. true/false 출력은 화면에 숫자로 나오지 않고 조건식에서만 씁니다.
+- `outputs`: `compute`가 돌려주는 값입니다. 변수와 id가 겹치면 안 됩니다. `digits`는 소수 자릿수가 아니라 유효숫자이며 4~10으로 적습니다. 빼면 4입니다. true/false 출력은 화면에 숫자로 나오지 않고 조건식에서만 씁니다.
 - `clock`: 시간이 흐르는 실험에만 씁니다. `runWhen`이 참인 동안 `compute`의 `t`(초)가 늘고, `resetOn`의 변수가 바뀌면 0이 됩니다.
 - `columns`: 학생이 실제로 적는 값입니다. `role`은 `condition`(정한 조건, 하나 이상 필요하고 첫 번째 것을 추천의 기준으로 씀), `trial`(회차), `measured`(잰 값). `record`는 가상 실험에서 기록할 때 가져올 변수나 출력입니다. `altUnits`는 `{"단위": 기준 단위로 바꾸는 배율}`이며 CSV를 읽을 때와 단위 오류를 짐작할 때 씁니다. `record`가 없는 열은 학생이 직접 재서 적는 값이며, 가상 기록 때 빈칸으로 남습니다. 일부 세부 실험에서만 쓰는 열에는 `"runs": ["run id"]`를 붙입니다.
 - `derived`: 열로 계산하는 값입니다. 앞에서 만든 derived도 쓸 수 있습니다. 0으로 나누거나 빈칸이 있어 계산할 수 없으면 플랫폼이 빈칸으로 보여 주므로 −1 같은 대체 숫자를 만들지 마세요. `runs`로 필요한 세부 실험에서만 보이게 할 수 있습니다.

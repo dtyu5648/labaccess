@@ -1,9 +1,11 @@
 import type { Dataset, State, Wire } from './types';
+import type { Trial } from './whatif';
 
 export interface CheckLog { at: number; run: string; kind: string; n: number; targets: Record<string, { value: number; se: number }>; counts: Record<string, number> }
 export interface Session {
   id: string; at: number; stage: string; run: string; state?: State; wires?: Wire[]; placements?: Record<string, string>;
   guide: string[]; data: Record<string, Record<string, Dataset>>; checks: CheckLog[]; todo: Record<string, { x: number; times: number }[]>;
+  /** What-if Lab에서 한 가상 실험. 실측값과 섞지 않고 따로 둔다. */ trials?: Record<string, Trial[]>;
 }
 const open = () => new Promise<IDBDatabase>((ok, no) => {
   const r = indexedDB.open('labaccess', 1);

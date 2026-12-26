@@ -5,7 +5,10 @@ import { strFromU8, strToU8, zipSync } from 'fflate';
 import { open } from './common.mjs';
 const root = fileURLToPath(new URL('../../packages/cooling-spec-example', import.meta.url)), src = {};
 const walk = (d, p = '') => readdirSync(d).forEach(f => (statSync(join(d, f)).isDirectory() ? walk(join(d, f), `${p}${f}/`) : (src[p + f] = new Uint8Array(readFileSync(join(d, f)))))); walk(root);
-const make = (id, change = {}) => { const f = { ...src }, m = JSON.parse(strFromU8(f['manifest.json'])); f['manifest.json'] = strToU8(JSON.stringify({ ...m, id, title: `시험 ${id}` })); for (const [k, v] of Object.entries(change)) f[k] = typeof v === 'function' ? strToU8(v(strFromU8(f[k]))) : strToU8(v); return Buffer.from(zipSync(f)); };
+const make = (id, change = {}) => { const f = { ...src }, m = JSON.parse(strFromU8(f['manifest.json'])); f['manifest.json'] = strToU8(JSON.stringify({ ...m, id, title: `시험 ${id}` })); for (const [k, v] of Object.entries(change)) f[k] = typeof v === 'function' ? strToU8(v(strFromU8(f[k]))) : strToU8(v);
+  // 계산 코드를 통째로 바꾸면 예제의 What-if 탐구와 그 시험은 뺀다.
+  if (typeof change['simulation.js'] === 'string') for (const [k, g] of [['experiment.json', o => { delete o.whatIf; }], ['test_cases.json', o => { o.cases = o.cases.filter(c => !c.explore); }]]) { const o = JSON.parse(strFromU8(f[k])); g(o); f[k] = strToU8(JSON.stringify(o)); }
+  return Buffer.from(zipSync(f)); };
 const t = await open(), { page, ok, until } = t, put = async (name, buffer) => { await t.go('make'); await page.locator('[data-testid=zip]').setInputFiles({ name, mimeType: 'application/zip', buffer }); await page.waitForSelector('.import-result'); await page.waitForTimeout(150); return page.locator('.import-result').innerText(); };
 const install = async (id, change) => { const s = await put(`${id}.zip`, make(id, change)); if (!s.includes('실행될 코드')) throw new Error(s); await page.locator('.agree input').check(); await page.getByRole('button', { name: '등록하고 열기' }).click(); await page.waitForFunction(k => location.hash.includes(k), id); await page.waitForTimeout(500); };
 

@@ -1,16 +1,18 @@
 import { evaluate } from './expr';
 import { derive, fmt } from './data';
+import { analysesOf, chain, judgeAnalyses, type AnaState, type Chain } from './goals';
 import type { DesignResult, Experiment, FitResult, Row, Rule } from './types';
 
-export type Status = 'ok' | 'missing' | 'error' | 'check' | 'unknown';
+/** 걸린 항목은 일곱 가지로 나눈다. 이론과 다르다는 이유만으로 오류로 부르지 않는다. */
+export type Status = 'ok' | 'missing' | 'format' | 'impossible' | 'error' | 'check' | 'normal' | 'unknown';
 export const STATUS_LABEL: Record<Status, string> = {
-  ok: '확보 완료', missing: '필수 데이터 부족', error: '오류 가능성', check: '추가 확인 필요', unknown: '현재 정보로 판단 불가',
+  missing: '데이터 누락', format: '단위·형식 오류', impossible: '불가능한 값', error: '측정 오류 가능성', check: '추가 확인 필요', unknown: '현재 정보로 판단 불가', normal: '정상적인 실험 오차', ok: '확보 완료',
 };
 export interface Finding {
   rule: string; type: string; label: string; status: Status; detail: string; goal: string; why?: string; source: string;
-  rows: string[]; measure: { x: number | null; label: string; times: number }[]; zone?: [number, number];
+  rows: string[]; measure: { x: number | null; label: string; times: number }[]; zone?: [number, number]; column?: string;
 }
-export interface Report { findings: Finding[]; goals: { id: string; text: string; status: Status }[]; excluded: Record<string, string>; basis: 'fit' | 'nominal' }
+export interface Report { findings: (Finding & Chain)[]; analyses: AnaState[]; goals: { id: string; text: string; status: Status }[]; excluded: Record<string, string>; basis: 'fit' | 'nominal' }
 
 const median = (a: number[]) => { const s = [...a].sort((p, q) => p - q), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 type D = { row: Row; v: Record<string, number | null> };
@@ -27,6 +29,10 @@ function groups(ds: D[], by: string[]) {
 export function screen(x: Experiment, rules: Rule[], rows: Row[]) {
   const ds: D[] = rows.map(row => ({ row, v: derive(x, row) })), excluded: Record<string, string> = {};
   const out = new Map<string, { bad: D[]; judged: number; groups: number }>();
+  for (const c of x.columns) if (c.physical) {
+    const [lo, hi] = c.physical, bad = ds.filter(d => d.v[c.id] !== null && ((lo !== null && d.v[c.id]! < lo) || (hi !== null && d.v[c.id]! > hi)));
+    bad.forEach(d => (excluded[d.row.id] = `${c.label}: 물리적으로 불가능한 값`)); out.set(`physical:${c.id}`, { bad, judged: ds.length, groups: 0 });
+  }
   for (const r of rules) {
     if (r.type === 'range') {
       const has = ds.filter(d => d.v[r.column!] !== null);
@@ -78,7 +84,10 @@ export function exitCheck(x: Experiment, rules: Rule[], rows: Row[], fit: FitRes
           const bad = ds.filter(d => r.columns!.some(k => d.v[k] === null));
           if (!bad.length) return ok('필수 칸이 모두 채워져 있습니다.');
           const cx = x.columns.find(k => k.role === 'condition')?.id;
-          return no(`빈칸이나 숫자가 아닌 값이 ${bad.length}줄 있습니다: ${lines(bad)}`, {
+          // 글자가 들어 있는 칸은 재지 않은 것이 아니라 잘못 적은 것이다.
+          const odd = bad.flatMap(d => r.columns!.filter(k => d.v[k] === null && d.row.bad?.[k]).map(k => `${lineOf(d)} ${col(k)!.label} "${d.row.bad![k]}"`));
+          if (odd.length && bad.every(d => r.columns!.every(k => d.v[k] !== null || d.row.bad?.[k]))) return no(`숫자로 읽을 수 없는 칸이 있습니다: ${odd.slice(0, 5).join(', ')}`, { status: 'format', rows: bad.map(d => d.row.id) });
+          return no(`꼭 필요한 값이 빠진 줄이 ${bad.length}개 있습니다: ${lines(bad)}.${odd.length ? ` 숫자로 읽을 수 없는 칸도 있습니다: ${odd.slice(0, 3).join(', ')}` : ''}`, {
             rows: bad.map(d => d.row.id),
             measure: bad.slice(0, 8).map(d => ({ x: cx ? d.v[cx] : null, times: 1, label: `${cx && d.v[cx] !== null ? F(cx, d.v[cx]!) + '의 ' : lineOf(d) + '의 '}${r.columns!.filter(k => d.v[k] === null).map(k => col(k)!.label).join(', ')}` })),
           });
@@ -99,12 +108,12 @@ export function exitCheck(x: Experiment, rules: Rule[], rows: Row[], fit: FitRes
           const hit = alt.find(([, k]) => s.bad.every(d => d.v[c!]! * k >= Number(r.min) && d.v[c!]! * k <= Number(r.max)));
           const back = alt.find(([, k]) => s.bad.every(d => d.v[c!]! / k >= Number(r.min) && d.v[c!]! / k <= Number(r.max)));
           const hint = hit ? ` ${hit[0]} 단위 값을 ${(col(c) as any).unit}로 적었을 가능성이 있습니다.` : back ? ` ${back[0]} 단위로 잘못 불러왔을 가능성이 있습니다.` : ' 실제로 그 조건에서 쟀는지 확인하세요.';
-          return no(`계획한 범위를 벗어난 값이 ${s.bad.length}개 있습니다: ${lines(s.bad)}.${hint}`, { rows: s.bad.map(d => d.row.id) });
+          return no(`계획한 범위를 벗어난 값이 ${s.bad.length}개 있습니다: ${lines(s.bad)}.${hint}`, { rows: s.bad.map(d => d.row.id), ...((hit || back) && { status: 'format' as Status }) });
         }
         case 'outlier': {
           const s = screened.get(r.id)!;
           if (!s.judged) return unk('같은 조건을 3번 이상 잰 데이터가 없어 이상값을 가려낼 수 없습니다.');
-          if (!s.bad.length) return ok(`반복 측정이 중앙값의 ±${r.threshold! * 100}% 안에 있습니다.${s.judged < s.groups ? ` 반복이 3회 미만인 조건 ${s.groups - s.judged}개는 판단하지 못했습니다.` : ''}`);
+          if (!s.bad.length) return { ...ok(''), status: 'normal', detail: `반복 측정이 중앙값의 ±${r.threshold! * 100}% 안에서 흩어져 있습니다. 실험에서 늘 생기는 정도의 차이입니다.${s.judged < s.groups ? ` 반복이 3회 미만인 조건 ${s.groups - s.judged}개는 판단하지 못했습니다.` : ''}` };
           const cx = r.by![0];
           return no(`같은 조건의 중앙값에서 ${r.threshold! * 100}% 넘게 벗어난 값이 있습니다: ${lines(s.bad)}. 지우지 말고 다시 재서 확인하세요.`, {
             rows: s.bad.map(d => d.row.id), measure: [...new Set(s.bad.map(d => d.v[cx]!))].map(v => ({ x: v, times: 1, label: F(cx, v) })),
@@ -167,13 +176,30 @@ export function exitCheck(x: Experiment, rules: Rule[], rows: Row[], fit: FitRes
     if (!fixable.size || !['repeats', 'coverage', 'both_sides', 'spacing'].includes(r.type) || f.status === 'ok' || judge(r, restored).status !== 'ok') return f;
     return { ...f, status: 'unknown', detail: '오류 가능성이 있는 줄을 빼면 모자랍니다. 그 줄을 먼저 바로잡으면 채워집니다.', measure: [], zone: undefined };
   });
-  const order: Status[] = ['missing', 'error', 'check', 'unknown', 'ok'];
+  // 물리로 정해지는 범위. 규칙을 적지 않아도 열에 physical이 있으면 본다.
+  for (const c of x.columns) { const s = screened.get(`physical:${c.id}`); if (s?.bad.length) findings.unshift({ rule: `physical:${c.id}`, type: 'physical', label: `${c.label}의 불가능한 값`, status: 'impossible', goal: rules.find(r => r.columns?.includes(c.id) || r.column === c.id)?.goal ?? x.objectives[0].id, source: '열에 적힌 물리 범위', column: c.id, rows: s.bad.map(d => d.row.id), measure: [],
+    detail: `${lines(s.bad)}의 값 ${s.bad.slice(0, 3).map(d => F(c.id, d.v[c.id]!)).join(', ')}은(는) 있을 수 없습니다. ${c.physical![0] !== null ? `${F(c.id, c.physical![0]!)}보다 작을 수 없습니다.` : ''}${c.physical![1] !== null ? ` ${F(c.id, c.physical![1]!)}보다 클 수 없습니다.` : ''}`.trim() }); }
+  // 모델에 맞춘 곡선과의 차이. 설계값이 아니라 데이터에 맞춘 곡선과 견주므로 이론값과 다르다는 이유로 걸리지 않는다.
+  const a = x.analysis;
+  if (a && fit?.ok && pre.points.length >= a.parameters.length + 3 && fit.curve.length > 1 && rows.length) {
+    const at = (v: number) => { const c = fit.curve; let i = c.findIndex(q => q.x >= v); if (i <= 0) i = 1; const p = c[i - 1], q = c[i]; return p.y + ((q.y - p.y) * (v - p.x)) / (q.x - p.x || 1); };
+    const use = ds.filter(d => !excluded[d.row.id] && d.v[a.x] !== null && d.v[a.y] !== null).map(d => { const y = at(d.v[a.x]!); return { d, k: Math.abs(d.v[a.y]! - y) / Math.max(Math.hypot((a.relNoise ?? 0) * y, a.absNoise ?? 0), 1e-12) }; }), far = use.filter(q => q.k > 5), base = { rule: 'residual', type: 'residual', label: '모델 곡선과의 차이', goal: a.targets.find(t => t.goal)?.goal ?? x.objectives[0].id, source: '패키지에 적힌 측정 잡음 (relNoise, absNoise)', measure: [] as Finding['measure'], column: a.y };
+    findings.push(!far.length ? { ...base, status: 'normal', rows: [], detail: `모든 점이 데이터에 맞춘 곡선에서 예상 잡음의 ${Math.max(1, Math.ceil(Math.max(...use.map(q => q.k))))}배 안에 있습니다.` }
+      : far.length > use.length * 0.25 ? { ...base, status: 'unknown', rows: [], detail: `예상 잡음의 5배 넘게 벗어난 점이 ${use.length}개 가운데 ${far.length}개입니다. 측정이 잘못됐는지, 모델에 넣지 않은 효과인지 이 데이터만으로는 알 수 없습니다.` }
+      : { ...base, status: 'check', rows: far.map(q => q.d.row.id), detail: `곡선에서 예상 잡음의 5배 넘게 벗어난 점이 있습니다: ${lines(far.map(q => q.d))}. 이것만으로 오류라고 할 수는 없습니다.`, measure: [...new Set(far.map(q => q.d.v[a.x]!))].map(v => ({ x: v, times: 1, label: F(a.x, v) })) });
+  }
+  const order: Status[] = ['missing', 'impossible', 'error', 'format', 'check', 'unknown', 'normal', 'ok'];
   const goals = x.objectives.map(g => {
     const f = findings.filter(q => q.goal === g.id);
     return { id: g.id, text: g.text, status: f.length ? order.find(s => f.some(q => q.status === s))! : ('unknown' as Status) };
   });
-  return { findings, goals, excluded, basis: useFit ? 'fit' : 'nominal' };
+  const analyses = judgeAnalyses(x, analysesOf(x, rules), rows, excluded, fit);
+  return { findings: chain(x, rules, analyses, findings, rows), analyses, goals, excluded, basis: useFit ? 'fit' : 'nominal' };
 }
-/** 부족한 필수 측정의 조건 목록. 추천이 이 조건을 먼저 채우게 한다. */
-export const mustX = (r: Report, cond: string, rules: Rule[]) => [...new Set(r.findings.filter(f => f.status === 'missing' && (f.type === 'required' || rules.some(q => q.id === f.rule && (q.column === cond || q.by?.[0] === cond)))).flatMap(f => f.measure).flatMap(m => (m.x === null ? [] : [m.x])))];
-export const designNote = (d: DesignResult) => (d.basis === 'fit' ? '지금 데이터로 추정한 값을 바탕으로 계산했습니다.' : '데이터에서 추정한 값이 아직 불안정해 설계값을 바탕으로 계산했습니다. 몇 점을 더 잰 뒤 다시 확인하세요.');
+/** 추천이 먼저 채울 조건. must는 빠진 필수 측정, next는 확인이 필요한 조건이다. 횟수만큼 되풀이해 넣는다. */
+export function mustX(r: Report, cond: string, rules: Rule[]) {
+  const on = (f: Finding) => f.type === 'required' || f.type === 'residual' || rules.some(q => q.id === f.rule && (q.column === cond || q.by?.[0] === cond)), of = (l: Report['findings']) => { const m = new Map<number, number>(); l.filter(on).flatMap(f => f.measure).forEach(q => q.x !== null && m.set(q.x, Math.max(m.get(q.x) ?? 0, q.times))); return m; };
+  const now = r.findings.filter(f => f.when === 'now'), a = of(now.filter(f => f.status === 'missing')), b = of(now.filter(f => f.status !== 'missing')), flat = (m: Map<number, number>) => [...m].flatMap(([x, n]) => Array<number>(Math.min(n, 10)).fill(x));
+  return { must: flat(a).slice(0, 60), next: flat(new Map([...b].filter(([x]) => !a.has(x)))).slice(0, 60) };
+}
+export const designNote = (d: DesignResult) => (d.basis === 'fit' ? '지금 데이터로 추정한 값을 바탕으로 계산했습니다.' : '데이터에서 추정한 값이 아직 불안정해, 설계값이 맞다고 보고 계산했습니다. 몇 점을 더 잰 뒤 다시 확인하세요.');

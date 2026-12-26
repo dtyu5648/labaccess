@@ -118,7 +118,7 @@
     return [...s];
   };
   // 목표값의 상대 표준오차가 가장 많이 줄어드는 조건을 한 번에 하나씩 고른다.
-  const design = ({ analysis: a, points, budget, fitted, run: RUN, must = [] }) => {
+  const design = ({ analysis: a, points, budget, fitted, run: RUN, must = [], next = [] }) => {
     const m = make(a), ok = fitted && fitted.ok && !(fitted.atBound || []).length;
     const u = ok ? m.P.map((q, i) => fitted.params[q.id] / m.S[i]) : m.u0;
     const prior = m.P.map((q, i) => 1 / ((q.priorRel ?? 0.3) * Math.abs(m.u0[i]) || 1) ** 2);
@@ -129,28 +129,40 @@
     const cands = candidates(a.candidates).map(x => ({ x, I: info(m, u, [x]) }));
     const add = (F, I) => F.map((r, i) => r.map((v, j) => v + I[i][j]));
     // 규칙이 요구하는 조건이 남아 있으면 그중에서 먼저 고른다. 없으면 후보 전체에서 고른다.
-    const left = must.filter(Number.isFinite).map(x => ({ x, I: info(m, u, [x]), must: true })), need = new Set(left.map(c => c.x));
+    const tier = l => l.filter(Number.isFinite).map(x => ({ x, I: info(m, u, [x]), must: true })), tiers = [tier(must), tier(next)], need = new Set(tiers.flat().map(c => c.x));
     let F = base; const picks = [];
     for (let b = 0; b < budget; b++) {
-      let best = null;
+      let best = null; const left = tiers.find(l => l.length) || [];
       for (const c of left.length ? left : cands) { const l = loss(add(F, c.I)); if (!best || l < best.l) best = { l, c }; }
       if (!best) break;
       F = add(F, best.c.I); picks.push(best.c.x); if (best.c.must) left.splice(left.indexOf(best.c), 1);
     }
+    // 목표에 닿으려면 몇 번이 더 필요한지 같은 방법으로 이어서 센다.
+    const met = G => rel(G).every((v, i) => v <= a.targets[i].relSE);
+    let needed = null, G = base; const order = picks.slice();
+    for (let n = 0; n <= 60; n++) {
+      if (met(G)) { needed = n; break; }
+      let x = order[n];
+      if (x === undefined) { let best = null; for (const c of cands) { const l = loss(add(G, c.I)); if (!best || l < best.l) best = { l, c }; } if (!best) break; x = best.c.x; }
+      G = add(G, info(m, u, [x]));
+    }
+    // 견줄 기준: 같은 횟수를 후보 구간에 고르게 나눠 쟀을 때.
+    let E = base; for (let i = 0; i < budget && cands.length; i++) E = add(E, cands[Math.min(cands.length - 1, Math.floor(((i + 0.5) / budget) * cands.length))].I);
     const count = new Map(); picks.forEach(x => count.set(x, (count.get(x) || 0) + 1));
     const named = v => Object.fromEntries(a.targets.map((t, i) => [t.id, v[i]]));
     const out = {
-      basis: ok ? 'fit' : 'nominal', before: named(rel(base)), after: named(rel(F)),
+      basis: ok ? 'fit' : 'nominal', before: named(rel(base)), after: named(rel(F)), even: named(rel(E)), needed,
       suggestions: [...count].map(([x, repeats]) => ({ x, repeats, reason: '' })),
     };
     for (const s of out.suggestions) {
       const l0 = rel(base), l1 = rel(add(base, info(m, u, [s.x])));
       const gain = a.targets.map((t, i) => ({ t, g: 1 - l1[i] / l0[i] })).sort((p, q) => q.g - p.g)[0];
-      s.reason = `${need.has(s.x) ? '빠진 필수 측정입니다. ' : ''}이 조건에서 한 번 더 재면 ${gain.t.label}의 예상 불확도가 약 ${Math.max(0, gain.g * 100).toFixed(0)}% 줄어듭니다.`;
+      s.must = need.has(s.x); s.target = gain.t.id; s.gain = Math.max(0, gain.g);
+      s.reason = `${must.includes(s.x) ? '빠진 필수 측정입니다. ' : need.has(s.x) ? '점검에서 확인이 필요하다고 나온 조건입니다. ' : ''}이 조건에서 한 번 더 재면 ${gain.t.label}의 예상 불확도가 약 ${Math.max(0, gain.g * 100).toFixed(0)}% 줄어듭니다.`;
     }
     if (pkg.recommend) {
       const r = pkg.recommend({ defaults: out, points, budget, fitted, run: RUN });
-      if (r && Array.isArray(r.suggestions)) return { ...out, note: String(r.note || ''), suggestions: r.suggestions.filter(s => Number.isFinite(s.x)).slice(0, 20).map(s => ({ x: s.x, repeats: Math.max(1, s.repeats | 0), reason: String(s.reason || '') })) };
+      if (r && Array.isArray(r.suggestions)) return { ...out, own: true, needed: null, after: {}, note: String(r.note || ''), suggestions: r.suggestions.filter(s => Number.isFinite(s.x)).slice(0, 20).map(s => ({ x: s.x, repeats: Math.max(1, s.repeats | 0), reason: String(s.reason || '') })) };
     }
     return out;
   };
@@ -160,9 +172,16 @@
   };
   const nominal = ({ analysis: a }) => { const p = Object.fromEntries(a.parameters.map(q => [q.id, q.init])); return { ...p, ...(pkg.derive ? pkg.derive(p, RUN) : {}) }; };
   const predictAt = ({ xs, params }) => xs.map(x => pkg.predict(x, params, RUN));
+  // What-if Lab: 여러 조건을 한 번에 계산한다. 한 조건이 실패해도 나머지는 돌려준다.
+  const explore = ({ id, list, analysis: a }) => list.map(values => {
+    try {
+      // 따로 정한 탐구가 없으면 추정용 모델의 매개변수를 바꾼 곡선을 돌려준다.
+      if (id === '@model') { const params = { ...nominal({ analysis: a }), ...values }; const c = a.candidates, r = Number((c.scale === 'log' ? Math.sqrt(c.min * c.max) : (c.min + c.max) / 2).toPrecision(3)); return { ok: true, results: { ...(pkg.derive ? pkg.derive(params, RUN) : {}), '@y': pkg.predict(r, params, RUN) }, curve: curve({ analysis: a, params }) }; }
+      return { ok: true, ...pkg.explore({ id, values, run: RUN }) }; } catch (e) { return { ok: false, error: String((e && e.message) || e).slice(0, 200) }; }
+  });
   const methods = {
-    ping: () => ({ compute: !!pkg.compute, predict: !!pkg.predict, recommend: !!pkg.recommend }),
-    compute: a => pkg.compute(a), fit, design, curve, nominal, predictAt,
+    ping: () => ({ compute: !!pkg.compute, predict: !!pkg.predict, recommend: !!pkg.recommend, explore: !!pkg.explore }),
+    compute: a => pkg.compute(a), fit, design, curve, nominal, predictAt, explore,
   };
   self.__methods = methods;
   self.onmessage = e => {

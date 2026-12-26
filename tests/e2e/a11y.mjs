@@ -19,10 +19,10 @@ await step(7, B('지금부터')); await step(Math.floor(0.13 / s.speed1 * 60), B
 ok('키보드로 구한 속도가 5% 안에서 같음', Math.abs(v / want - 1) < 0.05, `${v} / ${want.toFixed(3)} m/s`); await reach(B('표의 칸에 넣기'), 'Enter'); await reach(B('이 줄을 표에 저장'), 'Enter'); ok('키보드로 표에 저장', await page.getByTestId('saved').count() === 1);
 await t.go('lab/magnetic-field/pre'); await page.waitForFunction(() => window.__lab?.pkg.manifest.id === 'magnetic-field', null, { timeout: 60000 }); await page.waitForTimeout(500); await reach(B('경량'), 'Enter'); await page.waitForTimeout(400); const fig = await page.locator('figcaption').allInnerTexts(); ok('경량 화면의 계기도 글자로 읽힘', fig.length > 0 && fig.every(q => /: .+/.test(q)), fig.join(' | '));
 // axe-core가 있으면 화면마다 WCAG 2.1 A·AA 자동 점검을 한다.
-if (process.env.AXE) for (const h of ['', 'make', 'verify', 'lab/billiards-mechanics/pre', 'lab/magnetic-field/pre', 'lab/magnetic-field/in', 'lab/magnetic-field/exit', 'lab/magnetic-field/post', 'lab/magnetic-field/about']) {
+if (process.env.AXE) for (const h of ['', 'make', 'verify', 'lab/billiards-mechanics/pre', 'lab/magnetic-field/pre', 'lab/magnetic-field/in', 'lab/magnetic-field/exit', 'lab/magnetic-field/post', 'lab/magnetic-field/whatif', 'lab/magnetic-field/about']) {
   await t.go(h); await page.waitForTimeout(900); await page.evaluate(await (await import('node:fs')).promises.readFile(process.env.AXE, 'utf8')); const r = await page.evaluate(() => window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'], iframes: false }));
   ok(`axe ${h || '목록'}`, !r.violations.length, r.violations.map(q => `${q.id}×${q.nodes.length} ${q.nodes[0].target} ${q.nodes[0].any[0]?.message ?? ''}`).join(' / '));
 }
 // 글자를 두 배로 키워도 가로로 잘리지 않는지
-await page.setViewportSize({ width: 720, height: 450 }); for (const h of ['', 'make', 'lab/billiards-mechanics/pre', 'lab/magnetic-field/in', 'lab/magnetic-field/exit']) { await t.go(h); await page.waitForTimeout(400); const w = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); ok(`200% 확대에서 가로로 넘치지 않음: ${h || '목록'}`, w <= 1, `${w}px`); }
+await page.setViewportSize({ width: 720, height: 450 }); for (const h of ['', 'make', 'lab/billiards-mechanics/pre', 'lab/magnetic-field/in', 'lab/magnetic-field/exit', 'lab/magnetic-field/whatif']) { await t.go(h); await page.waitForTimeout(400); const w = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); ok(`200% 확대에서 가로로 넘치지 않음: ${h || '목록'}`, w <= 1, `${w}px`); }
 ok('콘솔 오류 없음', !t.errors.length, t.errors.join()); await t.close();

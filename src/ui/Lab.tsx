@@ -14,9 +14,12 @@ import { FilmPanel, newWork, KeyPoint, Overlay, RowForm, Saved, Scrubber, type T
 import { DataStage } from './DataStage';
 import { CheckStage, PostStage } from './CheckStage';
 import { AboutStage } from './About';
+import { WhatIfStage } from './WhatIf';
 
-export const STAGES = [['pre', '예습'], ['in', '측정 기록'], ['exit', 'Exit Check'], ['post', '분석'], ['about', '모델과 근거']] as const;
+export const STAGES = [['pre', '예습'], ['in', '측정 기록'], ['exit', 'Exit Check'], ['post', '분석과 What-if'], ['about', '모델과 근거']] as const;
 export const MODEL: Record<string, string> = { formula: '수식 기반', data: '데이터 기반', approx: '근사 모델', procedure: '절차 기반' };
+/** 패키지의 digits는 유효숫자다. 소수 자릿수로 잘못 적은 패키지에서도 값이 뭉개지지 않게 4자리 아래로는 줄이지 않는다. */
+const digitsOf = (n?: number) => Math.max(4, n ?? 4);
 export type Update = (f: (s: Session) => Session) => void;
 
 export function Lab({ pkg, session, update, stage }: { pkg: Pkg; session: Session; update: Update; stage: string }) {
@@ -25,19 +28,21 @@ export function Lab({ pkg, session, update, stage }: { pkg: Pkg; session: Sessio
   const runs = pkg.experiment.runs ?? [], run = runs.find(r => r.id === session.run)?.id ?? runs[0]?.id ?? 'main';
   const { x, rules } = useMemo(() => scoped(pkg, run), [pkg, run]);
   const setRun = (id: string) => { const r = runs.find(q => q.id === id)!, p = pkg.interaction.presets.find(q => q.id === r.preset); update(s => ({ ...s, run: id, state: sane(pkg.experiment, { ...(s.state ?? defaults(pkg.experiment)), ...p?.state, ...r.state }), ...(p && { wires: p.wires ?? [], placements: p.placements ?? {} }) })); };
-  const st = STAGES.some(s => s[0] === stage) ? stage : 'pre';
+  const st = stage === 'whatif' || STAGES.some(s => s[0] === stage) ? stage : 'pre', top = st === 'whatif' ? 'post' : st;
   useEffect(() => { update(s => (s.stage === st ? s : { ...s, stage: st })); }, [st, update]);
   const p = { pkg, session, update, box, run, x, rules };
   return (
     <div className="lab">
       <header className="lab-head">
         <div><h1>{pkg.manifest.title}</h1><p>{pkg.manifest.field} · <span className="chip">{MODEL[pkg.manifest.modelType]}</span>{pkg.manifest.devSample && <span className="chip amber">개발용 견본</span>}{pkg.origin === 'imported' && <span className="chip">가져온 실험</span>}</p></div>
-        <nav aria-label="실험 단계" className="stages">{STAGES.map(([id, l], i) => <a key={id} href={`#/lab/${pkg.manifest.id}/${id}`} aria-current={id === st ? 'step' : undefined}>{i < 4 && <b>{i + 1}</b>}{l}</a>)}</nav>
+        <nav aria-label="실험 단계" className="stages">{STAGES.map(([id, l], i) => <a key={id} href={`#/lab/${pkg.manifest.id}/${id}`} aria-current={id === top ? 'step' : undefined}>{i < 4 && <b>{i + 1}</b>}{l}</a>)}</nav>
       </header>
       {runs.length > 1 && st !== 'about' && <div className="runs" role="group" aria-label="세부 실험">{runs.map(r => <button key={r.id} aria-pressed={r.id === run} onClick={() => setRun(r.id)}>{r.label}</button>)}<span>{runs.find(r => r.id === run)?.note}</span></div>}
       {st === 'pre' && box && <PreStage {...p} box={box} />}
       {st === 'in' && <DataStage {...p} />}
       {st === 'exit' && box && <CheckStage {...p} box={box} />}
+      {top === 'post' && <nav className="seg light sub-tabs" aria-label="실험을 마친 뒤"><a href={`#/lab/${pkg.manifest.id}/post`} aria-current={st === 'post' ? 'page' : undefined}>실측값 분석</a><a href={`#/lab/${pkg.manifest.id}/whatif`} aria-current={st === 'whatif' ? 'page' : undefined}>What-if Lab</a></nav>}
+      {st === 'whatif' && box && <WhatIfStage {...p} box={box} />}
       {st === 'post' && box && <PostStage {...p} box={box} />}
       {st === 'about' && box && <AboutStage pkg={pkg} box={box} />}
     </div>
@@ -181,7 +186,7 @@ function PreStage({ pkg, session, update, box, run, x, rules }: StageProps) {
         {rec !== 'off' && <div className="v-rec" role="status">{rec === 'on' ? '● 촬영 중' : '영상을 저장하는 중'}</div>}
         {hint && <div className="v-hint">{hint}</div>}
         {err && <div className="v-err" role="alert"><p>{err}</p><button className="btn small" onClick={() => setTries(n => n + 1)}>다시 실행</button></div>}
-        {film ? <Scrubber clip={film.clip} frame={frame} go={go} /> : <div className="readout" aria-label="현재 측정값">{exact && X.outputs.filter(o => typeof sim?.outputs[o.id] !== 'boolean').map(o => <div key={o.id}><span>{o.label}</span><strong data-out={o.id}>{fmt(sim?.outputs[o.id], o.unit ?? '', o.digits ?? 4)}</strong></div>)}
+        {film ? <Scrubber clip={film.clip} frame={frame} go={go} /> : <div className="readout" aria-label="현재 측정값">{exact && X.outputs.filter(o => typeof sim?.outputs[o.id] !== 'boolean').map(o => <div key={o.id}><span>{o.label}</span><strong data-out={o.id}>{fmt(sim?.outputs[o.id], o.unit ?? '', digitsOf(o.digits) ?? 4)}</strong></div>)}
           <label className="exact"><input type="checkbox" checked={exact} onChange={e => { setExact(e.target.checked); localStorage.setItem('la-exact', e.target.checked ? '1' : '0'); }} />정확한 계산값 보기</label>
           <span className="acts">{canFilm && mode === '3d' && <button className={`btn${rec === 'on' ? ' rec' : ''}`} disabled={rec === 'busy' || !sim} onClick={() => (rec === 'on' ? stop.current() : start_())}>{rec === 'on' ? '촬영 끝내기' : '촬영 시작'}</button>}{films.has(filmKey) && mode === '3d' && rec === 'off' && <button className="btn" onClick={() => openFilm(films.get(filmKey)!)}>영상 분석</button>}
             <button className="btn primary" onClick={() => (exact ? record() : (setSaved(false), setRead(read ?? {})))}>{exact ? '가상 측정값 기록' : '읽은 값 적기'}{virt.length > 0 && ` (${virt.length})`}</button></span></div>}

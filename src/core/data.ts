@@ -47,14 +47,14 @@ export function guessMapping(head: string[], cols: Column[]): Record<string, Map
 export function mapRows(body: string[][], cols: Column[], map: Record<string, Mapping>): { rows: Row[]; bad: number } {
   let bad = 0;
   const rows = body.map(r => {
-    const values: Row['values'] = {};
+    const values: Row['values'] = {}, odd: Record<string, string> = {};
     for (const c of cols) {
       const m = map[c.id]; if (!m || m.col < 0) { values[c.id] = null; continue; }
       const cell = r[m.col] ?? '', v = toNumber(cell);
-      if (v === null && cell !== '') bad++;
+      if (v === null && cell !== '') { bad++; odd[c.id] = cell.slice(0, 40); }
       values[c.id] = v === null ? null : m.unit && m.unit !== c.unit ? Number((v * (c.altUnits?.[m.unit] ?? 1)).toPrecision(12)) : v;
     }
-    return { id: uid(), values, raw: r.join(',') };
+    return { id: uid(), values, raw: r.join(','), ...(Object.keys(odd).length && { bad: odd }) };
   });
   return { rows, bad };
 }
@@ -84,6 +84,7 @@ export function download(name: string, data: BlobPart, type = 'text/csv;charset=
 const PRE: [number, string][] = [[1e9, 'G'], [1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, 'µ'], [1e-9, 'n'], [1e-12, 'p']];
 const SI = new Set(['Hz', 'V', 'A', 'Ω', 'H', 'F', 's', 'W', 'Pa', 'J', 'N']);
 export function fmt(v: unknown, unit = '', digits = 4): string {
+  digits = Math.min(12, Math.max(1, Math.round(digits) || 1));
   if (typeof v === 'boolean') return v ? '켜짐' : '꺼짐';
   if (typeof v !== 'number') return v === null || v === undefined ? '—' : String(v);
   if (!Number.isFinite(v)) return '—';

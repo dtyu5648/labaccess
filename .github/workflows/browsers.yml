@@ -18,7 +18,7 @@ jobs:
       - run: mkdir -p shots
       # 하나가 실패해도 나머지를 끝까지 돌리고, 마지막에 결과를 모아 보여 준다.
       - run: |
-          for t in device lab film data packages verify; do
+          for t in device lab film data packages verify whatif; do
             echo "== $t"; timeout 240 xvfb-run -a node tests/e2e/$t.mjs 2>&1 | tee -a result.txt || true
           done
           { echo '```'; grep -vE '^PASS' result.txt | tail -60; echo "통과 $(grep -c ^PASS result.txt), 실패 $(grep -c ^FAIL result.txt)"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

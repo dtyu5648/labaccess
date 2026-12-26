@@ -44,6 +44,24 @@
    },
    "tol": 1e-06,
    "source": "22 + 58/e^10 을 따로 계산. 주변 온도에 가까워진다"
+  },
+  {
+   "name": "What-if: 물 300 mL, 실내 10 °C, 45분",
+   "state": {},
+   "explore": {
+    "id": "cooling",
+    "values": {
+     "vol": 300,
+     "Te": 10,
+     "time": 45
+    }
+   },
+   "expect": {
+    "temp": 35.751561,
+    "tau": 45
+   },
+   "tol": 1e-05,
+   "source": "10 + 70/e 를 따로 계산"
   }
  ]
 }

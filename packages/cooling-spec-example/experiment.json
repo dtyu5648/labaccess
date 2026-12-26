@@ -135,7 +135,15 @@
     120
    ],
    "required": true,
-   "record": "time"
+   "record": "time",
+   "physical": [
+    0,
+    null
+   ],
+   "recover": {
+    "from": "record",
+    "text": "측정 간격이 일정했다면 앞뒤 줄의 시각으로 알 수 있습니다."
+   }
   },
   {
    "id": "temp",
@@ -143,7 +151,11 @@
    "unit": "°C",
    "role": "measured",
    "required": true,
-   "record": "temp"
+   "record": "temp",
+   "recover": {
+    "from": "video",
+    "text": "온도계를 찍은 영상이 있으면 그 시각의 눈금을 읽으세요."
+   }
   }
  ],
  "plot": {
@@ -199,6 +211,109 @@
    "round": 1
   }
  },
+ "analyses": [
+  {
+   "id": "curve",
+   "label": "온도–시간 곡선 그리기",
+   "goal": "o1",
+   "needs": [
+    "time",
+    "temp"
+   ],
+   "rows": 3
+  }
+ ],
+ "whatIf": [
+  {
+   "id": "cooling",
+   "label": "식는 조건 바꾸기",
+   "question": "물의 양이나 실내 온도가 달라지면 얼마나 빨리 식을까?",
+   "inputs": [
+    {
+     "id": "T0",
+     "label": "처음 온도",
+     "unit": "°C",
+     "min": 30,
+     "max": 100,
+     "step": 1,
+     "manual": 80,
+     "valid": [
+      30,
+      90
+     ],
+     "note": "뜨거울수록 증발을 빼놓은 영향이 커진다"
+    },
+    {
+     "id": "vol",
+     "label": "물의 양",
+     "unit": "mL",
+     "min": 50,
+     "max": 600,
+     "step": 10,
+     "manual": 200,
+     "valid": [
+      100,
+      300
+     ]
+    },
+    {
+     "id": "Te",
+     "label": "실내 온도",
+     "unit": "°C",
+     "min": 0,
+     "max": 35,
+     "step": 0.5,
+     "manual": 22
+    },
+    {
+     "id": "time",
+     "label": "지난 시간",
+     "unit": "min",
+     "min": 0,
+     "max": 120,
+     "step": 1,
+     "manual": 30
+    }
+   ],
+   "results": [
+    {
+     "id": "temp",
+     "label": "그때의 온도",
+     "unit": "°C"
+    },
+    {
+     "id": "tau",
+     "label": "냉각 시간 상수",
+     "unit": "min"
+    },
+    {
+     "id": "half",
+     "label": "온도 차이가 반이 되는 시간",
+     "unit": "min"
+    }
+   ],
+   "curve": {
+    "x": "시간",
+    "y": "온도",
+    "xUnit": "min",
+    "yUnit": "°C"
+   },
+   "assumptions": [
+    "시간 상수가 물의 양에 비례한다고 놓았다. 비커의 겉넓이가 같을 때만 맞는 근사다."
+   ],
+   "limits": [
+    "증발과 복사를 따로 다루지 않는다."
+   ],
+   "match": {
+    "inputs": {
+     "time": "time"
+    },
+    "results": {
+     "temp": "temp"
+    }
+   }
+  }
+ ],
  "model": {
   "formulas": [
    {

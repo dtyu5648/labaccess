@@ -1,7 +1,7 @@
 {
  "spec": "labaccess/1",
  "id": "cooling-spec-example",
- "version": "1.0.0",
+ "version": "1.1.0",
  "title": "물의 냉각 (규격 예제)",
  "field": "열물리",
  "modelType": "approx",

@@ -4,7 +4,7 @@ import { fmt } from '../core/data';
 export interface Series { points: { x: number; y: number; flag?: boolean }[]; label: string; kind: 'measured' | 'virtual' | 'test' }
 interface Props {
   series: Series[]; lines?: { points: { x: number; y: number }[]; label: string; kind: 'theory' | 'fit' }[];
-  zones?: [number, number][]; marks?: { x: number; label: string }[]; log?: boolean; xLabel: string; yLabel: string; xUnit?: string; yUnit?: string; height?: number; alt: string;
+  zones?: [number, number][]; marks?: { x: number; label: string }[]; log?: boolean; xLabel: string; yLabel: string; xUnit?: string; yUnit?: string; height?: number; alt: string; markLabel?: string; zoneLabel?: string;
 }
 function ticks(lo: number, hi: number, log?: boolean): number[] {
   if (log) {
@@ -16,7 +16,7 @@ function ticks(lo: number, hi: number, log?: boolean): number[] {
   for (let v = Math.ceil(lo / st) * st; v <= hi + st * 1e-6; v += st) out.push(Math.abs(v) < st * 1e-9 ? 0 : v);
   return out;
 }
-export function Chart({ series, lines = [], zones = [], marks = [], log, xLabel, yLabel, xUnit = '', yUnit = '', height = 340, alt }: Props) {
+export function Chart({ series, lines = [], zones = [], marks = [], log, xLabel, yLabel, xUnit = '', yUnit = '', height = 340, alt, markLabel = '추천 측정점', zoneLabel = '측정이 부족한 구간' }: Props) {
   const id = useId(), W = 760, H = height, L = 66, R = 18, T = 18, B = 50;
   const all = [...series.flatMap(s => s.points), ...lines.flatMap(s => s.points)].filter(p => Number.isFinite(p.x) && Number.isFinite(p.y) && (!log || p.x > 0));
   if (!all.length) return <div className="chart-empty">그래프로 그릴 값이 아직 없습니다.</div>;
@@ -48,9 +48,11 @@ export function Chart({ series, lines = [], zones = [], marks = [], log, xLabel,
       <figcaption>
         {series.filter(s => s.points.length).map(s => <span key={s.kind} className={`key key-${s.kind}`}>{s.label}</span>)}
         {lines.filter(l => l.points.length).map(l => <span key={l.kind} className={`key key-${l.kind}`}>{l.label}</span>)}
-        {marks.length > 0 && <span className="key key-mark">추천 측정점</span>}{zones.length > 0 && <span className="key key-zone">측정이 부족한 구간</span>}
+        {marks.length > 0 && <span className="key key-mark">{markLabel}</span>}{zones.length > 0 && <span className="key key-zone">{zoneLabel}</span>}
         {series.some(s => s.points.some(p => p.flag)) && <span className="key key-flag">추정에서 뺀 값</span>}
       </figcaption>
+      <details className="as-table"><summary>그래프를 표로 보기</summary><div className="table-wrap"><table className="ba"><thead><tr><th>종류</th><th>{xLabel}{xUnit && ` (${xUnit})`}</th><th>{yLabel}{yUnit && ` (${yUnit})`}</th></tr></thead><tbody>
+        {[...series.flatMap(s => s.points.map(p => ({ ...p, l: p.flag ? `${s.label}, 계산에서 뺌` : s.label }))), ...lines.flatMap(l => { const p = l.points, k = Math.max(1, Math.ceil(p.length / 12)); return p.filter((_, i) => i % k === 0 || i === p.length - 1).map(q => ({ ...q, l: l.label })); })].slice(0, 400).map((p, i) => <tr key={i}><td>{p.l}</td><td>{fmt(p.x)}</td><td>{fmt(p.y)}</td></tr>)}</tbody></table></div></details>
     </figure>
   );
 }

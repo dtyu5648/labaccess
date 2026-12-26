@@ -131,6 +131,11 @@ export function parsePkg(files: Record<string, Uint8Array>, origin: Pkg['origin'
     if (c.record !== undefined && !varIds.has(c.record) && !outIds.has(c.record)) x.E(`${p}record`, `변수나 출력 이름이어야 합니다: ${c.record}`);
     if (c.altUnits !== undefined && (typeof c.altUnits !== 'object' || Object.values(c.altUnits).some(v => typeof v !== 'number' || !(v > 0)))) x.E(`${p}altUnits`, '{"단위": 기준단위로 바꾸는 양수 배율} 형식이어야 합니다.');
   });
+  const physicalOf = (c: any, p: string) => {
+    if (c.physical !== undefined && (!Array.isArray(c.physical) || c.physical.length !== 2 || c.physical.some((v: any) => v !== null && typeof v !== 'number') || c.physical.every((v: any) => v === null))) x.E(`${p}physical`, '[최소, 최대] 형식이고 한쪽은 null이어도 됩니다. 물리로 정해지는 한계만 적으세요.');
+    if (c.recover !== undefined) { x.one(c.recover, 'from', ['video', 'record', 'data'], `${p}recover.`); x.str(c.recover, 'text', `${p}recover.`); if (c.recover?.expr !== undefined) x.expr(c.recover.expr, `${p}recover.expr`, colIds); }
+  };
+  cols.forEach((c, i) => physicalOf(c, `columns[${i}].`));
   const derivedIds = new Set(colIds);
   (X.derived === undefined ? [] : x.arr(X, 'derived')).forEach((d, i) => { x.str(d, 'label', `derived[${i}].`); x.expr(d.expr, `derived[${i}].expr`, derivedIds); derivedIds.add(d.id); });
   if (!X.plot || !derivedIds.has(X.plot.x) || !derivedIds.has(X.plot.y)) x.E('plot', 'x와 y는 columns 또는 derived의 이름이어야 합니다.');
@@ -159,6 +164,27 @@ export function parsePkg(files: Record<string, Uint8Array>, origin: Pkg['origin'
     for (const id of [pl?.x, pl?.y, a?.x, a?.y]) if (id && !inRun(id, r.id)) x.E(`runs.${r.id}`, `그래프나 분석에 쓰는 ${id}가 이 세부 실험의 열이 아닙니다.`);
     if (!cols.some(c => c.role === 'condition' && inRun(c.id, r.id))) x.E(`runs.${r.id}`, 'role이 condition인 열이 하나 이상 필요합니다.');
   }
+  const anaIds = new Set(['estimate']);
+  if (X.analyses !== undefined) { const l = x.arr(X, 'analyses', 1); x.uniq(l, 'analyses').forEach(k => anaIds.add(k)); l.forEach((a, i) => {
+    const p = `analyses[${i}].`; x.str(a, 'label', p); if (a.goal !== undefined && !goals.has(a.goal)) x.E(`${p}goal`, `objectives에 없는 목표입니다: ${a.goal}`);
+    if (a.id === 'estimate') x.E(`${p}id`, 'estimate는 사이트가 쓰는 이름입니다. 매개변수 추정은 analysis에서 자동으로 만듭니다.');
+    if (!Array.isArray(a.needs) || !a.needs.length || a.needs.some((c: any) => !derivedIds.has(c))) x.E(`${p}needs`, 'columns 또는 derived의 이름 배열이어야 합니다.');
+    if (a.conditions !== undefined && (!derivedIds.has(a.conditions?.column) || !(a.conditions?.count >= 1))) x.E(`${p}conditions`, '{ "column": 이름, "count": 서로 다른 조건 수 } 형식이어야 합니다.');
+    (a.runs ?? []).forEach?.((k: string) => { if (!runIds.has(k)) x.E(`${p}runs`, `runs에 없는 이름입니다: ${k}`); });
+    for (const k of Array.isArray(a.runs) && a.runs.length ? a.runs : [...runIds]) for (const c of Array.isArray(a.needs) ? a.needs : []) if (!inRun(c, k)) x.E(`${p}needs`, `${c}는 세부 실험 ${k}의 열이 아닙니다.`);
+  }); }
+  const labs = X.whatIf === undefined ? [] : x.arr(X, 'whatIf', 1), labIds = x.uniq(labs, 'whatIf');
+  labs.forEach((w, i) => {
+    const p = `whatIf[${i}].`; x.str(w, 'label', p); x.str(w, 'question', p); const ins = x.arr(w, 'inputs', 1, p), inIds = x.uniq(ins, `${p}inputs`), outs = x.arr(w, 'results', 1, p), resIds = x.uniq(outs, `${p}results`);
+    ins.forEach((q, k) => { const g = `${p}inputs[${k}].`; x.str(q, 'label', g); if (['min', 'max', 'step', 'manual'].map(n => x.num(q, n, g)).every(Boolean)) { if (!(q.min < q.max)) x.E(`${g}max`, 'min보다 커야 합니다.'); if (!(q.step > 0)) x.E(`${g}step`, '0보다 커야 합니다.'); if (!(q.manual >= q.min && q.manual <= q.max)) x.E(`${g}manual`, 'min과 max 사이여야 합니다.'); if (q.scale === 'log' && !(q.min > 0)) x.E(`${g}min`, '로그 눈금에서는 0보다 커야 합니다.'); }
+      if (q.valid !== undefined) { x.vec(q, 'valid', 2, g); if (Array.isArray(q.valid) && !(q.valid[0] >= q.min && q.valid[0] < q.valid[1] && q.valid[1] <= q.max)) x.E(`${g}valid`, 'min과 max 안의 [최소, 최대]여야 합니다.'); if (Array.isArray(q.valid) && (q.manual < q.valid[0] || q.manual > q.valid[1])) x.E(`${g}manual`, '매뉴얼 조건은 valid 안에 있어야 합니다.'); } });
+    outs.forEach((q, k) => x.str(q, 'label', `${p}results[${k}].`));
+    if (w.curve !== undefined) { x.str(w.curve, 'x', `${p}curve.`); x.str(w.curve, 'y', `${p}curve.`); }
+    for (const k of ['assumptions', 'limits']) if (!Array.isArray(w[k]) || !w[k].length || w[k].some((q: any) => typeof q !== 'string')) x.E(`${p}${k}`, '한 가지 이상 적은 문자열 배열이어야 합니다.');
+    (w.runs ?? []).forEach?.((k: string) => { if (!runIds.has(k)) x.E(`${p}runs`, `runs에 없는 이름입니다: ${k}`); });
+    if (w.match !== undefined) for (const [k, ids] of [['inputs', inIds], ['results', resIds]] as const) { const o = w.match?.[k]; if (!o || typeof o !== 'object' || !Object.keys(o).length) x.E(`${p}match.${k}`, '하나 이상 필요합니다.'); else Object.entries(o).forEach(([n, e]) => { if (!ids.has(n)) x.E(`${p}match.${k}`, `모르는 이름입니다: ${n}`); x.expr(e, `${p}match.${k}.${n}`, derivedIds); }); }
+  });
+  if (labs.length && !/\bexplore\b/.test(strFromU8(files['simulation.js']))) add('error', 'simulation.js', '', 'experiment.json에 whatIf가 있으면 LabAccess.define에 explore 함수가 필요합니다.');
   if (!X.model) x.E('model', '필수입니다.');
   else {
     x.arr(X.model, 'formulas', 0, 'model.').forEach((f, i) => x.str(f, 'text', `model.formulas[${i}].`));
@@ -257,6 +283,7 @@ export function parsePkg(files: Record<string, Uint8Array>, origin: Pkg['origin'
     if (q.type === 'both_sides') { r.expr(q.center, `${p}center`, known); r.num(q, 'minEach', p); }
     (q.runs ?? []).forEach?.((k: string) => { if (!runIds.has(k)) r.E(`${p}runs`, `experiment.json의 runs에 없는 이름입니다: ${k}`); });
     for (const k of Array.isArray(q.runs) && q.runs.length ? q.runs : [...runIds]) for (const c of [q.column, ...(Array.isArray(q.columns) ? q.columns : []), ...(Array.isArray(q.by) ? q.by : [])]) if (c && !inRun(c, k)) r.E(`${p}runs`, `${c}는 세부 실험 ${k}의 열이 아닙니다.`);
+    if (q.affects !== undefined && (!Array.isArray(q.affects) || q.affects.some((k: any) => !anaIds.has(k)))) r.E(`${p}affects`, 'analyses의 이름 배열이어야 합니다. 매개변수 추정은 "estimate"입니다.');
     if (q.type === 'estimable' && !X.analysis && !X.runs?.some((k: any) => k.analysis)) r.E(`${p}type`, 'experiment.json에 analysis가 있어야 합니다.');
   });
   const t = at('test_cases.json');
@@ -264,18 +291,31 @@ export function parsePkg(files: Record<string, Uint8Array>, origin: Pkg['origin'
     const p = `cases[${i}].`; t.str(c, 'name', p); t.num(c, 'tol', p); t.str(c, 'source', p);
     if (c.wires !== undefined && !presetIds.has(c.wires)) t.E(`${p}wires`, 'interaction.json의 preset id여야 합니다.');
     Object.keys(c.state ?? {}).forEach(k => { if (!varIds.has(k)) t.E(`${p}state`, `모르는 변수입니다: ${k}`); });
+    const lab = c.explore && labs.find(w => w.id === c.explore.id);
+    if (c.explore !== undefined) { if (!labIds.has(c.explore?.id)) t.E(`${p}explore.id`, 'whatIf에 있는 이름이어야 합니다.'); else Object.keys(c.explore.values ?? {}).forEach(k => { if (!lab.inputs.some((q: any) => q.id === k)) t.E(`${p}explore.values`, `모르는 조건입니다: ${k}`); }); }
     if (!c.expect || !Object.keys(c.expect).length) t.E(`${p}expect`, '기대값이 필요합니다.');
+    else if (lab) Object.entries(c.expect).forEach(([k, v]) => { if (!lab.results.some((q: any) => q.id === k) || (v !== null && typeof v !== 'number')) t.E(`${p}expect`, `탐구 결과의 이름과 숫자여야 합니다: ${k}`); });
     else Object.entries(c.expect).forEach(([k, v]) => { if (!outIds.has(k) || (v !== null && typeof v !== 'number')) t.E(`${p}expect`, `출력 이름과 숫자(값이 없어야 하면 null)여야 합니다: ${k}`); });
   });
   const o = at('sources.json');
   o.arr(J.sources, 'items', 1).forEach((q, i) => { o.str(q, 'title', `items[${i}].`); o.str(q, 'usedFor', `items[${i}].`); if (q.url !== undefined && !/^https?:\/\//.test(q.url)) o.E(`items[${i}].url`, 'http(s) 주소여야 합니다.'); });
 
+  let manual: Pkg['manual'];
+  if (files['manual_check.json']) {
+    const q = at('manual_check.json');
+    try {
+      const d = JSON.parse(strFromU8(files['manual_check.json']).replace(/^\uFEFF/, ''));
+      if (!Array.isArray(d.checked) || d.checked.some((s: any) => typeof s !== 'string')) q.E('checked', '무엇을 확인했는지 적은 문자열 배열이어야 합니다.');
+      q.arr(d, 'items').forEach((k, i) => { const p = `items[${i}].`; ['where', 'problem', 'grounds', 'suggest'].forEach(n => q.str(k, n, p)); q.one(k, 'level', ['error', 'candidate'], p); });
+      manual = { checked: d.checked, items: d.items };
+    } catch (e) { q.E('', `JSON 문법 오류: ${(e as Error).message}`); }
+  }
   if (!files['README.md']) add('warn', 'README.md', '', '설명 파일이 없습니다.');
   if (issues.some(i => i.level === 'error')) return { issues };
   return {
     issues,
     pkg: {
-      manifest: M, experiment: X, scene: S, interaction: I, validation: J.validation, tests: J.test_cases, sources: J.sources,
+      manifest: M, experiment: X, scene: S, interaction: I, validation: J.validation, tests: J.test_cases, sources: J.sources, manual,
       simulation: strFromU8(files['simulation.js']), recommendation: files['recommendation.js'] && strFromU8(files['recommendation.js']),
       files, origin,
     },

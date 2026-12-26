@@ -1,8 +1,10 @@
 // 전류가 만드는 자기장. 길이는 cm, 자기장은 mT, 전류는 A.
 const K = 4 * Math.PI * 1e-2; // μ0 = 4πe-7 T·m/A = 4πe-2 mT·cm/A
 const SOL = { N: 630, L: 11.4, R: 1.6 }, COIL = { N: 210, R: 5.7 }, D = 5.7, EARTH = 0.03, LIMIT = 5;
-const solenoid = u => { const h = SOL.L / 2, c = v => v / Math.hypot(SOL.R, v); return (K * SOL.N / SOL.L / 2) * (c(u + h) - c(u - h)); }; // 1 A당 mT
-const coil = (u, R = COIL.R) => (K * COIL.N / (2 * R)) * (1 + (u / R) ** 2) ** -1.5;
+const solenoid = (u, q = SOL) => { const h = q.L / 2, c = v => v / Math.hypot(q.R, v); return (K * q.N / q.L / 2) * (c(u + h) - c(u - h)); }; // 1 A당 mT
+const coil = (u, R = COIL.R, N = COIL.N) => (K * N / (2 * R)) * (1 + (u / R) ** 2) ** -1.5;
+// 가운데에서 양쪽으로 자기장이 1% 안에서 같은 길이.
+const flat = (B, max) => { const B0 = B(0); let a = 0; while (a < max && Math.abs(B(a) / B0 - 1) <= 0.01) a += 0.01; let b = 0; while (b < max && Math.abs(B(-b) / B0 - 1) <= 0.01) b += 0.01; return a + b; };
 const PARTS = { SOL: ['sol.a', 'sol.b', 3.2], COIL1: ['coil1.a', 'coil1.b', 5.5], COIL2: ['coil2.a', 'coil2.b', 5.5] };
 
 // 정전류원 + 저항 회로. 전압 한계(18 V)를 넘으면 전류를 비율대로 줄인다. 돌려주는 전류는 a→b가 양수다.
@@ -43,6 +45,11 @@ LabAccess.define({
       },
       motion: { holder: s.pos - 30, needle: (-Math.atan2(field(12.5), EARTH) * 180) / Math.PI },
     };
+  },
+  // What-if Lab. 장비 화면과 같은 식에 다른 조건을 넣는다.
+  explore({ id, values: v }) {
+    const two = id === 'pair', B = id === 'solenoid' ? u => v.I * solenoid(u, v) : id === 'coil' ? u => v.I * coil(u, v.R, v.N) : u => v.I * (coil(u + v.d / 2, v.R, v.N) + coil(u - v.d / 2, v.R, v.N)), far = id === 'solenoid' ? v.L : 2 * v.R + (two ? v.d : 0);
+    return { results: { center: B(0), at: B(v.u), flat: flat(B, far) }, curve: Array.from({ length: 161 }, (_, i) => { const x = -far + (2 * far * i) / 160; return { x, y: B(x) }; }) };
   },
   // 1 A당 자기장. x0은 센서가 30 cm 자리에 올 때의 홀더 위치, S는 이론값에 대한 비.
   predict(x, p, run) {
