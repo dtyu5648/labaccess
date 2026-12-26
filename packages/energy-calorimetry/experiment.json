@@ -1,0 +1,1799 @@
+{
+  "objectives": [
+    {
+      "id": "water_heat",
+      "text": "전기 가열로 얻은 온도 변화에서 물의 비열과 열량계의 열용량을 추정한다.",
+      "source": "1–2쪽 실험 목적·개요, 11쪽 식 (4)–(6)"
+    },
+    {
+      "id": "cool_loss",
+      "text": "전원 차단 뒤의 온도 변화를 기록하고 열량계의 열손실률을 W로 구한다.",
+      "source": "5쪽 실험 방법 B⑥–⑦, 8쪽 실험 노트 B, 12쪽 식 (7)·(8)"
+    },
+    {
+      "id": "sample_heat",
+      "text": "같은 물량에서 추의 유무에 따른 가열을 비교하여 추의 비열을 구한다.",
+      "source": "6쪽 실험 방법 C, 8–9쪽 실험 노트 C"
+    }
+  ],
+  "background": "열선이 한 전기적 일은 열량계의 내부에너지 증가와 주변으로의 열손실로 나뉩니다. 물의 양과 추의 유무를 바꾸며 각각의 열용량을 구합니다.",
+  "variables": [
+    {
+      "id": "phase",
+      "label": "세부 실험",
+      "type": "choice",
+      "values": [
+        {
+          "value": "heat",
+          "label": "물 가열"
+        },
+        {
+          "value": "cool",
+          "label": "냉각"
+        },
+        {
+          "value": "sample",
+          "label": "추와 물 가열"
+        }
+      ],
+      "default": "heat",
+      "group": "실험"
+    },
+    {
+      "id": "power",
+      "label": "직류 전원",
+      "type": "toggle",
+      "default": false,
+      "group": "전원"
+    },
+    {
+      "id": "cc",
+      "label": "정전류 설정",
+      "type": "toggle",
+      "default": false,
+      "group": "전원"
+    },
+    {
+      "id": "voltLimit",
+      "label": "출력 전압 설정",
+      "unit": "V",
+      "type": "number",
+      "min": 0,
+      "max": 30,
+      "step": 0.1,
+      "default": 14,
+      "group": "전원"
+    },
+    {
+      "id": "ampLimit",
+      "label": "전류 상한 설정",
+      "unit": "A",
+      "type": "number",
+      "min": 0,
+      "max": 5,
+      "step": 0.05,
+      "default": 2,
+      "group": "전원"
+    },
+    {
+      "id": "meterOn",
+      "label": "디지털 온도계 전원",
+      "type": "toggle",
+      "default": false,
+      "group": "계기"
+    },
+    {
+      "id": "dose",
+      "label": "추가 계량",
+      "unit": "mL",
+      "type": "number",
+      "min": 0,
+      "max": 250,
+      "step": 5,
+      "default": 0,
+      "group": "계량"
+    },
+    {
+      "id": "waitSec",
+      "label": "가열 전 평형 대기",
+      "unit": "s",
+      "type": "number",
+      "min": 0,
+      "max": 600,
+      "step": 10,
+      "default": 0,
+      "group": "모델 조건"
+    },
+    {
+      "id": "coolStart",
+      "label": "앞선 가열 직후 읽은 온도",
+      "unit": "°C",
+      "type": "number",
+      "min": 5,
+      "max": 60,
+      "step": 0.01,
+      "default": 20,
+      "group": "모델 조건"
+    },
+    {
+      "id": "stirPulse",
+      "label": "교반 버튼 1회 길이",
+      "type": "choice",
+      "values": [
+        {
+          "value": 0,
+          "label": "정지"
+        },
+        {
+          "value": 5,
+          "label": "5초"
+        },
+        {
+          "value": 10,
+          "label": "10초"
+        },
+        {
+          "value": 15,
+          "label": "15초"
+        }
+      ],
+      "default": 0,
+      "group": "열량계",
+      "unit": "s"
+    },
+    {
+      "id": "running",
+      "label": "회차 시작·초기화",
+      "type": "toggle",
+      "default": false,
+      "group": "계기"
+    },
+    {
+      "id": "hold",
+      "label": "시계 일시 정지",
+      "type": "toggle",
+      "default": false,
+      "group": "계기"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "elapsed",
+      "label": "시계",
+      "unit": "s",
+      "digits": 4
+    },
+    {
+      "id": "waterVolume",
+      "label": "계량한 물",
+      "unit": "mL",
+      "digits": 4
+    },
+    {
+      "id": "sampleMass",
+      "label": "담근 추",
+      "unit": "g",
+      "digits": 4
+    },
+    {
+      "id": "thermometer",
+      "label": "물 온도",
+      "unit": "°C",
+      "digits": 4
+    },
+    {
+      "id": "initialReading",
+      "label": "회차의 시작 온도",
+      "unit": "°C",
+      "digits": 4
+    },
+    {
+      "id": "ambientReading",
+      "label": "실내 온도",
+      "unit": "°C",
+      "digits": 4
+    },
+    {
+      "id": "voltage",
+      "label": "전원 전압",
+      "unit": "V",
+      "digits": 4
+    },
+    {
+      "id": "current",
+      "label": "전원 전류",
+      "unit": "A",
+      "digits": 4
+    },
+    {
+      "id": "energy",
+      "label": "공급 전기에너지",
+      "unit": "J",
+      "digits": 6
+    },
+    {
+      "id": "cooledFor",
+      "label": "냉각 시간",
+      "unit": "s",
+      "digits": 4
+    },
+    {
+      "id": "connectedHeater",
+      "label": "히터 회로 연결"
+    },
+    {
+      "id": "terminalsShort",
+      "label": "설정용 단자 연결"
+    },
+    {
+      "id": "stirSupply",
+      "label": "교반 전원"
+    },
+    {
+      "id": "warmedEnough",
+      "label": "5도 가열"
+    },
+    {
+      "id": "ready",
+      "label": "평형 대기 완료"
+    },
+    {
+      "id": "hasTargetWater",
+      "label": "표준 물량"
+    },
+    {
+      "id": "constantCurrent",
+      "label": "정전류 상태"
+    },
+    {
+      "id": "pulseActive",
+      "label": "교반 작동"
+    }
+  ],
+  "clock": {
+    "runWhen": "running && !hold && elapsed < 1500",
+    "resetOn": [
+      "running",
+      "phase"
+    ]
+  },
+  "procedure": [
+    {
+      "id": "p1",
+      "text": "가열 회차에서 가상 전원장치를 켜고 전압 상한을 약 14 V로 맞추세요.",
+      "source": "2–4쪽 그림 1·2 및 실험 방법 A"
+    },
+    {
+      "id": "p2",
+      "text": "정전류 설정을 켜고 전류 제한을 1~2 A로 맞추세요.",
+      "source": "2–4쪽 그림 1·2 및 실험 방법 A"
+    },
+    {
+      "id": "p3",
+      "text": "가상 전원 단자 +와 −를 연결해 전류 표시를 확인하세요.",
+      "source": "2–4쪽 그림 1·2 및 실험 방법 A"
+    },
+    {
+      "id": "p4",
+      "text": "확인에 사용한 가상 단락선을 제거하세요.",
+      "source": "2–4쪽 그림 1·2 및 실험 방법 A"
+    },
+    {
+      "id": "p5",
+      "text": "첫 물 비커를 왼쪽 계량 자리에 옮기세요.",
+      "source": "4–6쪽 실험 방법 B"
+    },
+    {
+      "id": "p6",
+      "text": "둘째 물 비커를 가운데 계량 자리에 옮기세요.",
+      "source": "4–6쪽 실험 방법 B"
+    },
+    {
+      "id": "p7",
+      "text": "550·600 mL 회차는 실린더를 50·100 mL 눈금에 맞추세요.",
+      "source": "4–6쪽 실험 방법 B"
+    },
+    {
+      "id": "p8",
+      "text": "추가분이 있으면 셋째 비커를 오른쪽 계량 자리에 옮기세요.",
+      "source": "4–6쪽 실험 방법 B"
+    },
+    {
+      "id": "p9",
+      "text": "추 회차에서는 50 g 추를 열량계에 넣으세요.",
+      "source": "6쪽 실험 방법 C"
+    },
+    {
+      "id": "p10",
+      "text": "열량계 뚜껑을 덮으세요.",
+      "source": "4–6쪽 실험 방법 B"
+    },
+    {
+      "id": "p11",
+      "text": "온도계 탐침을 꽂고 온도계 전원을 켜세요.",
+      "source": "4–6쪽 실험 방법 B"
+    },
+    {
+      "id": "p12",
+      "text": "교반 전원과 열량계의 교반 단자 두 쌍을 연결하세요.",
+      "source": "4–6쪽 실험 방법 B"
+    },
+    {
+      "id": "p13",
+      "text": "빨간 교반 버튼으로 5초 또는 10초를 선택하세요.",
+      "source": "4–6쪽 실험 방법 B"
+    },
+    {
+      "id": "p14",
+      "text": "가열 전에는 대기 눈금을 돌리며 온도 표시가 안정되기를 기다리세요.",
+      "source": "4–6쪽 실험 방법 B"
+    },
+    {
+      "id": "p15",
+      "text": "냉각 회차에서 같은 물량의 직전 가열 종료 온도를 시작 눈금에 옮기세요.",
+      "source": "5쪽 실험 방법 B⑥–⑦"
+    },
+    {
+      "id": "p16",
+      "text": "가열 회차에서 열선 단자 두 개를 전원에 연결하세요.",
+      "source": "4–6쪽 실험 방법 B"
+    },
+    {
+      "id": "p17",
+      "text": "냉각 회차에서 열선 배선을 끊고 전류가 0 A인지 확인하세요.",
+      "source": "5쪽 실험 방법 B⑥–⑦"
+    },
+    {
+      "id": "p18",
+      "text": "시계가 0초에 멈춘 상태에서 실내 온도와 시작 온도를 읽으세요.",
+      "source": "4–6쪽 실험 방법 B"
+    },
+    {
+      "id": "p19",
+      "text": "온도를 기록표의 0초 행에 먼저 적으세요.",
+      "source": "4–6쪽 실험 방법 B"
+    },
+    {
+      "id": "p20",
+      "text": "0초 행을 채웠으면 시계의 시작 버튼을 누르세요.",
+      "source": "4–6쪽 실험 방법 B"
+    },
+    {
+      "id": "p21",
+      "text": "약 30초마다 값을 읽고 기록하세요.",
+      "source": "4–6쪽 실험 방법 B"
+    },
+    {
+      "id": "p22",
+      "text": "새 물량을 잴 때는 시계를 초기화하고, 새 회차의 0초 행부터 기록하세요.",
+      "source": "4–6쪽 실험 방법 B"
+    },
+    {
+      "id": "p23",
+      "text": "물량별 그래프를 보고 Exit Check로 빠진 구간을 확인하세요.",
+      "source": "4–9쪽 실험 방법 및 노트"
+    },
+    {
+      "id": "pShutdownVoltage",
+      "text": "실험이 끝나면 전압 설정을 0 V로 낮추세요.",
+      "source": "4–9쪽 실험 방법 및 노트"
+    },
+    {
+      "id": "pShutdownPower",
+      "text": "전원장치를 끄세요.",
+      "source": "4–9쪽 실험 방법 및 노트"
+    }
+  ],
+  "columns": [
+    {
+      "id": "time",
+      "label": "시간",
+      "unit": "s",
+      "role": "condition",
+      "required": true,
+      "record": "elapsed",
+      "altUnits": {
+        "min": 60,
+        "ms": 0.001
+      },
+      "physical": [
+        0,
+        null
+      ]
+    },
+    {
+      "id": "water",
+      "label": "물의 양",
+      "unit": "mL",
+      "role": "condition",
+      "required": true,
+      "record": "waterVolume",
+      "altUnits": {
+        "L": 1000
+      },
+      "physical": [
+        0,
+        null
+      ]
+    },
+    {
+      "id": "startTemp",
+      "label": "시작 온도",
+      "unit": "°C",
+      "role": "measured",
+      "required": true
+    },
+    {
+      "id": "temp",
+      "label": "물 온도",
+      "unit": "°C",
+      "role": "measured",
+      "required": true
+    },
+    {
+      "id": "volts",
+      "label": "전압",
+      "unit": "V",
+      "role": "measured",
+      "required": true,
+      "runs": [
+        "heat",
+        "sampleHeat"
+      ],
+      "altUnits": {
+        "mV": 0.001
+      },
+      "physical": [
+        0,
+        null
+      ]
+    },
+    {
+      "id": "amps",
+      "label": "전류",
+      "unit": "A",
+      "role": "measured",
+      "required": true,
+      "altUnits": {
+        "mA": 0.001
+      },
+      "physical": [
+        0,
+        null
+      ]
+    },
+    {
+      "id": "supplyEnergy",
+      "label": "누적 공급 에너지 (선택)",
+      "unit": "J",
+      "role": "measured",
+      "required": false,
+      "record": "energy",
+      "runs": [
+        "heat",
+        "sampleHeat"
+      ],
+      "altUnits": {
+        "kJ": 1000
+      },
+      "physical": [
+        0,
+        null
+      ],
+      "recover": {
+        "from": "data",
+        "text": "전력이 거의 일정하면 전압 × 전류 × 경과 시간으로 계산할 수 있습니다. 전력이 변하면 앞선 행부터 두 시각의 전력 평균을 구간별로 적분하세요.",
+        "expr": "volts * amps * time"
+      }
+    },
+    {
+      "id": "roomTemp",
+      "label": "실내 온도",
+      "unit": "°C",
+      "role": "measured",
+      "required": false,
+      "record": "ambientReading"
+    },
+    {
+      "id": "wetCapacity",
+      "label": "이 물량의 열용량",
+      "unit": "J/K",
+      "role": "condition",
+      "runs": [
+        "cool"
+      ],
+      "physical": [
+        0,
+        null
+      ]
+    },
+    {
+      "id": "sampleGrams",
+      "label": "추의 질량",
+      "unit": "g",
+      "role": "condition",
+      "required": true,
+      "record": "sampleMass",
+      "runs": [
+        "sampleHeat"
+      ],
+      "altUnits": {
+        "kg": 1000
+      },
+      "physical": [
+        0,
+        null
+      ]
+    },
+    {
+      "id": "baselineCapacity",
+      "label": "물만 가열한 회차의 겉보기 열용량 (이전 양식, 선택)",
+      "unit": "J/K",
+      "role": "condition",
+      "runs": [
+        "sampleHeat"
+      ]
+    },
+    {
+      "id": "coolDecay",
+      "label": "냉각에서 구한 감쇠율 λ",
+      "unit": "1/s",
+      "role": "condition",
+      "runs": [
+        "heat"
+      ],
+      "physical": [
+        0,
+        null
+      ]
+    },
+    {
+      "id": "correctedBaseline",
+      "label": "물만 가열한 회차의 보정 열용량",
+      "unit": "J/K",
+      "role": "condition",
+      "runs": [
+        "sampleHeat"
+      ],
+      "required": true,
+      "physical": [
+        0,
+        null
+      ]
+    },
+    {
+      "id": "baselineWater",
+      "label": "비교한 물만 가열 회차의 실측 물량",
+      "unit": "mL",
+      "role": "condition",
+      "runs": [
+        "sampleHeat"
+      ],
+      "required": true,
+      "physical": [
+        0,
+        null
+      ]
+    },
+    {
+      "id": "lossKInput",
+      "label": "냉각에서 구한 열손실 계수 K",
+      "unit": "W/K",
+      "role": "condition",
+      "runs": [
+        "sampleHeat"
+      ],
+      "required": true,
+      "physical": [
+        0,
+        null
+      ]
+    }
+  ],
+  "derived": [
+    {
+      "id": "rise",
+      "label": "시작 대비 온도 변화",
+      "unit": "K",
+      "expr": "temp - startTemp"
+    },
+    {
+      "id": "waterKg",
+      "label": "물의 질량",
+      "unit": "kg",
+      "expr": "water / 1000"
+    },
+    {
+      "id": "powerW",
+      "label": "순간 전력",
+      "unit": "W",
+      "expr": "volts * amps",
+      "runs": [
+        "heat",
+        "sampleHeat"
+      ]
+    },
+    {
+      "id": "positivePowerError",
+      "label": "누적 에너지와 최대 공급량의 차",
+      "unit": "J",
+      "expr": "supplyEnergy - 150 * time",
+      "runs": [
+        "heat",
+        "sampleHeat"
+      ]
+    },
+    {
+      "id": "coolScale",
+      "label": "시간 / 열용량",
+      "unit": "s·K/J",
+      "expr": "time / wetCapacity",
+      "runs": [
+        "cool"
+      ]
+    },
+    {
+      "id": "coolHead",
+      "label": "냉각 시작 때 실내와의 온도차",
+      "unit": "K",
+      "expr": "startTemp - roomTemp",
+      "runs": [
+        "cool"
+      ]
+    },
+    {
+      "id": "coolRatio",
+      "label": "실내와의 온도차 비",
+      "unit": "",
+      "expr": "(temp - roomTemp) / (startTemp - roomTemp)",
+      "runs": [
+        "cool"
+      ]
+    },
+    {
+      "id": "sampleKg",
+      "label": "추의 질량",
+      "unit": "kg",
+      "expr": "sampleGrams / 1000",
+      "runs": [
+        "sampleHeat"
+      ]
+    },
+    {
+      "id": "heatingProgress",
+      "label": "가열 진행도",
+      "unit": "",
+      "expr": "max(time / 300, rise / 5)",
+      "runs": [
+        "heat",
+        "sampleHeat"
+      ]
+    },
+    {
+      "id": "distVolume",
+      "label": "계량 조건과의 편차",
+      "unit": "mL",
+      "expr": "min(abs(water - 500),min(abs(water - 550),abs(water - 600)))"
+    },
+    {
+      "id": "time500",
+      "label": "500 mL 자료의 시각",
+      "unit": "s",
+      "expr": "time / max(0,1 - min(1,max(0,round((abs(water - 500)) / 50))))",
+      "runs": [
+        "heat",
+        "cool"
+      ]
+    },
+    {
+      "id": "rise500",
+      "label": "500 mL 온도 상승",
+      "unit": "K",
+      "expr": "rise / max(0,1 - min(1,max(0,round((abs(water - 500)) / 50))))",
+      "runs": [
+        "heat"
+      ]
+    },
+    {
+      "id": "progress500",
+      "label": "500 mL 가열 진행도",
+      "unit": "",
+      "expr": "heatingProgress / max(0,1 - min(1,max(0,round((abs(water - 500)) / 50))))",
+      "runs": [
+        "heat"
+      ]
+    },
+    {
+      "id": "time550",
+      "label": "550 mL 자료의 시각",
+      "unit": "s",
+      "expr": "time / max(0,1 - min(1,max(0,round((abs(water - 550)) / 50))))",
+      "runs": [
+        "heat",
+        "cool"
+      ]
+    },
+    {
+      "id": "rise550",
+      "label": "550 mL 온도 상승",
+      "unit": "K",
+      "expr": "rise / max(0,1 - min(1,max(0,round((abs(water - 550)) / 50))))",
+      "runs": [
+        "heat"
+      ]
+    },
+    {
+      "id": "progress550",
+      "label": "550 mL 가열 진행도",
+      "unit": "",
+      "expr": "heatingProgress / max(0,1 - min(1,max(0,round((abs(water - 550)) / 50))))",
+      "runs": [
+        "heat"
+      ]
+    },
+    {
+      "id": "time600",
+      "label": "600 mL 자료의 시각",
+      "unit": "s",
+      "expr": "time / max(0,1 - min(1,max(0,round((abs(water - 600)) / 50))))",
+      "runs": [
+        "heat",
+        "cool"
+      ]
+    },
+    {
+      "id": "rise600",
+      "label": "600 mL 온도 상승",
+      "unit": "K",
+      "expr": "rise / max(0,1 - min(1,max(0,round((abs(water - 600)) / 50))))",
+      "runs": [
+        "heat"
+      ]
+    },
+    {
+      "id": "progress600",
+      "label": "600 mL 가열 진행도",
+      "unit": "",
+      "expr": "heatingProgress / max(0,1 - min(1,max(0,round((abs(water - 600)) / 50))))",
+      "runs": [
+        "heat"
+      ]
+    },
+    {
+      "id": "energyVI",
+      "label": "전압·전류·시간으로 계산한 공급 에너지",
+      "unit": "J",
+      "expr": "powerW * time",
+      "runs": [
+        "heat",
+        "sampleHeat"
+      ]
+    },
+    {
+      "id": "energyRatio",
+      "label": "기록한 에너지 ÷ 전압·전류·시간 에너지",
+      "unit": "",
+      "expr": "supplyEnergy / energyVI",
+      "runs": [
+        "heat",
+        "sampleHeat"
+      ]
+    },
+    {
+      "id": "energyRatioAllowance",
+      "label": "계기 및 전력 변화로 예상되는 비의 최대 편차",
+      "unit": "",
+      "expr": "(0.5 + (volts+0.05)*(amps+0.005)*(time+0.05) - energyVI) / energyVI + 0.003 * abs(rise)",
+      "runs": [
+        "heat",
+        "sampleHeat"
+      ]
+    },
+    {
+      "id": "energyRatioResidual",
+      "label": "에너지 비의 편차 ÷ 허용 편차",
+      "unit": "",
+      "expr": "(energyRatio-1) / energyRatioAllowance",
+      "runs": [
+        "heat",
+        "sampleHeat"
+      ]
+    },
+    {
+      "id": "coolDecayRow",
+      "label": "냉각 감쇠율 −ln(온도차 비)/시간",
+      "unit": "1/s",
+      "expr": "-ln(coolRatio) / time",
+      "runs": [
+        "cool"
+      ]
+    },
+    {
+      "id": "integralHead",
+      "label": "실내와의 온도차 적분 (사다리꼴 근사)",
+      "unit": "K·s",
+      "expr": "time * ((temp + startTemp) / 2 - roomTemp)",
+      "runs": [
+        "heat",
+        "sampleHeat"
+      ]
+    },
+    {
+      "id": "transferredCapacity",
+      "label": "실측 물량 차이를 반영한 물과 열량계 열용량",
+      "unit": "J/K",
+      "expr": "correctedBaseline + (water - baselineWater) * 4.182",
+      "runs": [
+        "sampleHeat"
+      ]
+    },
+    {
+      "id": "sampleLossEnergy",
+      "label": "추를 넣은 가열 회차의 열손실 에너지",
+      "unit": "J",
+      "expr": "lossKInput * integralHead",
+      "runs": [
+        "sampleHeat"
+      ]
+    },
+    {
+      "id": "apparentCap",
+      "label": "겉보기 열용량 (온도 상승 2 K 이상)",
+      "unit": "J/K",
+      "expr": "energyVI / (rise * min(1,max(0,round((rise) / 4))))",
+      "runs": [
+        "heat",
+        "sampleHeat"
+      ]
+    },
+    {
+      "id": "meterApparentCap",
+      "label": "기록한 에너지로 구한 겉보기 열용량",
+      "unit": "J/K",
+      "expr": "supplyEnergy / (rise * min(1,max(0,round((rise) / 4))))",
+      "runs": [
+        "heat",
+        "sampleHeat"
+      ]
+    },
+    {
+      "id": "correctedWaterCapacity",
+      "label": "물과 열량계의 보정 열용량",
+      "unit": "J/K",
+      "expr": "energyVI / ((rise + coolDecay * integralHead) * min(1,max(0,round((rise) / 4))))",
+      "runs": [
+        "heat"
+      ]
+    },
+    {
+      "id": "correctedMeterWaterCapacity",
+      "label": "기록한 에너지로 구한 물과 열량계의 보정 열용량",
+      "unit": "J/K",
+      "expr": "supplyEnergy / ((rise + coolDecay * integralHead) * min(1,max(0,round((rise) / 4))))",
+      "runs": [
+        "heat"
+      ]
+    },
+    {
+      "id": "waterLossK",
+      "label": "열손실 계수 (계산한 공급 에너지)",
+      "unit": "W/K",
+      "expr": "coolDecay * correctedWaterCapacity",
+      "runs": [
+        "heat"
+      ]
+    },
+    {
+      "id": "meterWaterLossK",
+      "label": "열손실 계수 (기록한 공급 에너지)",
+      "unit": "W/K",
+      "expr": "coolDecay * correctedMeterWaterCapacity",
+      "runs": [
+        "heat"
+      ]
+    },
+    {
+      "id": "extraEnergy",
+      "label": "열손실 보정 후 추가로 저장된 에너지",
+      "unit": "J",
+      "expr": "energyVI - sampleLossEnergy - transferredCapacity * rise",
+      "runs": [
+        "sampleHeat"
+      ]
+    },
+    {
+      "id": "extraCap",
+      "label": "열손실 보정 후 추의 열용량",
+      "unit": "J/K",
+      "expr": "extraEnergy / (rise * min(1,max(0,round((rise) / 4))))",
+      "runs": [
+        "sampleHeat"
+      ]
+    },
+    {
+      "id": "sampleFitRise",
+      "label": "추의 질량 × 온도 상승 (2 K 이상)",
+      "unit": "kg·K",
+      "expr": "sampleKg * rise / min(1,max(0,round((rise) / 4)))",
+      "runs": [
+        "sampleHeat"
+      ]
+    },
+    {
+      "id": "sampleSpecificHeat",
+      "label": "열손실 보정 후 추의 비열",
+      "unit": "J/(kg·K)",
+      "expr": "extraEnergy / sampleFitRise",
+      "runs": [
+        "sampleHeat"
+      ]
+    },
+    {
+      "id": "sampleMeterSpecificHeat",
+      "label": "기록한 에너지로 구한 추의 보정 비열",
+      "unit": "J/(kg·K)",
+      "expr": "(supplyEnergy - sampleLossEnergy - transferredCapacity * rise) / sampleFitRise",
+      "runs": [
+        "sampleHeat"
+      ]
+    },
+    {
+      "id": "sampleWaterOffset",
+      "label": "600 mL와 비교한 실측 물량 차이",
+      "unit": "mL",
+      "expr": "abs(water - 600)",
+      "runs": [
+        "sampleHeat"
+      ]
+    },
+    {
+      "id": "waterMatchGap",
+      "label": "두 가열의 실측 물량 차이",
+      "unit": "mL",
+      "expr": "abs(water - baselineWater)",
+      "runs": [
+        "sampleHeat"
+      ]
+    },
+    {
+      "id": "absoluteCoolHead",
+      "label": "냉각 시작 때 실내 온도와의 차이 크기",
+      "unit": "K",
+      "expr": "abs(coolHead)",
+      "runs": [
+        "cool"
+      ]
+    },
+    {
+      "id": "coolGapDirection",
+      "label": "냉각 중 실내 온도차의 크기 변화",
+      "unit": "K",
+      "expr": "abs(temp-roomTemp) - absoluteCoolHead",
+      "runs": [
+        "cool"
+      ]
+    }
+  ],
+  "plot": {
+    "x": "time",
+    "y": "temp",
+    "xScale": "linear"
+  },
+  "analysis": {
+    "x": "waterKg",
+    "y": "apparentCap",
+    "parameters": [
+      {
+        "id": "waterC",
+        "label": "물의 겉보기 비열",
+        "unit": "J/(kg·K)",
+        "init": 4200,
+        "min": 1000,
+        "max": 8000,
+        "priorRel": 0.4
+      },
+      {
+        "id": "calC",
+        "label": "열량계의 겉보기 열용량",
+        "unit": "J/K",
+        "init": 180,
+        "min": 1,
+        "max": 1500,
+        "priorRel": 0.8
+      }
+    ],
+    "targets": [
+      {
+        "id": "waterC",
+        "label": "물의 비열 추정",
+        "unit": "J/(kg·K)",
+        "relSE": 0.12,
+        "goal": "water_heat"
+      },
+      {
+        "id": "calC",
+        "label": "열량계 열용량 추정",
+        "unit": "J/K",
+        "relSE": 0.6,
+        "goal": "water_heat"
+      }
+    ],
+    "absNoise": 25,
+    "candidates": {
+      "min": 0.5,
+      "max": 0.6,
+      "count": 3,
+      "scale": "linear",
+      "round": 0.05
+    }
+  },
+  "runs": [
+    {
+      "id": "heat",
+      "label": "① 물만 가열",
+      "preset": "waterReady",
+      "state": {
+        "phase": "heat"
+      },
+      "analysis": {
+        "x": "waterKg",
+        "y": "apparentCap",
+        "parameters": [
+          {
+            "id": "waterC",
+            "label": "물의 겉보기 비열",
+            "unit": "J/(kg·K)",
+            "init": 4200,
+            "min": 1000,
+            "max": 8000,
+            "priorRel": 0.4
+          },
+          {
+            "id": "calC",
+            "label": "열량계의 겉보기 열용량",
+            "unit": "J/K",
+            "init": 180,
+            "min": 1,
+            "max": 1500,
+            "priorRel": 0.8
+          }
+        ],
+        "targets": [
+          {
+            "id": "waterC",
+            "label": "물의 비열 추정",
+            "unit": "J/(kg·K)",
+            "relSE": 0.12,
+            "goal": "water_heat"
+          },
+          {
+            "id": "calC",
+            "label": "열량계 열용량 추정",
+            "unit": "J/K",
+            "relSE": 0.6,
+            "goal": "water_heat"
+          }
+        ],
+        "absNoise": 25,
+        "candidates": {
+          "min": 0.5,
+          "max": 0.6,
+          "count": 3,
+          "scale": "linear",
+          "round": 0.05
+        }
+      },
+      "plot": {
+        "x": "time",
+        "y": "temp",
+        "xScale": "linear"
+      },
+      "note": "500·550·600 mL를 각각 가열합니다. 마지막 온도를 물량별로 기록한 뒤 냉각 시작값에 옮깁니다. 추를 분석하려면 실내 온도와 냉각의 감쇠율 λ를 넣어 물·용기 열용량을 보정합니다."
+    },
+    {
+      "id": "cool",
+      "label": "② 전원 차단 후 냉각",
+      "preset": "coolReady",
+      "state": {
+        "phase": "cool"
+      },
+      "analysis": {
+        "x": "coolScale",
+        "y": "coolRatio",
+        "parameters": [
+          {
+            "id": "lossK",
+            "label": "열손실 계수",
+            "unit": "W/K",
+            "init": 0.65,
+            "min": 0.001,
+            "max": 5,
+            "priorRel": 1
+          }
+        ],
+        "targets": [
+          {
+            "id": "lossAt5",
+            "label": "5 K 온도차에서 열손실률",
+            "unit": "W",
+            "relSE": 0.25,
+            "goal": "cool_loss"
+          }
+        ],
+        "absNoise": 0.002,
+        "candidates": {
+          "min": 0.01,
+          "max": 0.17,
+          "count": 17,
+          "scale": "linear",
+          "round": 0.01
+        }
+      },
+      "plot": {
+        "x": "time",
+        "y": "temp",
+        "xScale": "linear"
+      },
+      "note": "앞선 가열의 마지막 온도를 옮깁니다. 추의 비열을 구할 때는 비교 물량의 냉각 감쇠율 λ를 물 가열 표에 옮기세요."
+    },
+    {
+      "id": "sampleHeat",
+      "label": "③ 50 g 추와 물 가열",
+      "preset": "sampleReady",
+      "state": {
+        "phase": "sample"
+      },
+      "analysis": {
+        "x": "sampleFitRise",
+        "y": "extraEnergy",
+        "parameters": [
+          {
+            "id": "sampleC",
+            "label": "추의 보정 비열",
+            "unit": "J/(kg·K)",
+            "init": 650,
+            "min": 50,
+            "max": 2500,
+            "priorRel": 0.9
+          }
+        ],
+        "targets": [
+          {
+            "id": "sampleC",
+            "label": "미지시료 비열 추정",
+            "unit": "J/(kg·K)",
+            "relSE": 0.07,
+            "goal": "sample_heat"
+          }
+        ],
+        "absNoise": 11,
+        "candidates": {
+          "min": 0.1,
+          "max": 0.25,
+          "count": 7,
+          "scale": "linear",
+          "round": 0.025
+        }
+      },
+      "plot": {
+        "x": "time",
+        "y": "temp",
+        "xScale": "linear"
+      },
+      "note": "물만 가열한 회차의 실측 물량·보정 열용량과 냉각에서 얻은 열손실 계수 K를 옮깁니다. 추의 열용량이 전체의 약 2%라 온도 한 눈금 차이도 비열 결과에 크게 반영됩니다."
+    }
+  ],
+  "model": {
+    "formulas": [
+      {
+        "text": "P = IV,  E = ∫IV dt",
+        "note": "가상 누적 에너지계는 가열 단계의 열선 입력을 J로 표시합니다."
+      },
+      {
+        "text": "(C + m_w c_w + m c) dT/dt = IV − K(T−T_room)",
+        "note": "잘 섞이고 온도 범위가 작은 물·용기·시료를 하나의 온도로 근사합니다."
+      },
+      {
+        "text": "P_loss = −(C + m_w c_w) (dT/dt)_cool",
+        "note": "냉각 회귀구간의 평균 손실률이며 단위는 W입니다."
+      },
+      {
+        "text": "P_loss(T) = K(T − T_room)",
+        "note": "냉각 곡선 분석의 자동 결과는 실내보다 5 K 높은 때의 손실률입니다."
+      },
+      {
+        "text": "c = [E_in − K∫(T−T_room)dt − (C + m_w c_w)ΔT] / (mΔT)",
+        "note": "식 (9)의 에너지 형태입니다. 냉각에서 얻은 열손실을 빼고 물과 열량계가 얻은 에너지를 뺍니다."
+      },
+      {
+        "text": "λ = −ln[(T−T_room)/(T₀−T_room)]/t,  C_water+vessel = E_in/(ΔT + λ∫(T−T_room)dt),  K = λ C_water+vessel",
+        "note": "물만 가열한 회차와 그 물량의 냉각 기록을 연결합니다. 온도차 적분은 각 행의 시작·끝 온도의 평균으로 근사합니다."
+      }
+    ],
+    "assumptions": [
+      "가상 기준값은 실내 20 °C, 용기 열용량 160 J/K, 물 비열 4182 J/(kg·K), 추 비열 900 J/(kg·K)입니다. 추의 재질은 특정하지 않습니다.",
+      "20 °C 열선 저항 6.8 Ω, 온도 의존 계수 0.002/K, 닫힌 뚜껑의 열손실 계수 0.50 W/K, 열린 때 1.75 W/K는 시뮬레이션 설정입니다.",
+      "가상 표시 간격은 온도 0.01 °C, 전압 0.1 V, 전류 0.01 A, 에너지 1 J입니다. 물 부피에 1 g/mL를 적용합니다.",
+      "가열 전 대기 눈금은 평형까지 기다린 시간을 나타냅니다. 교반 길이를 고르면 30초마다 그 길이만큼 가상 교반합니다. 추와 초기 물은 실험 초기에 열평형에 도달한다고 가정합니다.",
+      "실제 시간 1초는 실험 시계 10초입니다. 실험 시간은 회차당 1500초까지입니다.",
+      "가열·냉각의 뚜껑과 교반 상태가 같으면 같은 열손실 계수를 적용합니다. 물만 가열한 회차와 추를 넣은 회차의 물량 차이는 물 비열 4182 J/(kg·K)으로 보정합니다.",
+      "추 비열의 목표 상대 표준오차는 7%입니다. 600 mL 물만·추 가열을 약 5 K까지 30초 간격으로 기록하고 300초 냉각을 보정에 넣었을 때, 0.01 °C 눈금의 반올림을 전파한 표준오차 약 62 J/(kg·K)를 모형의 900 J/(kg·K)로 나눈 값입니다."
+    ],
+    "limits": [
+      "회차의 설정과 배선을 고정한 온도 곡선을 계산합니다. 조작을 바꾼 뒤에는 시계를 초기화해 새로 측정합니다.",
+      "냉각은 앞선 가열에서 직접 읽은 마지막 온도를 시계 옆 냉각 시작 눈금으로 이어 줍니다.",
+      "물의 비열과 열량계 열용량의 자동 가열 분석은 열손실이 섞인 겉보기 값입니다.",
+      "전력이 거의 일정하면 전압·전류·시간으로 공급 에너지를 계산합니다. 전력이 변하면 누적 공급 에너지에 구간별 전력 적분을 입력하고 기록한 에너지 기준 보정 열을 사용합니다.",
+      "추 가열의 보정에는 뚜껑·교반 조건이 비슷한 냉각 회차와 실제 물량의 기록이 필요합니다. 여러 시각의 실내 온도와의 차를 구할 수 있다면 보고서에서는 구간마다 적분하는 편이 더 정확합니다."
+    ],
+    "unverified": [
+      "실물 장비의 치수·정확도·온도 데이터와 가상 모델의 일치 정도",
+      "이번 판에서 1.0.0 ZIP의 인용과 수정 메모를 대조했습니다. 별도 매뉴얼 원문의 전체 표와 그림은 다시 대조하지 못했습니다."
+    ]
+  },
+  "analyses": [
+    {
+      "id": "apparentHeat",
+      "label": "가열 구간의 겉보기 열용량 구하기",
+      "goal": "water_heat",
+      "runs": [
+        "heat"
+      ],
+      "needs": [
+        "apparentCap"
+      ],
+      "rows": 3
+    },
+    {
+      "id": "waterAndVessel",
+      "label": "물의 겉보기 비열과 열량계의 겉보기 열용량 구하기",
+      "goal": "water_heat",
+      "runs": [
+        "heat"
+      ],
+      "needs": [
+        "waterKg",
+        "apparentCap"
+      ],
+      "conditions": {
+        "column": "waterKg",
+        "count": 3
+      }
+    },
+    {
+      "id": "coolDecayRate",
+      "label": "냉각 곡선에서 감쇠율 λ 구하기",
+      "goal": "cool_loss",
+      "runs": [
+        "cool"
+      ],
+      "needs": [
+        "water",
+        "coolDecayRow"
+      ],
+      "rows": 3
+    },
+    {
+      "id": "coolPower",
+      "label": "냉각 기울기와 물·용기 열용량으로 열손실률(W) 구하기",
+      "goal": "cool_loss",
+      "runs": [
+        "cool"
+      ],
+      "needs": [
+        "time",
+        "temp",
+        "startTemp",
+        "roomTemp",
+        "wetCapacity"
+      ],
+      "rows": 3
+    },
+    {
+      "id": "waterLossReference",
+      "label": "냉각 감쇠율로 물·용기 열용량과 열손실 계수 보정하기",
+      "goal": "sample_heat",
+      "runs": [
+        "heat"
+      ],
+      "needs": [
+        "water",
+        "coolDecay",
+        "roomTemp",
+        "correctedWaterCapacity"
+      ],
+      "rows": 3
+    },
+    {
+      "id": "sampleSpecific",
+      "label": "냉각의 열손실 계수와 물만 가열한 회차의 보정값으로 추 비열 구하기",
+      "goal": "sample_heat",
+      "runs": [
+        "sampleHeat"
+      ],
+      "needs": [
+        "sampleSpecificHeat",
+        "correctedBaseline",
+        "baselineWater",
+        "lossKInput",
+        "roomTemp"
+      ],
+      "rows": 3
+    }
+  ],
+  "whatIf": [
+    {
+      "id": "heatConditions",
+      "label": "물량과 전원을 바꾼 가열",
+      "question": "물량과 전류를 바꾸면 같은 시간에 온도가 얼마나 다르게 오를까요?",
+      "runs": [
+        "heat"
+      ],
+      "inputs": [
+        {
+          "id": "volume",
+          "label": "물의 양",
+          "unit": "mL",
+          "min": 350,
+          "max": 750,
+          "step": 5,
+          "manual": 500,
+          "valid": [
+            475,
+            625
+          ],
+          "note": "매뉴얼은 500·550·600 mL를 비교합니다."
+        },
+        {
+          "id": "voltage",
+          "label": "전압 상한",
+          "unit": "V",
+          "min": 0,
+          "max": 25,
+          "step": 0.1,
+          "manual": 14,
+          "valid": [
+            10,
+            22
+          ],
+          "note": "약 14 V는 매뉴얼의 준비 설정입니다."
+        },
+        {
+          "id": "current",
+          "label": "전류 상한",
+          "unit": "A",
+          "min": 0,
+          "max": 3,
+          "step": 0.01,
+          "manual": 2,
+          "valid": [
+            1,
+            3
+          ],
+          "note": "가상 기본값 2 A는 매뉴얼의 정전류 설정 범위에서 택했습니다."
+        },
+        {
+          "id": "room",
+          "label": "실내 온도",
+          "unit": "°C",
+          "min": 10,
+          "max": 40,
+          "step": 0.01,
+          "manual": 20,
+          "valid": [
+            15,
+            35
+          ],
+          "note": "20 °C는 가정입니다. 실제 실내 온도로 바꿔 비교할 수 있습니다."
+        },
+        {
+          "id": "start",
+          "label": "시작 온도",
+          "unit": "°C",
+          "min": 10,
+          "max": 55,
+          "step": 0.01,
+          "manual": 20,
+          "valid": [
+            15,
+            40
+          ],
+          "note": "20 °C는 평형을 기다린 가상 가열의 시작값입니다."
+        },
+        {
+          "id": "seconds",
+          "label": "비교 시각",
+          "unit": "s",
+          "min": 0,
+          "max": 600,
+          "step": 1,
+          "manual": 300,
+          "note": "냉각은 매뉴얼의 최소 관찰 시간인 300초를 기준으로 둡니다."
+        }
+      ],
+      "results": [
+        {
+          "id": "temperature",
+          "label": "비교 시각의 온도",
+          "unit": "°C"
+        },
+        {
+          "id": "energy",
+          "label": "누적 공급 에너지",
+          "unit": "J"
+        }
+      ],
+      "curve": {
+        "x": "시간",
+        "y": "물 온도",
+        "xUnit": "s",
+        "yUnit": "°C"
+      },
+      "assumptions": [
+        "물·용기·추의 온도가 균일하고 물의 밀도는 1 g/mL입니다. 가열 전원은 정전류 목표를 적용하며 전압이 부족하면 실제 전류가 줄어듭니다."
+      ],
+      "limits": [
+        "뚜껑과 교반 상태가 일정하고 증발을 무시합니다. 가열 조합의 최댓값에서도 끓는 구간에 들어가지 않도록 탐구 범위를 제한했습니다."
+      ],
+      "match": {
+        "inputs": {
+          "volume": "water",
+          "voltage": "volts",
+          "current": "amps",
+          "room": "roomTemp",
+          "start": "startTemp",
+          "seconds": "time"
+        },
+        "results": {
+          "temperature": "temp",
+          "energy": "energyVI"
+        }
+      }
+    },
+    {
+      "id": "lossConditions",
+      "label": "열손실이 가열에 주는 영향",
+      "question": "같은 전원에서 열손실 계수가 커지면 5분 뒤 온도가 어떻게 달라질까요?",
+      "runs": [
+        "heat"
+      ],
+      "inputs": [
+        {
+          "id": "volume",
+          "label": "물의 양",
+          "unit": "mL",
+          "min": 350,
+          "max": 750,
+          "step": 5,
+          "manual": 600,
+          "valid": [
+            475,
+            625
+          ],
+          "note": "매뉴얼은 500·550·600 mL를 비교합니다."
+        },
+        {
+          "id": "room",
+          "label": "실내 온도",
+          "unit": "°C",
+          "min": 10,
+          "max": 40,
+          "step": 0.01,
+          "manual": 20,
+          "valid": [
+            15,
+            35
+          ],
+          "note": "20 °C는 가정입니다. 실제 실내 온도로 바꿔 비교할 수 있습니다."
+        },
+        {
+          "id": "start",
+          "label": "시작 온도",
+          "unit": "°C",
+          "min": 10,
+          "max": 55,
+          "step": 0.01,
+          "manual": 20,
+          "valid": [
+            15,
+            40
+          ],
+          "note": "20 °C는 평형을 기다린 가상 가열의 시작값입니다."
+        },
+        {
+          "id": "loss",
+          "label": "열손실 계수",
+          "unit": "W/K",
+          "min": 0,
+          "max": 3,
+          "step": 0.01,
+          "manual": 0.5,
+          "valid": [
+            0.1,
+            2
+          ],
+          "note": "뚜껑을 닫은 0.50 W/K는 가정입니다."
+        },
+        {
+          "id": "seconds",
+          "label": "비교 시각",
+          "unit": "s",
+          "min": 0,
+          "max": 600,
+          "step": 1,
+          "manual": 300,
+          "note": "냉각은 매뉴얼의 최소 관찰 시간인 300초를 기준으로 둡니다."
+        }
+      ],
+      "results": [
+        {
+          "id": "temperature",
+          "label": "비교 시각의 온도",
+          "unit": "°C"
+        },
+        {
+          "id": "energy",
+          "label": "누적 공급 에너지",
+          "unit": "J"
+        }
+      ],
+      "curve": {
+        "x": "시간",
+        "y": "물 온도",
+        "xUnit": "s",
+        "yUnit": "°C"
+      },
+      "assumptions": [
+        "물·용기·추의 온도가 균일하고 물의 밀도는 1 g/mL입니다. 가열 전원은 정전류 목표를 적용하며 전압이 부족하면 실제 전류가 줄어듭니다."
+      ],
+      "limits": [
+        "뚜껑과 교반 상태가 일정하고 증발을 무시합니다. 가열 조합의 최댓값에서도 끓는 구간에 들어가지 않도록 탐구 범위를 제한했습니다."
+      ],
+      "match": {
+        "inputs": {
+          "volume": "water",
+          "room": "roomTemp",
+          "start": "startTemp",
+          "seconds": "time"
+        },
+        "results": {
+          "temperature": "temp",
+          "energy": "energyVI"
+        }
+      }
+    },
+    {
+      "id": "sampleConditions",
+      "label": "추의 조건을 바꾼 가열",
+      "question": "같은 물량에서 추의 질량과 비열이 달라지면 온도 곡선이 어떻게 달라질까요?",
+      "runs": [
+        "sampleHeat"
+      ],
+      "inputs": [
+        {
+          "id": "volume",
+          "label": "물의 양",
+          "unit": "mL",
+          "min": 350,
+          "max": 750,
+          "step": 5,
+          "manual": 600,
+          "valid": [
+            475,
+            625
+          ],
+          "note": "매뉴얼은 500·550·600 mL를 비교합니다."
+        },
+        {
+          "id": "mass",
+          "label": "추의 질량",
+          "unit": "g",
+          "min": 0,
+          "max": 200,
+          "step": 1,
+          "manual": 50,
+          "valid": [
+            0,
+            100
+          ]
+        },
+        {
+          "id": "specificHeat",
+          "label": "추의 비열",
+          "unit": "J/(kg·K)",
+          "min": 100,
+          "max": 2500,
+          "step": 10,
+          "manual": 900,
+          "note": "가상 추의 비열 900 J/(kg·K)은 가정입니다."
+        },
+        {
+          "id": "start",
+          "label": "시작 온도",
+          "unit": "°C",
+          "min": 10,
+          "max": 55,
+          "step": 0.01,
+          "manual": 20,
+          "valid": [
+            15,
+            40
+          ],
+          "note": "20 °C는 평형을 기다린 가상 가열의 시작값입니다."
+        },
+        {
+          "id": "room",
+          "label": "실내 온도",
+          "unit": "°C",
+          "min": 10,
+          "max": 40,
+          "step": 0.01,
+          "manual": 20,
+          "valid": [
+            15,
+            35
+          ],
+          "note": "20 °C는 가정입니다. 실제 실내 온도로 바꿔 비교할 수 있습니다."
+        },
+        {
+          "id": "seconds",
+          "label": "비교 시각",
+          "unit": "s",
+          "min": 0,
+          "max": 600,
+          "step": 1,
+          "manual": 300,
+          "note": "냉각은 매뉴얼의 최소 관찰 시간인 300초를 기준으로 둡니다."
+        }
+      ],
+      "results": [
+        {
+          "id": "temperature",
+          "label": "비교 시각의 온도",
+          "unit": "°C"
+        },
+        {
+          "id": "energy",
+          "label": "누적 공급 에너지",
+          "unit": "J"
+        }
+      ],
+      "curve": {
+        "x": "시간",
+        "y": "물 온도",
+        "xUnit": "s",
+        "yUnit": "°C"
+      },
+      "assumptions": [
+        "물·용기·추의 온도가 균일하고 물의 밀도는 1 g/mL입니다. 가열 전원은 정전류 목표를 적용하며 전압이 부족하면 실제 전류가 줄어듭니다."
+      ],
+      "limits": [
+        "뚜껑과 교반 상태가 일정하고 증발을 무시합니다. 가열 조합의 최댓값에서도 끓는 구간에 들어가지 않도록 탐구 범위를 제한했습니다."
+      ],
+      "match": {
+        "inputs": {
+          "volume": "water",
+          "mass": "sampleGrams",
+          "start": "startTemp",
+          "room": "roomTemp",
+          "seconds": "time"
+        },
+        "results": {
+          "temperature": "temp",
+          "energy": "energyVI"
+        }
+      }
+    },
+    {
+      "id": "coolConditions",
+      "label": "실내 온도와 열손실을 바꾼 냉각",
+      "question": "물의 양과 실내 온도에 따라 5분 뒤 얼마나 식을까요?",
+      "runs": [
+        "cool"
+      ],
+      "inputs": [
+        {
+          "id": "volume",
+          "label": "물의 양",
+          "unit": "mL",
+          "min": 350,
+          "max": 750,
+          "step": 5,
+          "manual": 500,
+          "valid": [
+            475,
+            625
+          ],
+          "note": "매뉴얼은 500·550·600 mL를 비교합니다."
+        },
+        {
+          "id": "start",
+          "label": "시작 온도",
+          "unit": "°C",
+          "min": 10,
+          "max": 70,
+          "step": 0.01,
+          "manual": 25,
+          "valid": [
+            15,
+            40
+          ],
+          "note": "가정입니다. 냉각에서는 직전 가열 종료 온도를 옮깁니다."
+        },
+        {
+          "id": "room",
+          "label": "실내 온도",
+          "unit": "°C",
+          "min": 10,
+          "max": 40,
+          "step": 0.01,
+          "manual": 20,
+          "valid": [
+            15,
+            35
+          ],
+          "note": "20 °C는 가정입니다. 실제 실내 온도로 바꿔 비교할 수 있습니다."
+        },
+        {
+          "id": "loss",
+          "label": "열손실 계수",
+          "unit": "W/K",
+          "min": 0,
+          "max": 3,
+          "step": 0.01,
+          "manual": 0.5,
+          "valid": [
+            0.1,
+            2
+          ],
+          "note": "뚜껑을 닫은 0.50 W/K는 가정입니다."
+        },
+        {
+          "id": "seconds",
+          "label": "비교 시각",
+          "unit": "s",
+          "min": 0,
+          "max": 600,
+          "step": 1,
+          "manual": 300,
+          "note": "냉각은 매뉴얼의 최소 관찰 시간인 300초를 기준으로 둡니다."
+        }
+      ],
+      "results": [
+        {
+          "id": "temperature",
+          "label": "비교 시각의 온도",
+          "unit": "°C"
+        },
+        {
+          "id": "lossRate",
+          "label": "그 시각의 열손실률",
+          "unit": "W"
+        }
+      ],
+      "curve": {
+        "x": "시간",
+        "y": "물 온도",
+        "xUnit": "s",
+        "yUnit": "°C"
+      },
+      "assumptions": [
+        "전원이 끊어져 있고 물·용기 온도가 균일합니다."
+      ],
+      "limits": [
+        "증발을 따로 모형화하지 않습니다. 시작 온도는 최고 70 °C로 제한합니다."
+      ],
+      "match": {
+        "inputs": {
+          "volume": "water",
+          "start": "startTemp",
+          "room": "roomTemp",
+          "seconds": "time"
+        },
+        "results": {
+          "temperature": "temp"
+        }
+      }
+    }
+  ]
+}

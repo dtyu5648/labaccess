@@ -1,7 +1,7 @@
 {
   "spec": "labaccess/1",
   "id": "billiards-mechanics",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "title": "당구의 역학",
   "field": "물리",
   "modelType": "approx",

@@ -147,7 +147,7 @@ function PreStage({ pkg, session, update, box, run, x, rules }: StageProps) {
     wired: (a: string, b: string) => { const g: Record<string, string> = {}, f = (k: string): string => (g[k] === undefined || g[k] === k ? (g[k] = k) : (g[k] = f(g[k]))); wires.forEach(([p, q]) => { g[f(p)] = f(q); }); return f(a) === f(b); },
     placed: (s: string) => placements[s] ?? '', recorded: () => virt.length,
   }), [wires, placements, virt.length]);
-  const ask = (src: string) => { try { return !!evaluate(src, { ...sim?.outputs, ...state }, fns); } catch { return false; } };
+  const ask = (src?: string) => { if (src === undefined) return false; try { return !!evaluate(src, { ...sim?.outputs, ...state }, fns); } catch { return false; } };
   const steps = I.guide.map(g => ({ g, done: session.guide.includes(g.id) })), cur = steps.find(s => !s.done), ready = !!sim && !!cur && ask(cur.g.done);
   useEffect(() => { if (!ready || !cur) return; const t = setTimeout(() => { const next: typeof steps = []; for (const q of steps.slice(steps.indexOf(cur))) { if (q.done || !ask(q.g.done)) break; next.push(q); } if (!next.length) return; update(s => ({ ...s, guide: [...new Set([...s.guide, ...next.map(q => q.g.id)])] })); setSay(`완료: ${next.map(q => q.g.text).join(' ')}`); }, 500); return () => clearTimeout(t); }, [ready, cur?.g.id, update]);
   useEffect(() => { if (cur?.g.view && tab === 'guide' && session.guide.length && session.state) scene.current?.setView(cur.g.view, true); }, [cur?.g.id]);
@@ -200,7 +200,7 @@ function PreStage({ pkg, session, update, box, run, x, rules }: StageProps) {
         <div className="panel-body" role="tabpanel">
           {notes.length > 0 && <ul className="feedback">{notes.map((n, i) => <li key={i} className={n.level}><b>{n.level === 'error' ? '위험' : n.level === 'warn' ? '확인' : '도움말'}</b>{n.text}</li>)}</ul>}
           {tab === 'guide' && <>
-            <ol className="guide">{steps.map(({ g, done }, i) => <li key={g.id} className={done ? 'done' : g.id === cur?.g.id ? 'now' : ''}><span aria-hidden="true">{done ? '✓' : i + 1}</span><div><p>{g.text}{done && <span className="sr"> 완료</span>}</p>{g.id === cur?.g.id && g.hint && <details><summary>힌트</summary>{g.hint}</details>}</div></li>)}</ol>
+            <ol className="guide">{steps.map(({ g, done }, i) => <li key={g.id} className={done ? 'done' : g.id === cur?.g.id ? 'now' : ''}><span aria-hidden="true">{done ? '✓' : i + 1}</span><div><p>{g.text}{done && <span className="sr"> 완료</span>}</p>{g.id === cur?.g.id && g.hint && <details><summary>힌트</summary>{g.hint}</details>}{g.id === cur?.g.id && g.done === undefined && <button className="btn small" onClick={() => { update(s => ({ ...s, guide: [...new Set([...s.guide, g.id])] })); setSay(`완료: ${g.text}`); }}>이 단계를 마쳤습니다</button>}</div></li>)}</ol>
             {!cur && <p className="note ok">안내를 모두 마쳤습니다. 조건을 자유롭게 바꿔 보거나 측정 기록으로 넘어가세요.</p>}
             <div className="btns"><button className="btn small" onClick={() => { update(s => ({ ...s, guide: [] })); preset((I.presets.find(p => p.id === 'empty') ?? start).id); scene.current?.setView(I.guide[0].view ?? pkg.scene.views[0].id); }}>안내 처음부터</button>
               {I.presets.map(p => <button key={p.id} className="btn small" onClick={() => preset(p.id)}>{p.label}</button>)}</div>

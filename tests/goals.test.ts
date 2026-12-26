@@ -31,8 +31,10 @@ test('이론에서 조금 벗어났다는 까닭만으로 오류라고 하지 �
   const { r } = await check('cooling-spec-example', 'main', rowsOf(good.map(q => ({ ...q, temp: q.temp + 0.4 * Math.sin(q.time / 25) }))));
   expect(r.findings.filter(f => ['error', 'impossible', 'format'].includes(f.status)).map(f => f.label)).toEqual([]);
 });
+/** 새 항목을 적지 않은 패키지. 예전 규격으로 만든 ZIP은 이렇게 들어온다. */
+const old = () => { const p = load('billiards-mechanics'); delete p.experiment.analyses; delete p.experiment.whatIf; return p; };
 test('새 항목이 없는 예전 패키지에서도 분석 목록과 점검이 된다', async () => {
-  const p = load('billiards-mechanics'); expect(p.experiment.analyses).toBeUndefined();
+  const p = old();
   for (const run of p.experiment.runs!.map(r => r.id)) { const { x, rules } = scoped(p, run); expect(analysesOf(x, rules).length, run).toBeGreaterThan(0); }
 });
 test('추가 측정은 남은 횟수를 넘지 않고 근거를 밝힌다', async () => {
@@ -47,7 +49,7 @@ test('What-if는 compute와 같은 물리를 쓴다', async () => {
   expect(outsideOf(w, { ...manualOf(w), vol: 500 })).toEqual(['물의 양']); expect(measuredPairs(p.experiment, w, rowsOf(good)).length).toBe(good.length);
 });
 test('패키지가 탐구를 적지 않으면 모델이 있는 세부 실험에서만 열린다', async () => {
-  const p = load('billiards-mechanics'), n = Object.fromEntries(p.experiment.runs!.map(r => [r.id, scenariosOf(scoped(p, r.id).x, r.id)])); expect(Object.keys(n).filter(k => n[k].length)).toEqual(['wall']);
+  const p = old(), n = Object.fromEntries(p.experiment.runs!.map(r => [r.id, scenariosOf(scoped(p, r.id).x, r.id)])); expect(Object.keys(n).filter(k => n[k].length)).toEqual(['wall']);
   const w = n.wall[0], x = scoped(p, 'wall').x, [a, b] = await runMany(runner(p) as any, x, w, 'wall', [manualOf(w), { eWall: 0.35 }]); expect(b.results['@y']! / a.results['@y']!).toBeCloseTo(0.5, 9);
 });
 test('자릿수를 잘못 적은 패키지에서도 멈추지 않는다', () => { for (const d of [0, -3, 500, NaN]) expect(() => fmt(24.53, '°C', d)).not.toThrow(); });

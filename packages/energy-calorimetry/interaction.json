@@ -1,0 +1,509 @@
+{
+  "controls": [
+    {
+      "part": "psu.power",
+      "variable": "power",
+      "gesture": "press"
+    },
+    {
+      "part": "psu.cc",
+      "variable": "cc",
+      "gesture": "press"
+    },
+    {
+      "part": "psu.volt",
+      "variable": "voltLimit",
+      "gesture": "knob",
+      "step": 0.1
+    },
+    {
+      "part": "psu.amp",
+      "variable": "ampLimit",
+      "gesture": "knob",
+      "step": 0.05
+    },
+    {
+      "part": "meter.power",
+      "variable": "meterOn",
+      "gesture": "press"
+    },
+    {
+      "part": "cylinder.dose",
+      "variable": "dose",
+      "gesture": "knob",
+      "step": 5
+    },
+    {
+      "part": "timer.wait",
+      "variable": "waitSec",
+      "gesture": "knob",
+      "step": 10
+    },
+    {
+      "part": "timer.cool",
+      "variable": "coolStart",
+      "gesture": "knob",
+      "step": 0.01
+    },
+    {
+      "part": "timer.start",
+      "variable": "running",
+      "gesture": "press"
+    },
+    {
+      "part": "timer.pause",
+      "variable": "hold",
+      "gesture": "press"
+    },
+    {
+      "part": "cal.red",
+      "variable": "stirPulse",
+      "gesture": "press"
+    }
+  ],
+  "terminals": [
+    {
+      "id": "psu.plus",
+      "label": "전원 +"
+    },
+    {
+      "id": "psu.minus",
+      "label": "전원 −"
+    },
+    {
+      "id": "cal.plus",
+      "label": "열선 +"
+    },
+    {
+      "id": "cal.minus",
+      "label": "열선 −"
+    },
+    {
+      "id": "aux.plus",
+      "label": "교반 전원 +"
+    },
+    {
+      "id": "aux.minus",
+      "label": "교반 전원 −"
+    },
+    {
+      "id": "cal.stirPlus",
+      "label": "교반기 전원 +"
+    },
+    {
+      "id": "cal.stirMinus",
+      "label": "교반기 전원 −"
+    }
+  ],
+  "start": "waterReady",
+  "presets": [
+    {
+      "id": "waterReady",
+      "label": "물 가열 준비",
+      "state": {
+        "phase": "heat"
+      },
+      "wires": [],
+      "placements": {}
+    },
+    {
+      "id": "coolReady",
+      "label": "냉각 준비",
+      "state": {
+        "phase": "cool"
+      },
+      "wires": [],
+      "placements": {}
+    },
+    {
+      "id": "sampleReady",
+      "label": "미지시료 준비",
+      "state": {
+        "phase": "sample"
+      },
+      "wires": [],
+      "placements": {}
+    },
+    {
+      "id": "shortCheck",
+      "label": "가상 전원의 정전류 설정 연습",
+      "state": {
+        "phase": "heat",
+        "power": true,
+        "cc": true
+      },
+      "wires": [
+        [
+          "psu.plus",
+          "psu.minus"
+        ]
+      ],
+      "placements": {}
+    },
+    {
+      "id": "heaterCheck",
+      "label": "500 mL 가열 계기 확인",
+      "state": {
+        "phase": "heat",
+        "power": true,
+        "cc": true,
+        "waitSec": 600,
+        "meterOn": true,
+        "stirPulse": 5
+      },
+      "wires": [
+        [
+          "psu.plus",
+          "cal.plus"
+        ],
+        [
+          "psu.minus",
+          "cal.minus"
+        ],
+        [
+          "aux.plus",
+          "cal.stirPlus"
+        ],
+        [
+          "aux.minus",
+          "cal.stirMinus"
+        ]
+      ],
+      "placements": {
+        "pourA": "waterA",
+        "pourB": "waterB",
+        "lidSeat": "lid",
+        "probeSeat": "probe"
+      }
+    },
+    {
+      "id": "coolCheck",
+      "label": "500 mL 냉각 계기 확인",
+      "state": {
+        "phase": "cool",
+        "coolStart": 25,
+        "meterOn": true,
+        "stirPulse": 5
+      },
+      "wires": [
+        [
+          "aux.plus",
+          "cal.stirPlus"
+        ],
+        [
+          "aux.minus",
+          "cal.stirMinus"
+        ]
+      ],
+      "placements": {
+        "pourA": "waterA",
+        "pourB": "waterB",
+        "lidSeat": "lid",
+        "probeSeat": "probe"
+      }
+    },
+    {
+      "id": "sampleHeaterCheck",
+      "label": "600 mL와 추를 넣은 가열 계기 확인",
+      "state": {
+        "phase": "sample",
+        "power": true,
+        "cc": true,
+        "waitSec": 600,
+        "meterOn": true,
+        "stirPulse": 5,
+        "dose": 100
+      },
+      "wires": [
+        [
+          "psu.plus",
+          "cal.plus"
+        ],
+        [
+          "psu.minus",
+          "cal.minus"
+        ],
+        [
+          "aux.plus",
+          "cal.stirPlus"
+        ],
+        [
+          "aux.minus",
+          "cal.stirMinus"
+        ]
+      ],
+      "placements": {
+        "pourA": "waterA",
+        "pourB": "waterB",
+        "lidSeat": "lid",
+        "probeSeat": "probe",
+        "pourExtra": "waterExtra",
+        "sampleWell": "sample"
+      }
+    },
+    {
+      "id": "waterReferenceCheck",
+      "label": "600 mL 비교 가열 계기 확인",
+      "state": {
+        "phase": "heat",
+        "power": true,
+        "cc": true,
+        "waitSec": 600,
+        "meterOn": true,
+        "stirPulse": 5,
+        "dose": 100
+      },
+      "wires": [
+        [
+          "psu.plus",
+          "cal.plus"
+        ],
+        [
+          "psu.minus",
+          "cal.minus"
+        ],
+        [
+          "aux.plus",
+          "cal.stirPlus"
+        ],
+        [
+          "aux.minus",
+          "cal.stirMinus"
+        ]
+      ],
+      "placements": {
+        "pourA": "waterA",
+        "pourB": "waterB",
+        "lidSeat": "lid",
+        "probeSeat": "probe",
+        "pourExtra": "waterExtra"
+      }
+    },
+    {
+      "id": "referenceCoolCheck",
+      "label": "600 mL 비교 냉각 계기 확인",
+      "state": {
+        "phase": "cool",
+        "coolStart": 25,
+        "meterOn": true,
+        "stirPulse": 5,
+        "dose": 100
+      },
+      "wires": [
+        [
+          "aux.plus",
+          "cal.stirPlus"
+        ],
+        [
+          "aux.minus",
+          "cal.stirMinus"
+        ]
+      ],
+      "placements": {
+        "pourA": "waterA",
+        "pourB": "waterB",
+        "lidSeat": "lid",
+        "probeSeat": "probe",
+        "pourExtra": "waterExtra"
+      }
+    }
+  ],
+  "guide": [
+    {
+      "id": "preparePSU",
+      "text": "가열 회차에서 가상 전원장치를 켜고 전압 상한을 약 14 V로 맞추세요.",
+      "view": "powerView",
+      "done": "phase == 'cool' || (power && voltLimit > 0)"
+    },
+    {
+      "id": "setCC",
+      "text": "정전류 설정을 켜고 전류 제한을 1~2 A로 맞추세요.",
+      "view": "powerView",
+      "done": "phase == 'cool' || (cc && ampLimit >= 1 && ampLimit <= 2)"
+    },
+    {
+      "id": "checkShort",
+      "text": "가상 전원 단자 +와 −를 연결해 전류 표시를 확인하세요.",
+      "view": "powerView",
+      "hint": "가상 장비에서만 하는 설정입니다. 실물 전원장치는 조교의 안내에 따르세요."
+    },
+    {
+      "id": "removeShort",
+      "text": "확인에 사용한 가상 단락선을 제거하세요.",
+      "view": "powerView",
+      "done": "phase == 'cool' || !terminalsShort"
+    },
+    {
+      "id": "pourFirst",
+      "text": "첫 물 비커를 왼쪽 계량 자리에 옮기세요.",
+      "view": "waterView",
+      "done": "placed('pourA') == 'waterA'"
+    },
+    {
+      "id": "pourSecond",
+      "text": "둘째 물 비커를 가운데 계량 자리에 옮기세요.",
+      "view": "waterView",
+      "done": "placed('pourB') == 'waterB'"
+    },
+    {
+      "id": "measureExtra",
+      "text": "550·600 mL 회차는 실린더를 50·100 mL 눈금에 맞추세요.",
+      "view": "waterView",
+      "hint": "물 500 mL 회차에서는 추가 계량을 건너뜁니다."
+    },
+    {
+      "id": "pourExtra",
+      "text": "추가분이 있으면 셋째 비커를 오른쪽 계량 자리에 옮기세요.",
+      "view": "waterView",
+      "done": "hasTargetWater && (phase != 'sample' || waterVolume == 600)"
+    },
+    {
+      "id": "insertSample",
+      "text": "추 회차에서는 50 g 추를 열량계에 넣으세요.",
+      "view": "calView",
+      "done": "phase != 'sample' || placed('sampleWell') == 'sample'"
+    },
+    {
+      "id": "mountLid",
+      "text": "열량계 뚜껑을 덮으세요.",
+      "view": "calView",
+      "done": "placed('lidSeat') == 'lid'"
+    },
+    {
+      "id": "mountProbe",
+      "text": "온도계 탐침을 꽂고 온도계 전원을 켜세요.",
+      "view": "calView",
+      "done": "meterOn && placed('probeSeat') == 'probe'"
+    },
+    {
+      "id": "stirLink",
+      "text": "교반 전원과 열량계의 교반 단자 두 쌍을 연결하세요.",
+      "view": "mixView",
+      "done": "stirSupply"
+    },
+    {
+      "id": "stirPulse",
+      "text": "빨간 교반 버튼으로 5초 또는 10초를 선택하세요.",
+      "view": "mixView",
+      "done": "stirPulse > 0 && stirPulse <= 10"
+    },
+    {
+      "id": "settle",
+      "text": "가열 전에는 대기 눈금을 돌리며 온도 표시가 안정되기를 기다리세요.",
+      "view": "meterView",
+      "done": "phase == 'cool' || ready"
+    },
+    {
+      "id": "copyCoolStart",
+      "text": "냉각 회차에서 같은 물량의 직전 가열 종료 온도를 시작 눈금에 옮기세요.",
+      "view": "meterView",
+      "done": "phase != 'cool' || coolStart > ambientReading"
+    },
+    {
+      "id": "connect",
+      "text": "가열 회차에서 열선 단자 두 개를 전원에 연결하세요.",
+      "view": "powerView",
+      "done": "phase == 'cool' || (connectedHeater && power && current > 0)"
+    },
+    {
+      "id": "disconnect",
+      "text": "냉각 회차에서 열선 배선을 끊고 전류가 0 A인지 확인하세요.",
+      "view": "powerView",
+      "done": "phase != 'cool' || (!connectedHeater && current == 0)"
+    },
+    {
+      "id": "zeroTemperature",
+      "text": "시계가 0초에 멈춘 상태에서 실내 온도와 시작 온도를 읽으세요.",
+      "view": "meterView",
+      "hint": "매 회차마다 시작 버튼을 누르기 전에 읽습니다."
+    },
+    {
+      "id": "zeroRow",
+      "text": "온도를 기록표의 0초 행에 먼저 적으세요.",
+      "view": "meterView",
+      "hint": "가열은 전압·전류도, 냉각은 0 A도 채우세요. 옮긴 뒤에만 시계를 시작합니다."
+    },
+    {
+      "id": "startClock",
+      "text": "0초 행을 채웠으면 시계의 시작 버튼을 누르세요.",
+      "view": "meterView",
+      "done": "running"
+    },
+    {
+      "id": "readSeries",
+      "text": "약 30초마다 값을 읽고 기록하세요.",
+      "view": "meterView",
+      "done": "running && ((phase == 'cool' && cooledFor >= 300) || (phase != 'cool' && (warmedEnough || (waterVolume == 500 && elapsed >= 300))))",
+      "hint": "읽는 중에는 일시 정지할 수 있습니다. 냉각은 300초 이상, 550·600 mL 가열은 약 5 °C 상승까지 관찰합니다."
+    },
+    {
+      "id": "resetRound",
+      "text": "새 물량을 잴 때는 시계를 초기화하고, 새 회차의 0초 행부터 기록하세요.",
+      "view": "meterView"
+    },
+    {
+      "id": "review",
+      "text": "물량별 그래프를 보고 Exit Check로 빠진 구간을 확인하세요.",
+      "view": "meterView",
+      "done": "(phase == 'heat' && recorded() >= 21) || (phase == 'cool' && recorded() >= 30) || (phase == 'sample' && recorded() >= 7)",
+      "hint": "한 물량에서 측정한 행이 많아도 다른 물량의 0초와 후반 기록이 필요합니다."
+    }
+  ],
+  "feedback": [
+    {
+      "when": "running && thermometer > 35",
+      "level": "warn",
+      "text": "온도가 상온 근방의 분석 범위를 벗어났습니다. 더 짧은 가열 구간으로 새 회차를 시작하세요."
+    },
+    {
+      "when": "power && terminalsShort",
+      "level": "warn",
+      "text": "정전류 설정용 가상 단락입니다. 설정 후 단락선을 제거하세요. 실물은 조교의 안내에 따릅니다."
+    },
+    {
+      "when": "phase != 'cool' && running && !connectedHeater",
+      "level": "error",
+      "text": "열선이 이어지지 않아 가열되지 않습니다. 배선을 확인하고 새 회차를 시작하세요."
+    },
+    {
+      "when": "phase != 'cool' && running && !ready",
+      "level": "warn",
+      "text": "가열 전 온도 안정화가 부족합니다. 시계를 초기화하고 평형 대기 눈금과 교반 상태를 확인하세요."
+    },
+    {
+      "when": "phase != 'cool' && power && cc && connectedHeater && !constantCurrent",
+      "level": "warn",
+      "text": "전압 여유가 부족해 목표 정전류가 나오지 않습니다. 계기의 실제 전류를 확인하세요."
+    },
+    {
+      "when": "running && (!meterOn || placed('probeSeat') == '')",
+      "level": "warn",
+      "text": "온도계 전원을 켜고 탐침을 물에 닿게 놓으세요."
+    },
+    {
+      "when": "running && placed('lidSeat') == ''",
+      "level": "warn",
+      "text": "뚜껑이 열려 있어 열이 더 빠르게 빠져나갑니다."
+    },
+    {
+      "when": "running && !hasTargetWater",
+      "level": "warn",
+      "text": "물량을 확인하세요. 비교용 물량은 500, 550, 600 mL입니다."
+    },
+    {
+      "when": "stirPulse > 10",
+      "level": "warn",
+      "text": "실물 교반기는 한 번에 10초 이내로 사용합니다. 교반 설정을 낮추세요."
+    },
+    {
+      "when": "phase == 'cool' && current > 0",
+      "level": "error",
+      "text": "전류가 흐르고 있습니다. 열선을 분리하고 냉각 회차를 다시 시작하세요."
+    },
+    {
+      "when": "phase == 'sample' && running && (waterVolume != 600 || sampleMass != 50)",
+      "level": "warn",
+      "text": "미지시료 회차는 물 600 mL와 추 50 g이 필요합니다."
+    }
+  ]
+}

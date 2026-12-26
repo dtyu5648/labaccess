@@ -261,7 +261,7 @@ export function parsePkg(files: Record<string, Uint8Array>, origin: Pkg['origin'
   });
   if (I.start !== undefined && !presetIds.has(I.start)) n.E('start', 'presets의 id여야 합니다.');
   const live = new Set([...varIds, ...outIds]), fns = ['wired', 'placed', 'recorded'];
-  n.arr(I, 'guide', 1).forEach((g, i) => { n.str(g, 'text', `guide[${i}].`); n.expr(g.done, `guide[${i}].done`, live, fns); if (g.view !== undefined && !viewIds.has(g.view)) n.E(`guide[${i}].view`, `모르는 시점입니다: ${g.view}`); });
+  n.arr(I, 'guide', 1).forEach((g, i) => { n.str(g, 'text', `guide[${i}].`); if (g.done !== undefined) n.expr(g.done, `guide[${i}].done`, live, fns); if (g.view !== undefined && !viewIds.has(g.view)) n.E(`guide[${i}].view`, `모르는 시점입니다: ${g.view}`); });
   (I.feedback === undefined ? [] : n.arr(I, 'feedback')).forEach((f, i) => { n.str(f, 'text', `feedback[${i}].`); n.one(f, 'level', ['info', 'warn', 'error'], `feedback[${i}].`); n.expr(f.when, `feedback[${i}].when`, live, fns); });
 
   const r = at('validation.json'), rules = r.arr(J.validation, 'rules', 1); r.uniq(rules, 'rules');

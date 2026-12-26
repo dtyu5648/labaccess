@@ -81,7 +81,7 @@ export interface Interaction {
   terminals?: { id: string; label: string }[];
   presets: Preset[];
   start?: string;
-  guide: { id: string; text: string; hint?: string; done: string; view?: string }[];
+  guide: { id: string; text: string; hint?: string; /** 없으면 학생이 직접 마쳤다고 누른다 */ done?: string; view?: string }[];
   feedback?: { when: string; level: 'info' | 'warn' | 'error'; text: string }[];
 }
 export type Severity = 'missing' | 'error' | 'check';

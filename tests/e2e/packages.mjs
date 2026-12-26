@@ -35,6 +35,9 @@ await install('launch', {
 { const p = await page.evaluate(() => window.__lab.locate('ball')), S = () => page.evaluate(() => ({ ...window.__lab.state })); await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(p.x - 50, p.y, { steps: 6 }); await page.waitForTimeout(100);
   const a = await S(); await page.mouse.up(); const b = await until(async () => { const q = await S(); return q.run && q; }); ok('물체를 당기는 동안은 멈춰 있고 놓으면 출발', !a.run && a.v > 0 && !!b && b.v === a.v, `${a.v}, ${a.dir}°`); await t.shot('launch'); }
 
+// 화면 상태로 확인할 수 없는 단계는 학생이 직접 마친다.
+await install('by-hand', { 'interaction.json': add(i => { delete i.guide[0].done; return i; }) }); { const b = page.getByRole('button', { name: '이 단계를 마쳤습니다' }); await b.waitFor(); const n = await page.locator('.guide li.done').count(); await b.click(); ok('done이 없는 단계는 직접 마침', n === 0 && await until(async () => (await page.locator('.guide li.done').count()) > 0)); }
+
 // 끌어다 놓기: 놓을 자리가 다른 부품에 가려져 있어도 들고 있는 부품이 들어간다.
 await install('carry', {
   'scene.json': add(s => { const slot = (id, y, who) => ({ id, type: 'slot', label: id, pos: [-14, y, 14], accepts: [who] }), comp = (id, x, y) => ({ id, label: id, home: [x, 0, 14], parts: [{ id: `${id}-body`, type: 'cylinder', label: id, pos: [0, y, 0], radius: 4, height: 6, color: '#8b95a3' }] }); s.parts.push(slot('under', 0, 'inner'), slot('over', 0, 'cover')); s.components = [...(s.components ?? []), comp('inner', 4, 3), comp('cover', 16, 3)]; return s; }),

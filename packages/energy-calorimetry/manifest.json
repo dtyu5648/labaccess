@@ -1,0 +1,11 @@
+{
+  "spec": "labaccess/1",
+  "id": "energy-calorimetry",
+  "version": "1.1.0",
+  "title": "실험 1-4. 에너지의 모습",
+  "field": "열물리",
+  "modelType": "approx",
+  "summary": "물의 전기 가열과 냉각을 비교해 열량계의 열용량, 물과 추의 비열, 열손실률을 구합니다.",
+  "generator": "ChatGPT Codex",
+  "notice": "온도·열용량은 가상 장비 조건입니다. 냉각은 앞선 가열에서 읽은 마지막 온도를 같은 물량의 시작값으로 옮겨 진행합니다."
+}

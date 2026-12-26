@@ -27,14 +27,14 @@ function travelTime(effectiveTime) {
   return z >= 1 ? Infinity : -Math.log1p(-z) / DRAG;
 }
 
-function timeFactors(t) {
-  if (DRAG === 0) return { decay: 1, f: t, g: t*t/2 };
-  const z = DRAG*t;
-  const f = -Math.expm1(-z)/DRAG;
+function timeFactors(t, drag = DRAG) {
+  if (drag === 0) return { decay: 1, f: t, g: t*t/2 };
+  const z = drag*t;
+  const f = -Math.expm1(-z)/drag;
   // t와 f가 가까울 때 뺄셈으로 정밀도가 손실되지 않게 한다.
   const g = Math.abs(z) < 0.01
     ? t*t*(0.5+z*(-1/6+z*(1/24+z*(-1/120+z*(1/720-z/5040)))))
-    : (t-f)/DRAG;
+    : (t-f)/drag;
   return { decay: Math.exp(-z), f, g };
 }
 
@@ -43,8 +43,8 @@ function position1D(p, u, a, t) {
   return p + u*f + a*g;
 }
 
-function advance(body, t) {
-  const { decay, f, g } = timeFactors(t);
+function advance(body, t, drag = DRAG) {
+  const { decay, f, g } = timeFactors(t, drag);
   return { ...body,
     p: body.p.map((x,i) => x + body.v[i]*f + body.a[i]*g),
     v: body.v.map((v,i) => decay*v + body.a[i]*f),
@@ -125,13 +125,15 @@ function pairTime(one,two,horizon) {
   return constrainedPairTime(one,two,horizon);
 }
 
-function bounce(body, axes) {
+const reflectNormal = (velocity, coefficient) => -coefficient*velocity;
+
+function bounce(body, axes, restitution = WALL_E) {
   const after = { p: [...body.p], v: [...body.v], a: [...body.a] };
   for (const i of [0,1]) {
     if (!axes[i]) continue;
     const sign = Math.sign(body.p[i]);
     after.p[i] = sign*LIMITS[i];
-    after.v[i] = -sign*WALL_E*Math.max(0,sign*body.v[i]);
+    after.v[i] = sign*reflectNormal(Math.max(0,sign*body.v[i]),restitution);
     const downhill = sign*body.a[i];
     // 바깥쪽으로 계속 가속되는 벽에서, 나노미터 이하의 반발은 지지 접촉으로 합친다.
     if (downhill > 0 && after.v[i]**2 <= 2*downhill*SPACE_EPS) {
@@ -218,6 +220,63 @@ const RING_MASS = { ring7a:0.007, ring7b:0.007, ring10a:0.010,
   ring10b:0.010, ring15a:0.015, ring15b:0.015 };
 const zeroSmall = (value) => Math.abs(value)<1e-12 ? 0 : value;
 
+// What-if은 첫 접촉 순간부터 시작하여 기존 충돌과 자유 운동 함수를 사용한다.
+const EXPLORATION = {
+  equalCollision:   { secondSpeed: 0.35, momentum: true },
+  unequalCollision: { secondSpeed: 0.35, momentum: true },
+  equalDrag:        { secondSpeed: 0.35 },
+  unequalDrag:      { secondSpeed: 0.35 },
+  stationaryCollision: { secondSpeed: 0 },
+  unknownCollision:    { secondSpeed: 0.25 },
+  wallCollision:       { wall: true },
+};
+
+const momentum = (m1,v1,m2,v2) => [m1*v1[0]+m2*v2[0],m1*v1[1]+m2*v2[1]];
+const kinetic = (m,v) => 0.5*m*dot(v,v);
+const STILL = [0,0];
+
+function angleBetween(a,b) {
+  const divisor = length(a)*length(b);
+  if (divisor < 1e-12) return null;
+  const cosine = Math.max(-1,Math.min(1,dot(a,b)/divisor));
+  return Math.acos(cosine)*180/Math.PI;
+}
+
+function exploreCollision({id, values: v}) {
+  const design = EXPLORATION[id];
+  if (!design) return {results:{}, note:'탐구 조건을 확인하세요.'};
+  const drag = v.k ?? DRAG;
+  const one = { p: STILL, v: [v.u1,0], a: STILL };
+  if (design.wall) {
+    const arriving = { ...one, p:[LIMITS[0],0], v:velocityAtLaunch(v.u1,v.angle) };
+    const reflected = bounce(arriving,[true,false],v.e);
+    return {results:{
+      v1Speed:length(reflected.v),
+      reflectionAngle:angleBetween(reflected.v,[-1,0]),
+      energyRatio:kinetic(v.m1,reflected.v)/kinetic(v.m1,arriving.v),
+      pBefore:v.m1*length(arriving.v), pAfter:v.m1*length(reflected.v),
+      speedAt1s1:length(advance(reflected,1,drag).v),
+    }};
+  }
+
+  const otherSpeed = v.u2 ?? design.secondSpeed;
+  const two = { p:velocityAtLaunch(DIAMETER,v.angle), v:[-otherSpeed,0], a:STILL };
+  const [leave1,leave2] = collide(one,two,v.e,v.m1,v.m2);
+  const results = {
+    v1Speed:length(leave1.v), v2Speed:length(leave2.v),
+    separationAngle:angleBetween(leave1.v,leave2.v),
+    energyRatio:(kinetic(v.m1,leave1.v)+kinetic(v.m2,leave2.v))/(kinetic(v.m1,one.v)+kinetic(v.m2,two.v)),
+  };
+  if (design.momentum) {
+    results.pBefore = length(momentum(v.m1,one.v,v.m2,two.v));
+    results.pAfter = length(momentum(v.m1,leave1.v,v.m2,leave2.v));
+  } else {
+    results.speedAt1s1 = length(advance(leave1,1,drag).v);
+    results.speedAt1s2 = length(advance(leave2,1,drag).v);
+  }
+  return {results};
+}
+
 LabAccess.define({
   compute({ state = {}, t = 0, placements = {} }) {
     const { mode='equal', speed1=0, angle1=0, speed2=0, angle2=180, diskE=1, levelX=0, levelY=0 } = state;
@@ -280,5 +339,6 @@ LabAccess.define({
       messages:[],
     };
   },
-  predict: (incomingX,parameters) => -parameters.eWall*incomingX,
+  predict: (incomingX,parameters) => reflectNormal(incomingX,parameters.eWall),
+  explore: exploreCollision,
 });
