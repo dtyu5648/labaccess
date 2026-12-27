@@ -505,7 +505,8 @@
       "physical": [
         0,
         null
-      ]
+      ],
+      "computed": "① 물만 가열에서 구한 같은 물량의 열용량을 옮겨 적습니다."
     },
     {
       "id": "sampleGrams",
@@ -545,7 +546,8 @@
       "physical": [
         0,
         null
-      ]
+      ],
+      "computed": "② 냉각 자료에서 구한 감쇠율 λ를 옮겨 적습니다."
     },
     {
       "id": "correctedBaseline",
@@ -555,11 +557,11 @@
       "runs": [
         "sampleHeat"
       ],
-      "required": true,
       "physical": [
         0,
         null
-      ]
+      ],
+      "computed": "① 물만 가열에서 구한 보정 열용량을 옮겨 적습니다."
     },
     {
       "id": "baselineWater",
@@ -583,11 +585,11 @@
       "runs": [
         "sampleHeat"
       ],
-      "required": true,
       "physical": [
         0,
         null
-      ]
+      ],
+      "computed": "② 냉각에서 구한 열손실 계수 K를 옮겨 적습니다."
     }
   ],
   "derived": [
@@ -596,6 +598,12 @@
       "label": "시작 대비 온도 변화",
       "unit": "K",
       "expr": "temp - startTemp"
+    },
+    {
+      "id": "startGap",
+      "label": "0초의 물 온도와 시작 온도의 차이",
+      "unit": "K",
+      "expr": "(temp-startTemp)/(1-min(1,round(time/2)))"
     },
     {
       "id": "waterKg",

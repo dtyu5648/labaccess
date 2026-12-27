@@ -1,7 +1,7 @@
 {
   "spec": "labaccess/1",
   "id": "energy-calorimetry",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "title": "실험 1-4. 에너지의 모습",
   "field": "열물리",
   "modelType": "approx",

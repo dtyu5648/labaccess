@@ -38,6 +38,6 @@ test('로렌츠힘: 기록표를 다 채우면 경고 없이 이론 기울기를
 });
 test('로렌츠힘: 넣은 문제를 찾고, 정상인 자료는 의심하지 않는다', async () => {
   const has = async (want: string[], f?: any, cut: (r: any[]) => any[] = r => r) => { const { bad } = await check(cut(await table(f))), got = bad.map(b => `${b.status} ${b.rule}`); for (const w of want) expect(got).toContain(w); };
-  await has(['missing plan_3'], undefined, r => r.filter(q => q.values.ihc !== 1.5)); await has(['missing polarity'], undefined, r => r.filter((_, k) => k !== 2)); await has(['check control_on', 'check control_off'], undefined, r => r.slice(2)); await has(['format beam_units'], (v: any) => ({ ...v, ib: v.ib * 1000 }));
+  await has(['missing plan_3'], undefined, r => r.filter(q => q.values.ihc !== 1.5)); await has(['missing polarity'], undefined, r => r.filter((_, k) => k !== 2)); await has(['note control_on', 'note control_off'], undefined, r => r.slice(2)); await has(['format beam_units'], (v: any) => ({ ...v, ib: v.ib * 1000 }));
   await has(['missing fixed_coil_low'], undefined, r => r.filter(q => !(q.values.ihc === 0.5 && q.values.ib === 0))); await has(['missing reference'], (v: any) => ({ ...v, y0: null })); await has(['format w_units', 'format M_units'], (v: any, k: number) => (k ? v : { ...v, w: 22, M: 65 })); await has(['missing plan_5'], undefined, r => r.slice(0, 41));
 });

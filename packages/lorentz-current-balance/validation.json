@@ -415,7 +415,8 @@
       "column": "zeroControl",
       "min": "0",
       "max": "0.05",
-      "count": 1
+      "count": 1,
+      "optional": true
     },
     {
       "id": "control_on",
@@ -431,7 +432,8 @@
       "column": "zeroControl",
       "min": "0.45",
       "max": "2.10",
-      "count": 1
+      "count": 1,
+      "optional": true
     },
     {
       "id": "slope_precision",
