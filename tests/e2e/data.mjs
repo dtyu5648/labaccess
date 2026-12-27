@@ -16,6 +16,10 @@ for (let guard = 0; guard < 40; guard++) {
   const chip = page.locator('.todo .chip').first(); if (!(await chip.count())) break; const p = parseFloat(await chip.innerText()); await chip.click();
   const r = page.locator('.data tbody tr').last().locator('input'); await r.nth(2).fill('0.49'); await r.nth(2).blur(); await r.nth(3).fill(f(p).toFixed(3)); await r.nth(3).blur();
 }
+// 한 칸만 비면 분석 목록과 항목의 설명이 같은 말을 해야 한다.
+const agree = async () => page.evaluate(() => { const txt = e => e?.textContent.trim() ?? '', head = [...document.querySelectorAll('h2')].map(txt).find(s => s.startsWith('지금 데이터로 할 수 있는 분석')) ?? '', stop = [...document.querySelectorAll('dt')].filter(e => txt(e) === '못 하게 되는 분석').map(e => txt(e.nextElementSibling)); return { head, stop }; });
+await t.go('lab/magnetic-field/exit'); await page.waitForSelector('.verdict'); await page.waitForTimeout(600); { const q = await agree(), n = Number(q.head.match(/할 수 없음 (\d+)/)?.[1]); ok('막힌 분석이 없으면 "못 하게 되는 분석"도 없음', Number.isFinite(n) && n > 0 === q.stop.length > 0, `${q.head} | ${q.stop.length}`); }
+await t.go('lab/magnetic-field/in'); await page.waitForTimeout(400);
 const blank = page.locator('td.blank input'); if (await blank.count()) { await blank.first().fill(f(4).toFixed(3)); await blank.first().blur(); }
 await t.go('lab/magnetic-field/exit'); await page.waitForSelector('.verdict'); ok('채운 뒤 데이터 누락이 사라짐', await until(async () => !(await page.locator('.verdict').innerText()).includes('데이터 누락')), (await page.locator('.verdict').innerText()).replace('\n', ': ')); await t.shot('exit2');
 await page.waitForTimeout(500); await page.reload(); await page.waitForSelector('.verdict'); ok('새로고침해도 데이터가 남음', /실측값 (2[5-9]|3\d)/.test((await page.locator('main .seg').first().innerText()).replace(/\s+/g, ' ')), (await page.locator('main .seg').first().innerText()).replace(/\s+/g, ' '));
