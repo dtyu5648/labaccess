@@ -1,0 +1,166 @@
+{
+  "controls": [
+    {
+      "part": "spec.power",
+      "variable": "power",
+      "gesture": "press"
+    },
+    {
+      "part": "spec.filter",
+      "variable": "filter550",
+      "gesture": "press"
+    },
+    {
+      "part": "spec.mode",
+      "variable": "absMode",
+      "gesture": "press"
+    },
+    {
+      "part": "spec.cover",
+      "variable": "lidClosed",
+      "gesture": "press"
+    },
+    {
+      "part": "spec.wavelength",
+      "variable": "wavelength",
+      "gesture": "knob",
+      "step": 5
+    },
+    {
+      "part": "spec.zero",
+      "variable": "zeroDial",
+      "gesture": "knob",
+      "step": 0.1
+    },
+    {
+      "part": "spec.span",
+      "variable": "spanDial",
+      "gesture": "knob",
+      "step": 0.01
+    }
+  ],
+  "terminals": [],
+  "start": "ready",
+  "presets": [
+    {
+      "id": "ready",
+      "label": "빈 시료실",
+      "state": {},
+      "wires": [],
+      "placements": {}
+    },
+    {
+      "id": "blankLoaded",
+      "label": "1번 블랭크 위치 확인",
+      "state": {},
+      "wires": [],
+      "placements": {
+        "sample": "Q1"
+      }
+    },
+    {
+      "id": "middleLoaded",
+      "label": "4번 표준 위치 확인",
+      "state": {},
+      "wires": [],
+      "placements": {
+        "sample": "Q4"
+      }
+    },
+    {
+      "id": "highLoaded",
+      "label": "6번 표준 위치 확인",
+      "state": {},
+      "wires": [],
+      "placements": {
+        "sample": "Q6"
+      }
+    },
+    {
+      "id": "unknownLoaded",
+      "label": "7번 미지 시료 위치 확인",
+      "state": {},
+      "wires": [],
+      "placements": {
+        "sample": "Q7"
+      }
+    }
+  ],
+  "guide": [
+    {
+      "id": "gPower",
+      "text": "분광광도계의 전원을 켜세요.",
+      "view": "front",
+      "done": "power",
+      "hint": "가상 15분 예열은 실제 15초입니다. 예열 중에 시료 구성을 확인하세요."
+    },
+    {
+      "id": "gPrep",
+      "text": "시험관과 큐벳의 번호를 대조하세요. 1번은 블랭크, 2–6번은 표준, 7번은 미지 시료입니다.",
+      "view": "prep",
+      "hint": "실제 조제는 뷰렛 시약 5.0 mL와 물·표준·미지 중 해당 용액 1.0 mL를 섞어 실온에 5분 이상 둡니다. 화면에는 조제한 큐벳이 놓여 있습니다."
+    },
+    {
+      "id": "gSetup",
+      "text": "550 nm와 해당 필터를 선택하고 투과율(%T) 모드를 확인하세요.",
+      "view": "front",
+      "done": "warmed && wavelength == 550 && filter550 && !absMode"
+    },
+    {
+      "id": "gDark",
+      "text": "큐벳 없이 덮개를 닫고 0% T 다이얼로 화면을 0.0%에 맞추세요.",
+      "view": "front",
+      "done": "lidClosed && placed('sample') == '' && darkOK"
+    },
+    {
+      "id": "gBlankLoad",
+      "text": "덮개를 열고 1번 블랭크를 분광광도계 홀더에 놓으세요.",
+      "view": "load",
+      "done": "placed('sample') == 'Q1' && !lidClosed",
+      "hint": "실제 큐벳은 렌즈용 종이로 닦으세요. 큐벳을 선택하고 홀더를 누르세요."
+    },
+    {
+      "id": "gBlank",
+      "text": "덮개를 닫고 100% T 다이얼로 화면을 100.0%에 맞추세요.",
+      "view": "front",
+      "done": "placed('sample') == 'Q1' && lidClosed && blankOK"
+    },
+    {
+      "id": "gMode",
+      "text": "덮개를 열고 1번을 자기 받침으로 돌려놓은 후 모드 버튼으로 흡광도를 고르세요.",
+      "view": "load",
+      "done": "absMode && placed('sample') == ''"
+    },
+    {
+      "id": "gSample",
+      "text": "표준 큐벳을 하나씩 넣고 덮개를 닫아 흡광도를 읽으세요.",
+      "view": "load",
+      "done": "readingReady && tubeNo >= 2 && tubeNo <= 6",
+      "hint": "화면에서 흡광도를 확인한 뒤 표에 기록하세요. 큐벳을 바꿀 때에는 덮개를 열고 앞 큐벳을 받침으로 돌려놓으세요."
+    },
+    {
+      "id": "gRecord",
+      "text": "표준과 7번 미지 시료를 포함해 5줄 이상 연습 기록을 남기세요. 미지의 농도 칸을 비워 두세요.",
+      "view": "load",
+      "done": "recorded() >= 5",
+      "hint": "실측 Exit Check에는 매뉴얼의 표준 5종과 미지 시료의 흡광도를 모두 입력하세요."
+    }
+  ],
+  "feedback": [
+    {
+      "when": "power && wavelength == 550 && !filter550",
+      "level": "warn",
+      "text": "550 nm용 필터 위치를 선택하세요."
+    },
+    {
+      "when": "power && placed('sample') != '' && !lidClosed",
+      "level": "warn",
+      "text": "큐벳을 넣었으면 덮개를 닫고 판독하세요."
+    },
+    {
+      "when": "readingReady && tubeNo == 1 && abs(absorbance) > 0.02",
+      "level": "warn",
+      "text": "블랭크 흡광도가 0 부근인지 확인하고, 벗어나면 투과율 모드에서 다시 표준화하세요."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "spec": "labaccess/1",
+  "id": "lorentz-current-balance",
+  "version": "1.1.0",
+  "title": "로렌츠힘 — 전류 천칭",
+  "field": "물리",
+  "modelType": "approx",
+  "summary": "헬름홀츠 코일과 천칭을 연결해 평형 눈금을 읽고 두 전류의 곱과 변위 사이의 관계를 구합니다.",
+  "generator": "OpenAI Codex",
+  "notice": "치수·광량·가동 범위의 일부는 연습용 가정입니다. 실측 점검에는 실제 읽은 값을 사용하세요."
+}

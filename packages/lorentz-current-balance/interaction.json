@@ -1,0 +1,207 @@
+{
+  "controls": [
+    {
+      "part": "ps.coilDial",
+      "variable": "setCoil",
+      "gesture": "knob",
+      "step": 0.05
+    },
+    {
+      "part": "ps.beamDial",
+      "variable": "setBeam",
+      "gesture": "knob",
+      "step": 0.05
+    },
+    {
+      "part": "ps.power",
+      "variable": "power",
+      "gesture": "press"
+    },
+    {
+      "part": "ps.output",
+      "variable": "output",
+      "gesture": "press"
+    },
+    {
+      "part": "station.sensor",
+      "variable": "measureTarget",
+      "gesture": "press"
+    },
+    {
+      "part": "trim.knob",
+      "variable": "trim",
+      "gesture": "knob",
+      "step": 0.1
+    }
+  ],
+  "terminals": [
+    {
+      "id": "hc.a",
+      "label": "코일 A"
+    },
+    {
+      "id": "hc.b",
+      "label": "코일 B"
+    },
+    {
+      "id": "beam.a",
+      "label": "천칭 A"
+    },
+    {
+      "id": "beam.b",
+      "label": "천칭 B"
+    },
+    {
+      "id": "ps.p1plus",
+      "label": "P1 +"
+    },
+    {
+      "id": "ps.p1com",
+      "label": "COM (P1)"
+    },
+    {
+      "id": "ps.p2com",
+      "label": "COM (P2)"
+    },
+    {
+      "id": "ps.p2minus",
+      "label": "P2 −"
+    }
+  ],
+  "start": "setup",
+  "presets": [
+    {
+      "id": "setup",
+      "label": "준비부터 연습",
+      "state": {
+        "power": false,
+        "output": false,
+        "trim": 2
+      },
+      "wires": [],
+      "placements": {}
+    },
+    {
+      "id": "ready",
+      "label": "정방향 배선·수평",
+      "state": {
+        "power": false,
+        "output": false,
+        "trim": 0
+      },
+      "wires": [
+        [
+          "ps.p1plus",
+          "hc.a"
+        ],
+        [
+          "ps.p1com",
+          "hc.b"
+        ],
+        [
+          "ps.p2com",
+          "beam.a"
+        ],
+        [
+          "ps.p2minus",
+          "beam.b"
+        ]
+      ],
+      "placements": {
+        "stand.slot": "balance"
+      }
+    },
+    {
+      "id": "reverse",
+      "label": "천칭 반전 배선·수평",
+      "state": {
+        "power": false,
+        "output": false,
+        "trim": 0
+      },
+      "wires": [
+        [
+          "ps.p1plus",
+          "hc.a"
+        ],
+        [
+          "ps.p1com",
+          "hc.b"
+        ],
+        [
+          "ps.p2com",
+          "beam.b"
+        ],
+        [
+          "ps.p2minus",
+          "beam.a"
+        ]
+      ],
+      "placements": {
+        "stand.slot": "balance"
+      }
+    }
+  ],
+  "guide": [
+    {
+      "id": "g1",
+      "text": "천칭을 질량계 접시에 놓고 질량을 읽으세요. 측정 항목 버튼으로 치수도 확인하세요.",
+      "hint": "표에는 kg과 m로 적고 축 지름의 절반을 r로 기록하세요.",
+      "done": "placed('mass.pan') == 'balance' || ready",
+      "view": "measure"
+    },
+    {
+      "id": "g2",
+      "text": "출력을 끈 상태에서 천칭의 축을 거치대에 올리세요.",
+      "done": "ready && !output",
+      "view": "mount"
+    },
+    {
+      "id": "g3",
+      "text": "P1에는 코일, P2에는 천칭을 연결하세요.",
+      "hint": "양의 방향은 P1 +→코일 A, P1 COM→코일 B, P2 COM→천칭 A, P2 −→천칭 B입니다.",
+      "done": "wiringOK && !output",
+      "view": "wire"
+    },
+    {
+      "id": "g4",
+      "text": "두 전류가 0 A인 상태에서 천칭 끝의 조정나사를 돌려 수평을 맞추세요.",
+      "hint": "눈금자의 녹색 기준 표시를 보고 조정한 뒤 센서 값과 기준 눈금을 읽으세요.",
+      "done": "levelled && !output",
+      "view": "trim"
+    },
+    {
+      "id": "g5",
+      "text": "전원·출력을 켜고 0 A 기준 행을 기록하세요. 이후 같은 영점의 각 행에 기준 눈금 y₀를 적으세요.",
+      "hint": "정면 눈금의 빨간 표시선에서 값을 읽으세요. 스토퍼에 닿은 측정은 표에 적지 마세요.",
+      "done": "power && output && coilAmp == 0 && beamAmp == 0 && recorded() >= 1",
+      "view": "ruler"
+    },
+    {
+      "id": "g6",
+      "text": "코일 전류를 0.50 A에 고정하고 천칭 전류를 바꾸어 연습하세요.",
+      "hint": "천칭 전류를 0~1.50 A에서 0.25 A 간격으로 바꾸어 기록하면 첫 기준 행까지 8행이 됩니다.",
+      "done": "abs(coilAmp - 0.50) < 0.015 && recorded() >= 2",
+      "view": "wire"
+    },
+    {
+      "id": "g7",
+      "text": "기준 행을 포함해 8행을 기록하면 예습이 끝납니다.",
+      "hint": "실제 실험에서 45개 조건을 측정하세요. Exit Check에서 빠진 조건을 확인할 수 있습니다.",
+      "done": "recorded() >= 8",
+      "view": "ruler"
+    }
+  ],
+  "feedback": [
+    {
+      "when": "abs(beamAmp) >= 1.95",
+      "level": "warn",
+      "text": "실제 천칭은 약 2 A에서 발열할 수 있습니다. 필요한 측정을 마치면 출력을 끄세요."
+    },
+    {
+      "when": "ready && !levelled && !output",
+      "level": "info",
+      "text": "수평에서 벗어나 있습니다. 수평 이론 기울기와 비교하려면 먼저 조정나사와 기준 눈금을 확인하세요."
+    }
+  ]
+}

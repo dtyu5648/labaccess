@@ -26,7 +26,11 @@ npm run e2e                      # dist를 실제 브라우저로 조작하는 �
 ## 누가 만들었나
 
 - 플랫폼, 전류가 만드는 자기장, 개발용 견본(RLC, 물의 냉각): Claude Code
-- 매뉴얼에서 만든 실험 패키지(당구의 역학, 에너지의 모습): ChatGPT Edu. Claude Code가 시험하고 고칠 점을 알려 주면 ChatGPT Edu가 고쳤습니다. 각 패키지의 `manifest.json` `generator`에 만든 도구를 적습니다.
+- 매뉴얼에서 만든 실험 패키지(당구의 역학, 에너지의 모습, 로렌츠힘, 알부민 농도 재기): ChatGPT Edu. Claude Code가 시험하고 고칠 점을 알려 주면 ChatGPT Edu가 고쳤습니다. 알부민은 첫 ZIP 그대로입니다. 각 패키지의 `manifest.json` `generator`에 만든 도구를 적습니다.
+
+## 다른 자료를 바탕으로 만든 실험
+
+`packages/albumin-biuret-standard-curve`는 [Determine Unknown Albumin Concentration](https://med.libretexts.org/Courses/Chabot_College/BIOS43_Lab_Manual/02%3A_Determine_Unknown_Albumin_Concentration)(Harmony Folse, Patricia Wu, Chabot College, Medicine LibreTexts, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.ko))을 바탕으로 ChatGPT Edu가 고쳐 만들었습니다. 이 폴더도 CC BY-SA 4.0을 따릅니다. 원문과 사진은 넣지 않았습니다. 흡광도는 가정한 모델의 값이며 원저자가 확인하거나 보증한 것이 아닙니다.
 
 ## 문서
 

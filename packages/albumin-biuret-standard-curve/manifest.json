@@ -1,0 +1,11 @@
+{
+  "spec": "labaccess/1",
+  "id": "albumin-biuret-standard-curve",
+  "version": "1.0.0",
+  "title": "뷰렛 반응으로 미지 알부민 농도 구하기",
+  "field": "생화학",
+  "modelType": "approx",
+  "summary": "분광광도계를 보정하고, 표준 5점과 미지 시료의 흡광도로 단백질 농도를 구합니다.",
+  "generator": "ChatGPT Codex",
+  "notice": "흡광도와 장비 특성은 예습용 모델입니다. 결과표 농도는 발색 반응 전 원용액 기준입니다."
+}

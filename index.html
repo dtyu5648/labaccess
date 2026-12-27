@@ -1,6 +1,21 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' data: blob:; frame-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="description" content="실험 매뉴얼로 만든 3D 가상 실험과 퇴실 전 데이터 점검"><meta name="referrer" content="no-referrer">
+<meta name="description" content="대학 실험을 3D로 예습하고, 실험실을 나가기 전에 빠진 측정을 찾고, 조건을 바꿔 보는 무료 웹사이트"><meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d2347'/%3E%3Cpath d='M5 16h5l3-8 5 16 4-11 1 3h4' fill='none' stroke='%2364a8ff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"><title>LabAccess</title></head>
-<body><div id="root"></div><noscript>이 사이트는 JavaScript가 필요합니다.</noscript><script type="module" src="/src/main.tsx"></script></body></html>
+<body><div id="root"><main style="max-width:44rem;margin:0 auto;padding:2rem 1.2rem;font-family:sans-serif;line-height:1.7">
+<!-- JavaScript를 실행하지 않는 검색엔진과 AI가 읽는 소개. 화면이 뜨면 React가 이 내용을 통째로 바꾼다. 실험 목록은 src/records.ts와 맞춘다(tests/core.test.ts). -->
+<h1>LabAccess</h1>
+<p>대학 실험을 하는 학생이 실험실에 가기 전에 3D로 연습하고, 실험실을 나가기 전에 빠진 측정을 찾고, 실험이 끝난 뒤 조건을 바꿔 보는 무료 웹사이트입니다. 로그인은 필요 없고, 적은 측정값은 쓰는 사람의 브라우저에만 저장됩니다.</p>
+<h2>세 가지 기능</h2>
+<ul><li><strong>3D 예습</strong>: 장비를 놓고, 전선을 잇고, 다이얼을 돌리며 실험 순서를 손으로 연습합니다.</li>
+<li><strong>Exit Check</strong>: 잰 값을 넣으면 빠진 측정과 의심스러운 값, 그 때문에 하지 못하는 분석, 더 잴 조건을 알려 줍니다. 정해 둔 규칙만 봅니다.</li>
+<li><strong>What-if Lab</strong>: 매뉴얼에서 바꾸기 어려운 조건을 바꾸고 결과를 비교합니다.</li></ul>
+<h2>공개된 실험</h2>
+<ul><li>전류가 만드는 자기장 (Claude가 만든 예제)</li><li>당구의 역학 (ChatGPT Edu)</li><li>에너지의 모습 (ChatGPT Edu)</li><li>로렌츠힘 (ChatGPT Edu)</li><li>알부민 농도 재기 (생화학) (ChatGPT Edu, 흡광도는 가정한 모델의 값)</li></ul>
+<p>실험은 ChatGPT Edu의 LabAccess 스킬이 실험 매뉴얼을 읽어 ZIP으로 만들고, 이 사이트가 실행합니다. 사이트는 Claude Code로 개발했습니다.</p>
+<h2>한계</h2>
+<p>실제 실험을 대신하지 않습니다. 가상 측정값은 모델로 계산한 값이며 실제 자료가 아닙니다. 장비 교정이나 연결 상태는 확인하지 못합니다. 실제 iPhone, Safari, 화면 낭독기에서는 확인하지 않았습니다.</p>
+<p>소스와 문서: <a href="https://github.com/dtyu5648/labaccess">github.com/dtyu5648/labaccess</a></p>
+<noscript><p><strong>실험을 하려면 브라우저에서 JavaScript를 켜 주세요.</strong></p></noscript>
+</main></div><script type="module" src="/src/main.tsx"></script></body></html>

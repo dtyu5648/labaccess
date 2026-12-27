@@ -1,0 +1,449 @@
+{
+  "rules": [
+    {
+      "id": "measurement",
+      "type": "required",
+      "label": "부호 있는 두 전류와 눈금 y",
+      "goal": "proportion",
+      "severity": "missing",
+      "source": "실험 노트 기록표",
+      "why": "한 행에는 같은 조건에서 읽은 전류 두 개와 그때의 눈금이 필요합니다.",
+      "columns": [
+        "ihc",
+        "ib",
+        "y"
+      ]
+    },
+    {
+      "id": "reference",
+      "type": "required",
+      "label": "기준 눈금 y₀",
+      "goal": "compare",
+      "severity": "missing",
+      "source": "실험 방법 세팅 2, 그림 2",
+      "why": "같은 영점의 기준 눈금이 있어야 절대 눈금을 변위로 바꿀 수 있습니다.",
+      "columns": [
+        "y0"
+      ]
+    },
+    {
+      "id": "coil_units",
+      "type": "range",
+      "label": "코일의 전류 범위 (A)",
+      "goal": "proportion",
+      "severity": "error",
+      "source": "기본값 (매뉴얼에 없음)",
+      "why": "매뉴얼의 2.50 A에 0.15 A의 입력 확인 여유를 두었습니다. 전원 화면이 A인지 mA인지 확인하세요.",
+      "column": "ihc",
+      "min": -2.65,
+      "max": 2.65
+    },
+    {
+      "id": "beam_units",
+      "type": "range",
+      "label": "천칭의 전류 범위 (A)",
+      "goal": "proportion",
+      "severity": "error",
+      "source": "기본값 (매뉴얼에 없음)",
+      "why": "매뉴얼의 2.00 A에 0.10 A의 입력 확인 여유를 두었습니다. 실제 실험에서는 담당 지침의 전류 제한을 지키세요.",
+      "column": "ib",
+      "min": -2.1,
+      "max": 2.1
+    },
+    {
+      "id": "y_units",
+      "type": "range",
+      "label": "천칭 눈금 y (mm)",
+      "goal": "compare",
+      "severity": "error",
+      "source": "기본값 (매뉴얼에 없음)",
+      "why": "눈금자의 기준점이 달라질 수 있어 넓은 점검 범위를 사용합니다. 눈금 단위를 mm로 통일하세요.",
+      "column": "y",
+      "min": -300,
+      "max": 300
+    },
+    {
+      "id": "y0_units",
+      "type": "range",
+      "label": "기준 눈금 y₀ (mm)",
+      "goal": "compare",
+      "severity": "error",
+      "source": "기본값 (매뉴얼에 없음)",
+      "why": "눈금자의 기준점이 달라질 수 있어 넓은 점검 범위를 사용합니다. 눈금 단위를 mm로 통일하세요.",
+      "column": "y0",
+      "min": -300,
+      "max": 300
+    },
+    {
+      "id": "w_units",
+      "type": "range",
+      "label": "도선 폭 w의 단위 확인",
+      "goal": "compare",
+      "severity": "error",
+      "source": "기본값 (매뉴얼에 없음)",
+      "why": "실제 치수의 허용 공차가 아니라 단위 착오를 찾기 위한 넓은 범위입니다. 길이는 m, 질량은 kg, 권수는 코일 하나 기준입니다.",
+      "column": "w",
+      "min": 0.005,
+      "max": 0.1
+    },
+    {
+      "id": "d_units",
+      "type": "range",
+      "label": "축–도선 끝 d의 단위 확인",
+      "goal": "compare",
+      "severity": "error",
+      "source": "기본값 (매뉴얼에 없음)",
+      "why": "실제 치수의 허용 공차가 아니라 단위 착오를 찾기 위한 넓은 범위입니다. 길이는 m, 질량은 kg, 권수는 코일 하나 기준입니다.",
+      "column": "d",
+      "min": 0.02,
+      "max": 0.4
+    },
+    {
+      "id": "L_units",
+      "type": "range",
+      "label": "축–눈금자 L의 단위 확인",
+      "goal": "compare",
+      "severity": "error",
+      "source": "기본값 (매뉴얼에 없음)",
+      "why": "실제 치수의 허용 공차가 아니라 단위 착오를 찾기 위한 넓은 범위입니다. 길이는 m, 질량은 kg, 권수는 코일 하나 기준입니다.",
+      "column": "L",
+      "min": 0.02,
+      "max": 0.5
+    },
+    {
+      "id": "D_units",
+      "type": "range",
+      "label": "기판 두께 D의 단위 확인",
+      "goal": "compare",
+      "severity": "error",
+      "source": "기본값 (매뉴얼에 없음)",
+      "why": "실제 치수의 허용 공차가 아니라 단위 착오를 찾기 위한 넓은 범위입니다. 길이는 m, 질량은 kg, 권수는 코일 하나 기준입니다.",
+      "column": "D",
+      "min": 0.0003,
+      "max": 0.025
+    },
+    {
+      "id": "r_units",
+      "type": "range",
+      "label": "축 반지름 r의 단위 확인",
+      "goal": "compare",
+      "severity": "error",
+      "source": "기본값 (매뉴얼에 없음)",
+      "why": "실제 치수의 허용 공차가 아니라 단위 착오를 찾기 위한 넓은 범위입니다. 길이는 m, 질량은 kg, 권수는 코일 하나 기준입니다.",
+      "column": "r",
+      "min": 0.0005,
+      "max": 0.025
+    },
+    {
+      "id": "M_units",
+      "type": "range",
+      "label": "천칭 질량 M의 단위 확인",
+      "goal": "compare",
+      "severity": "error",
+      "source": "기본값 (매뉴얼에 없음)",
+      "why": "실제 치수의 허용 공차가 아니라 단위 착오를 찾기 위한 넓은 범위입니다. 길이는 m, 질량은 kg, 권수는 코일 하나 기준입니다.",
+      "column": "M",
+      "min": 0.01,
+      "max": 0.5
+    },
+    {
+      "id": "R_units",
+      "type": "range",
+      "label": "코일 반지름 R의 단위 확인",
+      "goal": "compare",
+      "severity": "error",
+      "source": "기본값 (매뉴얼에 없음)",
+      "why": "실제 치수의 허용 공차가 아니라 단위 착오를 찾기 위한 넓은 범위입니다. 길이는 m, 질량은 kg, 권수는 코일 하나 기준입니다.",
+      "column": "R",
+      "min": 0.02,
+      "max": 0.2
+    },
+    {
+      "id": "NHC_units",
+      "type": "range",
+      "label": "코일당 권수 NHC의 단위 확인",
+      "goal": "compare",
+      "severity": "error",
+      "source": "기본값 (매뉴얼에 없음)",
+      "why": "실제 치수의 허용 공차가 아니라 단위 착오를 찾기 위한 넓은 범위입니다. 길이는 m, 질량은 kg, 권수는 코일 하나 기준입니다.",
+      "column": "NHC",
+      "min": 50,
+      "max": 1200
+    },
+    {
+      "id": "turns_integer",
+      "type": "range",
+      "label": "코일 권수는 정수",
+      "goal": "compare",
+      "severity": "error",
+      "source": "기본값 (매뉴얼에 없음)",
+      "why": "두 코일의 합이 아니라 코일 하나에 감긴 횟수를 적으세요.",
+      "column": "countFraction",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "id": "direction_check",
+      "type": "range",
+      "label": "전류 곱과 변위의 부호 확인",
+      "goal": "direction",
+      "severity": "check",
+      "source": "기본값 (매뉴얼에 없음)",
+      "why": "y와 y₀를 각각 약 ±0.5 mm로 읽고 평형 판독 여유 0.5 mm를 더했습니다. 반대 방향 차이가 1.5 mm보다 크면 배선 표기와 눈금 방향부터 확인하세요.",
+      "column": "wrongDirection",
+      "min": -1.5,
+      "max": 0
+    },
+    {
+      "id": "zero_check",
+      "type": "range",
+      "label": "전류 곱이 0에 가까운 행의 기준 눈금",
+      "goal": "control",
+      "severity": "check",
+      "source": "기본값 (매뉴얼에 없음)",
+      "why": "눈금 두 개의 읽기 편차 각 0.5 mm와 평형 판독 여유 0.5 mm를 더한 기준입니다. 차이가 크면 영점 이동, 배경장, 가열 또는 판독 상태를 살피세요.",
+      "column": "zeroShift",
+      "min": -1.5,
+      "max": 1.5
+    },
+    {
+      "id": "plan_1",
+      "type": "spacing",
+      "label": "코일 0.50 A에서 천칭 0~2 A를 0.25 A 간격으로 측정",
+      "goal": "proportion",
+      "severity": "missing",
+      "source": "실험 노트 기록표",
+      "why": "코일 전류를 이 값에 고정하고 천칭 전류 0 A부터 2 A까지의 측정 간격을 확인하세요.",
+      "affects": [
+        "grid"
+      ],
+      "column": "beamAt1",
+      "min": 0,
+      "max": 2,
+      "maxGap": 0.25
+    },
+    {
+      "id": "plan_2",
+      "type": "spacing",
+      "label": "코일 1.00 A에서 천칭 0~2 A를 0.25 A 간격으로 측정",
+      "goal": "proportion",
+      "severity": "missing",
+      "source": "실험 노트 기록표",
+      "why": "코일 전류를 이 값에 고정하고 천칭 전류 0 A부터 2 A까지의 측정 간격을 확인하세요.",
+      "affects": [
+        "grid"
+      ],
+      "column": "beamAt2",
+      "min": 0,
+      "max": 2,
+      "maxGap": 0.25
+    },
+    {
+      "id": "plan_3",
+      "type": "spacing",
+      "label": "코일 1.50 A에서 천칭 0~2 A를 0.25 A 간격으로 측정",
+      "goal": "proportion",
+      "severity": "missing",
+      "source": "실험 노트 기록표",
+      "why": "코일 전류를 이 값에 고정하고 천칭 전류 0 A부터 2 A까지의 측정 간격을 확인하세요.",
+      "affects": [
+        "grid"
+      ],
+      "column": "beamAt3",
+      "min": 0,
+      "max": 2,
+      "maxGap": 0.25
+    },
+    {
+      "id": "plan_4",
+      "type": "spacing",
+      "label": "코일 2.00 A에서 천칭 0~2 A를 0.25 A 간격으로 측정",
+      "goal": "proportion",
+      "severity": "missing",
+      "source": "실험 노트 기록표",
+      "why": "코일 전류를 이 값에 고정하고 천칭 전류 0 A부터 2 A까지의 측정 간격을 확인하세요.",
+      "affects": [
+        "grid"
+      ],
+      "column": "beamAt4",
+      "min": 0,
+      "max": 2,
+      "maxGap": 0.25
+    },
+    {
+      "id": "plan_5",
+      "type": "spacing",
+      "label": "코일 2.50 A에서 천칭 0~2 A를 0.25 A 간격으로 측정",
+      "goal": "proportion",
+      "severity": "missing",
+      "source": "실험 노트 기록표",
+      "why": "코일 전류를 이 값에 고정하고 천칭 전류 0 A부터 2 A까지의 측정 간격을 확인하세요.",
+      "affects": [
+        "grid"
+      ],
+      "column": "beamAt5",
+      "min": 0,
+      "max": 2,
+      "maxGap": 0.25
+    },
+    {
+      "id": "fixed_beam",
+      "type": "coverage",
+      "label": "천칭 1 A 부근에서 코일 전류 세 조건",
+      "goal": "proportion",
+      "severity": "missing",
+      "source": "기본값 (매뉴얼에 없음)",
+      "why": "고정 천칭 전류에서 코일 전류만 다른 세 점으로 그래프를 확인합니다.",
+      "affects": [
+        "coilTrend"
+      ],
+      "column": "coilAtFixed",
+      "min": "0.50",
+      "max": "2.50",
+      "count": 3
+    },
+    {
+      "id": "fixed_coil_low",
+      "type": "coverage",
+      "label": "코일 0.50 A에서 천칭 기준 전류",
+      "goal": "proportion",
+      "severity": "missing",
+      "source": "실험 노트 기록표",
+      "why": "I=0인 점이 있어야 해당 계열의 기준선을 확인할 수 있습니다.",
+      "affects": [
+        "beamTrend"
+      ],
+      "column": "beamAtFixed",
+      "min": "0",
+      "max": "0",
+      "count": 1
+    },
+    {
+      "id": "fixed_coil_span",
+      "type": "coverage",
+      "label": "코일 0.50 A에서 천칭 전류 추가 두 조건",
+      "goal": "proportion",
+      "severity": "missing",
+      "source": "실험 노트 기록표",
+      "why": "두 개 이상의 다른 천칭 전류를 재어 고정 코일 전류에서의 경향을 확인합니다.",
+      "affects": [
+        "beamTrend"
+      ],
+      "column": "beamAtFixed",
+      "min": "0.25",
+      "max": "2.00",
+      "count": 2
+    },
+    {
+      "id": "near_origin",
+      "type": "coverage",
+      "label": "전류 곱 0 부근의 기준점",
+      "goal": "compare",
+      "severity": "missing",
+      "source": "기본값 (매뉴얼에 없음)",
+      "why": "원점 부근의 측정이 영점 이동과 비례 관계를 구별하는 데 필요합니다.",
+      "affects": [
+        "estimate",
+        "productSlope",
+        "theory"
+      ],
+      "column": "fitProduct",
+      "min": "-0.12",
+      "max": "0.12",
+      "count": 1
+    },
+    {
+      "id": "span",
+      "type": "coverage",
+      "label": "판독 오차보다 큰 신호를 내는 두 조건",
+      "goal": "compare",
+      "severity": "missing",
+      "source": "기본값 (매뉴얼에 없음)",
+      "why": "양의 전류 곱이 서로 다른 두 점을 포함하세요. 추정 기울기에서 변위 1.5 mm에 해당하는 조건도 고려합니다.",
+      "affects": [
+        "estimate",
+        "productSlope",
+        "theory"
+      ],
+      "column": "fitProduct",
+      "min": "max(1.25,1.5/max(slope,0.1))",
+      "max": "5.57",
+      "count": 2
+    },
+    {
+      "id": "geometry",
+      "type": "coverage",
+      "label": "같은 장치로 잰 이론 기울기용 치수 세트",
+      "goal": "compare",
+      "severity": "missing",
+      "source": "실험 노트 기록표",
+      "why": "w, d, L, D, r, R, M, NHC를 같은 장치의 대표 행 하나에 함께 적어야 이론 기울기를 구할 수 있습니다.",
+      "affects": [
+        "theory"
+      ],
+      "column": "sTheory",
+      "min": "0.001",
+      "max": "100000",
+      "count": 1
+    },
+    {
+      "id": "polarity",
+      "type": "both_sides",
+      "label": "전류 곱의 양·음 방향",
+      "goal": "direction",
+      "severity": "missing",
+      "source": "실험 방법 그림 4",
+      "why": "한 회로만 바꾸고 두 전류의 크기는 그대로 둔 상태에서 양·음 두 경우를 비교하세요.",
+      "affects": [
+        "signTest"
+      ],
+      "column": "fitProduct",
+      "center": "0",
+      "minEach": 1
+    },
+    {
+      "id": "control_off",
+      "type": "coverage",
+      "label": "코일과 천칭 전류가 모두 0 A인 대조점",
+      "goal": "control",
+      "severity": "check",
+      "source": "기본값 (매뉴얼에 없음)",
+      "why": "코일이 꺼진 상태에서 천칭에도 전류가 없을 때의 값을 기준으로 사용합니다.",
+      "affects": [
+        "controlTest"
+      ],
+      "column": "zeroControl",
+      "min": "0",
+      "max": "0.05",
+      "count": 1
+    },
+    {
+      "id": "control_on",
+      "type": "coverage",
+      "label": "코일 0 A, 천칭 0.50 A 이상인 대조점",
+      "goal": "control",
+      "severity": "check",
+      "source": "기본값 (매뉴얼에 없음)",
+      "why": "코일을 끈 채 천칭에만 전류를 흘려 평형 눈금에 변화가 있는지 확인합니다.",
+      "affects": [
+        "controlTest"
+      ],
+      "column": "zeroControl",
+      "min": "0.45",
+      "max": "2.10",
+      "count": 1
+    },
+    {
+      "id": "slope_precision",
+      "type": "estimable",
+      "label": "기울기의 상대 표준오차 10% 목표",
+      "goal": "compare",
+      "severity": "check",
+      "source": "기본값 (매뉴얼에 없음)",
+      "why": "자유 평형을 유지하는 범위에서 서로 다른 전류 조합을 추가하거나 판독 반복으로 불확도를 줄일 수 있습니다.",
+      "affects": [
+        "estimate"
+      ]
+    }
+  ]
+}

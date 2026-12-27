@@ -55,7 +55,10 @@ export function judgeAnalyses(x: Experiment, list: Ana[], rows: Row[], excluded:
       const far = x.analysis!.targets.filter(t => !(fit.targets[t.id].se / Math.abs(fit.targets[t.id].value) <= t.relSE));
       if (far.length) return done('partial', `값은 나오지만 목표 정밀도에 못 미칩니다: ${far.map(t => t.label).join(', ')}`);
     }
-    return good.length < rows.length ? done('partial', `${rows.length}줄 가운데 ${good.length}줄에서 됩니다.${out ? ` 점검에서 걸린 ${out}줄은 뺐습니다.` : ''}`) : done('yes', `${rows.length}줄 모두에서 됩니다.`);
+    // 빈칸이 없는데도 계산 열이 비는 줄은 이 분석이 쓰지 않는 조건의 줄이다(예: 표준만 쓰는 검량선에서 블랭크). 모자란 것으로 세지 않는다.
+    const cols = [...new Set(a.needs.flatMap(n => [...baseOf(x, n)]))].filter(c => x.columns.some(q => q.id === c)), use = ds.filter(d => a.needs.every(n => d.v[n] !== null) || cols.some(c => d.v[c] === null)), enough = !!(a.conditions || a.rows) && !out;
+    if (good.length < use.length && !enough) return done('partial', `${use.length}줄 가운데 ${good.length}줄에서 됩니다.${out ? ` 점검에서 걸린 ${out}줄은 뺐습니다.` : ''}`);
+    return done('yes', good.length === rows.length ? `${rows.length}줄 모두에서 됩니다.` : `이 분석에 쓰는 ${good.length}줄이 갖춰졌습니다.`);
   });
 }
 
@@ -101,13 +104,14 @@ export interface Step { x: number | null; col?: string; label: string; times: nu
 /** 남은 횟수 안에서 할 추가 측정의 순서. 규칙이 요구한 것과 계산으로 고른 것을 구분한다. 계산이 있으면 규칙이 요구한 조건끼리의 순서도 계산이 정한다. */
 export function plan(x: Experiment, rules: Rule[], list: (Finding & Chain)[], design: DesignResult | null, budget: number, per: number): { steps: Step[]; left: Step[] } {
   const inCol = (col: string | undefined, label: string) => { const d = x.derived?.find(q => q.id === col); return d && !label.startsWith(d.label) ? `${d.label} ${label}` : label; }; // 계산값은 이름이 없으면 무엇을 맞추라는 말인지 알 수 없다.
+  const named = (f: Finding, col: string | undefined, label: string) => (label === f.label ? label : inCol(col, label));
   const all: Step[] = [], cx = x.analysis?.x, U = x.columns.find(c => c.id === cx)?.unit ?? x.derived?.find(c => c.id === cx)?.unit ?? '', est = x.analysis ? analysesOf(x, []).find(a => a.estimate)!.label : '';
   for (const s of design?.suggestions ?? []) all.push({ x: s.x, col: cx, label: inCol(cx, fmt(s.x, U)), times: s.repeats, basis: s.must ? 'both' : 'math', why: s.reason, improves: [est], minutes: 0 });
   const rule: Step[] = [], urgent = new Set<Step>(); // 계산이 다루지 못하는 열에서 빠진 필수 측정은 계산으로만 고른 것보다 먼저 한다.
   for (const f of list.filter(q => q.when === 'now')) for (const m of f.measure) {
     const col = axisOf(x, f, rules), o = m.x === null ? undefined : [...all, ...rule].find(q => q.x === m.x && q.col === col), why = `${f.label}: ${f.status === 'missing' ? '꼭 필요한 측정이 빠졌습니다.' : '확인이 필요합니다.'}`, improves = f.affects.map(a => a.label);
-    if (!o) { const q: Step = { x: m.x, col, label: inCol(col, m.label), times: m.times, basis: 'rule', why, improves, minutes: 0 }; rule.push(q); if (f.status === 'missing') urgent.add(q); continue; }
-    if (o.basis === 'math') o.basis = 'both'; o.improves = [...new Set([...o.improves, ...improves])]; if (!o.why.includes(why)) o.why = `${why} ${o.why}`; if (inCol(col, m.label).length > o.label.length) o.label = inCol(col, m.label); if (o.basis === 'rule') o.times = Math.max(o.times, m.times);
+    if (!o) { const q: Step = { x: m.x, col, label: named(f, col, m.label), times: m.times, basis: 'rule', why, improves, minutes: 0 }; rule.push(q); if (f.status === 'missing') urgent.add(q); continue; }
+    if (o.basis === 'math') o.basis = 'both'; o.improves = [...new Set([...o.improves, ...improves])]; if (!o.why.includes(why)) o.why = `${why} ${o.why}`; if (named(f, col, m.label).length > o.label.length) o.label = named(f, col, m.label); if (o.basis === 'rule') o.times = Math.max(o.times, m.times);
   }
   const steps: Step[] = [], left: Step[] = []; let n = budget;
   for (const s of [...all.filter(q => q.basis === 'both'), ...urgent, ...all.filter(q => q.basis === 'math'), ...rule.filter(q => !urgent.has(q))]) { const k = Math.min(s.times, n); if (k > 0) steps.push({ ...s, times: k, minutes: k * per }); if (s.times > k) left.push({ ...s, times: s.times - k, minutes: (s.times - k) * per }); n -= k; }

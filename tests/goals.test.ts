@@ -2,7 +2,7 @@
 import { expect, test } from 'vitest';
 import { fmt } from '../src/core/data';
 import { exitCheck, screen } from '../src/core/exit';
-import { analysesOf, plan, short } from '../src/core/goals';
+import { analysesOf, judgeAnalyses, plan, short } from '../src/core/goals';
 import { scoped } from '../src/core/library-scope';
 import type { Row } from '../src/core/types';
 import { gap, direction, manualOf, measuredPairs, outsideOf, runMany, scenariosOf } from '../src/core/whatif';
@@ -72,4 +72,13 @@ test('추정값이 허용 범위의 끝에 걸리면 단위를 확인하라고 �
   const rows = rowsOf(good), pre = screen(x, rules, rows), fit = await runner(load('cooling-spec-example'))('fit', { analysis: x.analysis, points: pre.points, run: 'main' }) as any, id = x.analysis!.parameters[0].id;
   const est = { id: 'e', type: 'estimable', label: '추정', goal: x.objectives[0].id, severity: 'check', source: '', why: '' } as any, bad = exitCheck(x, [est], rows, { ...fit, atBound: [id] }, {}, pre).findings;
   expect(bad.find(f => f.rule === 'residual')!.status).toBe('unknown'); expect(bad.find(f => f.rule === 'e')!.detail).toContain('단위');
+});
+test('한 줄만 크게 틀려 추정이 끝에 걸려도 그 줄을 짚는다', async () => {
+  const p = load('cooling-spec-example'), { x, rules, r } = await check('cooling-spec-example', 'main', rowsOf(good.map((q, i) => (i === 8 ? { ...q, temp: q.temp * 10 } : q)))); void p; void r;
+  const rows = rowsOf(good.map((q, i) => (i === 8 ? { ...q, temp: 90 } : q))), pre = screen(x, rules, rows), clean = rowsOf(good), fit = await runner(p)('fit', { analysis: x.analysis, points: screen(x, rules, clean).points, run: 'main' }) as any, f = exitCheck(x, [], rows, { ...fit, atBound: [x.analysis!.parameters[0].id] }, {}, { ...pre, excluded: {} }).findings.find(q => q.rule === 'residual')!;
+  expect(f.status).toBe('check'); expect(f.rows).toEqual(['r8']);
+});
+test('빈칸 없이 조건이 달라 쓰지 않는 줄은 분석을 "일부만"으로 만들지 않는다', () => {
+  const x = { columns: [{ id: 'n' }, { id: 'y' }], derived: [{ id: 'std', label: '표준', expr: 'y/(1-min(1,abs(n-1)))' }] } as any, a = [{ id: 'a', label: 'a', needs: ['std'] }] as any, st = (l: any[]) => judgeAnalyses(x, a, rowsOf(l), {}, null)[0].state;
+  expect(st([{ n: 1, y: 2 }, { n: 2, y: 3 }])).toBe('yes'); expect(st([{ n: 1, y: 2 }, { n: 1, y: null }])).toBe('partial'); expect(st([{ n: 2, y: 2 }])).toBe('no');
 });

@@ -1,0 +1,494 @@
+{
+  "objectives": [
+    {
+      "id": "oMeasure",
+      "text": "분광광도계를 보정하고 표준용액과 미지 시료의 흡광도를 기록한다.",
+      "source": "매뉴얼 4쪽 단계 8–9 및 5쪽 표 2"
+    },
+    {
+      "id": "oEstimate",
+      "text": "표준곡선과 표준별 비례식으로 미지 단백질 농도를 구해 두 결과를 설명한다.",
+      "source": "매뉴얼 1쪽 및 5쪽 결과 2–4"
+    }
+  ],
+  "background": "뷰렛 반응을 거친 표준과 미지 시료를 같은 조건에서 비교한다. 농도는 발색 반응 전 원용액 기준이며, 흡광도는 단위가 없다.",
+  "variables": [
+    {
+      "id": "power",
+      "label": "전원",
+      "type": "toggle",
+      "default": false,
+      "group": "분광광도계"
+    },
+    {
+      "id": "wavelength",
+      "label": "파장",
+      "unit": "nm",
+      "type": "number",
+      "min": 400,
+      "max": 700,
+      "step": 5,
+      "default": 500,
+      "group": "분광광도계"
+    },
+    {
+      "id": "filter550",
+      "label": "필터 550 nm 위치",
+      "type": "toggle",
+      "default": false,
+      "group": "분광광도계"
+    },
+    {
+      "id": "absMode",
+      "label": "흡광도 모드",
+      "type": "toggle",
+      "default": false,
+      "group": "분광광도계"
+    },
+    {
+      "id": "lidClosed",
+      "label": "시료실 덮개 닫기",
+      "type": "toggle",
+      "default": false,
+      "group": "분광광도계"
+    },
+    {
+      "id": "zeroDial",
+      "label": "0% T 다이얼",
+      "unit": "%",
+      "type": "number",
+      "min": 0,
+      "max": 10,
+      "step": 0.1,
+      "default": 0,
+      "group": "보정"
+    },
+    {
+      "id": "spanDial",
+      "label": "100% T 다이얼",
+      "unit": "배",
+      "type": "number",
+      "min": 0.7,
+      "max": 1.3,
+      "step": 0.01,
+      "default": 0.88,
+      "group": "보정"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "warmed",
+      "label": "예열 완료"
+    },
+    {
+      "id": "elapsed",
+      "label": "가상 예열 시간",
+      "unit": "min",
+      "digits": 4
+    },
+    {
+      "id": "darkOK",
+      "label": "0% T 보정 완료"
+    },
+    {
+      "id": "blankOK",
+      "label": "블랭크 보정 완료"
+    },
+    {
+      "id": "readingReady",
+      "label": "흡광도 기록 가능"
+    },
+    {
+      "id": "knownC",
+      "label": "표준 농도",
+      "unit": "g/50 mL",
+      "digits": 4
+    },
+    {
+      "id": "tubeNo",
+      "label": "시험관 번호",
+      "unit": "",
+      "digits": 4
+    },
+    {
+      "id": "absorbance",
+      "label": "흡광도",
+      "unit": "",
+      "digits": 4
+    },
+    {
+      "id": "transmittance",
+      "label": "투과율",
+      "unit": "%",
+      "digits": 4
+    }
+  ],
+  "clock": {
+    "runWhen": "power && !warmed",
+    "resetOn": [
+      "power"
+    ]
+  },
+  "procedure": [
+    {
+      "id": "p1",
+      "text": "분광광도계를 켜고 15분 이상 예열한다. 그동안 시험관 7개를 1–7번으로 표시한다.",
+      "source": "매뉴얼 3쪽 단계 1–2"
+    },
+    {
+      "id": "p2",
+      "text": "시험관마다 뷰렛 시약 5.0 mL를 넣는다. 1번에는 물 1.0 mL, 2–6번에는 농도표에 맞는 표준용액 1.0 mL씩, 7번에는 미지 시료 1.0 mL를 넣는다. 용액마다 다른 피펫을 쓴다.",
+      "source": "매뉴얼 4쪽 단계 3–4"
+    },
+    {
+      "id": "p3",
+      "text": "내용물을 부드럽게 섞고 실온에서 5분 이상 둔다. 같은 번호의 큐벳에 옮겨 액면을 비교한다. 가상 실험대에는 조제 후의 큐벳이 준비되어 있다.",
+      "source": "매뉴얼 4쪽 단계 5–6"
+    },
+    {
+      "id": "p4",
+      "text": "파장을 550 nm로 맞추고 해당 필터와 투과율 모드를 고른다. 큐벳 없이 덮개를 닫은 다음 0% T 다이얼로 0을 맞춘다.",
+      "source": "매뉴얼 4쪽 단계 7"
+    },
+    {
+      "id": "p5",
+      "text": "큐벳 바깥을 렌즈용 종이로 닦는다. 1번 블랭크를 넣고 덮개를 닫아 100% T 다이얼로 100을 맞춘다. 블랭크를 꺼내고 흡광도 모드로 바꾼다.",
+      "source": "매뉴얼 4쪽 단계 7"
+    },
+    {
+      "id": "p6",
+      "text": "2–7번 큐벳을 하나씩 닦고 넣는다. 덮개를 닫은 상태에서 흡광도를 한 번씩 기록한다. 7번의 농도 칸은 비워 둔다.",
+      "source": "매뉴얼 4쪽 단계 8–9 및 5쪽 표 2"
+    },
+    {
+      "id": "p7",
+      "text": "가로축에 원용액 농도(g/50 mL), 세로축에 흡광도를 놓고 2–6번의 표준점으로 원점을 지나는 직선을 구한다. 7번 흡광도를 직선에 대입해 농도를 읽는다. 미지 흡광도가 표준 범위 밖이면 보정을 확인하고 필요하면 범위 안에서 다시 측정한다.",
+      "source": "매뉴얼 3쪽 표준곡선 및 4쪽 단계 10"
+    },
+    {
+      "id": "p8",
+      "text": "각 표준에 대해 미지 흡광도 × (표준 농도 ÷ 표준 흡광도)를 계산해 평균한다. 그래프에서 읽은 농도와 비교한다.",
+      "source": "매뉴얼 2쪽 비례식 예제 및 5쪽 결과 3–4"
+    }
+  ],
+  "columns": [
+    {
+      "id": "c",
+      "label": "원용액 농도",
+      "unit": "g/50 mL",
+      "role": "condition",
+      "record": "knownC",
+      "physical": [
+        0,
+        null
+      ],
+      "altUnits": {
+        "g/50ml": 1,
+        "g/L": 0.05,
+        "mg/mL": 0.05,
+        "mg/100 mL": 0.0005
+      },
+      "recover": {
+        "from": "record",
+        "text": "1번 블랭크와 2–6번 표준의 농도는 시험관 번호를 5쪽 표 2와 대조해 채우세요. 7번은 농도 칸을 비워 두세요."
+      }
+    },
+    {
+      "id": "tube",
+      "label": "시험관 번호",
+      "role": "condition",
+      "required": true,
+      "record": "tubeNo",
+      "recover": {
+        "from": "record",
+        "text": "큐벳에 붙인 1–7번 라벨이나 측정 기록을 확인하세요."
+      }
+    },
+    {
+      "id": "absorbance",
+      "label": "흡광도",
+      "role": "measured",
+      "required": true,
+      "record": "absorbance",
+      "recover": {
+        "from": "record",
+        "text": "흡광도 모드로 읽은 값을 실험 기록이나 화면 사진에서 확인하세요. %T를 함께 적었다면 흡광도는 −log₁₀(%T ÷ 100)입니다."
+      }
+    }
+  ],
+  "derived": [
+    {
+      "id": "stdC",
+      "label": "표준 농도 (2–6번)",
+      "unit": "g/50 mL",
+      "expr": "c / (min(1, max(0, min(tube - 1, 7 - tube))))"
+    },
+    {
+      "id": "stdA",
+      "label": "표준 흡광도 (2–6번)",
+      "expr": "absorbance / (min(1, max(0, min(tube - 1, 7 - tube))))"
+    },
+    {
+      "id": "measuredStdC",
+      "label": "흡광도를 기록한 표준 농도",
+      "unit": "g/50 mL",
+      "expr": "stdC + 0 * stdA"
+    },
+    {
+      "id": "unknownA",
+      "label": "미지 시료 흡광도",
+      "expr": "absorbance / (1 - min(1, round(abs(tube - 7))))"
+    },
+    {
+      "id": "unknownTube",
+      "label": "흡광도를 기록한 미지 시험관",
+      "expr": "tube / (1 - min(1, round(abs(tube - 7)))) + 0 * unknownA"
+    },
+    {
+      "id": "blankA",
+      "label": "블랭크 흡광도",
+      "expr": "absorbance / (1 - min(1, round(abs(tube - 1))))"
+    },
+    {
+      "id": "stdCDiff",
+      "label": "정해진 표준 농도와의 차이",
+      "unit": "g/50 mL",
+      "expr": "stdC - (0.125 * min(2, max(0, tube - 1)) + 0.25 * max(0, tube - 3))"
+    },
+    {
+      "id": "ratioFactor",
+      "label": "표준별 비례식 계수 (농도/흡광도)",
+      "unit": "g/50 mL",
+      "expr": "stdC / max(0, stdA)"
+    },
+    {
+      "id": "measuredTube2",
+      "label": "농도와 흡광도를 기록한 2번 시험관",
+      "expr": "tube / (1 - min(1, round(abs(tube - 2)))) + 0 * measuredStdC"
+    },
+    {
+      "id": "measuredTube3",
+      "label": "농도와 흡광도를 기록한 3번 시험관",
+      "expr": "tube / (1 - min(1, round(abs(tube - 3)))) + 0 * measuredStdC"
+    },
+    {
+      "id": "measuredTube4",
+      "label": "농도와 흡광도를 기록한 4번 시험관",
+      "expr": "tube / (1 - min(1, round(abs(tube - 4)))) + 0 * measuredStdC"
+    },
+    {
+      "id": "measuredTube5",
+      "label": "농도와 흡광도를 기록한 5번 시험관",
+      "expr": "tube / (1 - min(1, round(abs(tube - 5)))) + 0 * measuredStdC"
+    },
+    {
+      "id": "measuredTube6",
+      "label": "농도와 흡광도를 기록한 6번 시험관",
+      "expr": "tube / (1 - min(1, round(abs(tube - 6)))) + 0 * measuredStdC"
+    }
+  ],
+  "plot": {
+    "x": "stdC",
+    "y": "stdA",
+    "xScale": "linear"
+  },
+  "analysis": {
+    "x": "stdC",
+    "y": "stdA",
+    "parameters": [
+      {
+        "id": "slope",
+        "label": "원점을 지나는 검량선 기울기",
+        "unit": "(g/50 mL)⁻¹",
+        "init": 0.8,
+        "min": 0.001,
+        "max": 20,
+        "priorRel": 0.5
+      }
+    ],
+    "targets": [
+      {
+        "id": "slope",
+        "label": "검량선 기울기",
+        "unit": "(g/50 mL)⁻¹",
+        "relSE": 0.05,
+        "goal": "oEstimate"
+      }
+    ],
+    "absNoise": 0.01,
+    "candidates": {
+      "min": 0.25,
+      "max": 1,
+      "count": 4,
+      "scale": "linear",
+      "round": 0.25
+    }
+  },
+  "analyses": [
+    {
+      "id": "curve",
+      "label": "표준 5점으로 원점을 지나는 검량선 그리기",
+      "goal": "oEstimate",
+      "needs": [
+        "stdC",
+        "stdA"
+      ],
+      "conditions": {
+        "column": "stdC",
+        "count": 5
+      }
+    },
+    {
+      "id": "unknownRead",
+      "label": "미지 시료의 흡광도 읽기",
+      "goal": "oMeasure",
+      "needs": [
+        "unknownA"
+      ],
+      "rows": 1
+    },
+    {
+      "id": "interpolate",
+      "label": "검량선에서 미지 농도 읽기",
+      "goal": "oEstimate",
+      "needs": [
+        "stdC",
+        "stdA"
+      ],
+      "conditions": {
+        "column": "stdC",
+        "count": 5
+      }
+    },
+    {
+      "id": "ratio",
+      "label": "다섯 표준의 농도 비례식 결과를 평균하기",
+      "goal": "oEstimate",
+      "needs": [
+        "ratioFactor",
+        "stdC"
+      ],
+      "conditions": {
+        "column": "stdC",
+        "count": 5
+      }
+    },
+    {
+      "id": "compare",
+      "label": "검량선 농도와 비례식 평균 비교하기",
+      "goal": "oEstimate",
+      "needs": [
+        "stdC",
+        "stdA",
+        "ratioFactor"
+      ],
+      "conditions": {
+        "column": "stdC",
+        "count": 5
+      }
+    }
+  ],
+  "whatIf": [
+    {
+      "id": "zeroBias",
+      "label": "0% T 설정 오차와 검량선",
+      "question": "빈 시료실에서 0% T를 잘못 맞추면 같은 농도의 흡광도가 어떻게 달라질까?",
+      "inputs": [
+        {
+          "id": "concentration",
+          "label": "표준 원용액 농도",
+          "unit": "g/50 mL",
+          "min": 0,
+          "max": 1.25,
+          "step": 0.025,
+          "manual": 0.5,
+          "valid": [
+            0,
+            1
+          ],
+          "note": "매뉴얼 4쪽의 4번 표준 조건"
+        },
+        {
+          "id": "zeroDial",
+          "label": "0% T 다이얼 값",
+          "unit": "%",
+          "min": 0,
+          "max": 10,
+          "step": 0.1,
+          "manual": 4,
+          "valid": [
+            0,
+            10
+          ],
+          "note": "매뉴얼 목표는 화면 0% T. 가상 장비에서 이를 맞추는 다이얼 4는 가정"
+        }
+      ],
+      "results": [
+        {
+          "id": "absorbance",
+          "label": "장비가 표시하는 흡광도"
+        },
+        {
+          "id": "transmittance",
+          "label": "장비가 표시하는 투과율",
+          "unit": "%"
+        }
+      ],
+      "curve": {
+        "x": "원용액 농도",
+        "y": "흡광도",
+        "xUnit": "g/50 mL",
+        "yUnit": ""
+      },
+      "assumptions": [
+        "550 nm와 해당 필터에서 뷰렛 발색과 검출 감도가 일정하다.",
+        "100% T 다이얼은 올바른 값으로 고정한다. 0% T 다이얼만 움직여 잔류 영점 오차를 분리한다."
+      ],
+      "limits": [
+        "표준 실측 범위는 0.125~1.00 g/50 mL다. 0은 블랭크 기준이다.",
+        "기울기와 검출기 오프셋은 예습용 가정이다. 장비별 회로와 발색 반응 시간은 모델링하지 않는다."
+      ],
+      "match": {
+        "inputs": {
+          "concentration": "measuredStdC"
+        },
+        "results": {
+          "absorbance": "stdA"
+        }
+      }
+    }
+  ],
+  "model": {
+    "formulas": [
+      {
+        "text": "A = −log₁₀(T) = kC",
+        "note": "T는 블랭크로 보정한 0–1 사이의 투과율, C는 반응 전 원용액 농도. 동일한 혼합비와 광학 조건에서 근사한다."
+      },
+      {
+        "text": "T표시(%) = G × (4 + S − Z), S = 100 × 10^(−kC)",
+        "note": "Z와 G는 가상 0% T·100% T 다이얼. 빈 시료실은 S = 0으로 가정한다."
+      },
+      {
+        "text": "검량선으로 구한 C미지 = A미지/k",
+        "note": "표준점으로 구한 k를 쓴다. 원점 최소제곱 기울기는 Σ(C표준 A표준)/Σ(C표준²)."
+      },
+      {
+        "text": "비례식으로 구한 C미지 = 평균(A미지 × C표준/A표준)",
+        "note": "2–6번으로 각각 구한 뒤 평균한다. 표준 흡광도가 0에 가까우면 보정과 판독을 먼저 확인한다."
+      }
+    ],
+    "assumptions": [
+      "기울기 0.80 (g/50 mL)⁻¹, 검출기 영점 오프셋 4% 및 미지 농도는 가상 연습값이다. 매뉴얼의 실측값이 아니다.",
+      "완료된 시료를 사용한다. 장비 외형과 부품의 치수는 기본값 (매뉴얼에 없음). 가상 예열 15분은 실제 15초.",
+      "Exit Check의 블랭크 재확인 기준 0.02와 검량용 흡광도 절대 오차 0.01은 교육용 가정이다."
+    ],
+    "limits": [
+      "뷰렛 시약 분주, 반응 대기 5분, 액면 맞춤과 큐벳 세척은 절차 안내로 제공한다.",
+      "필터나 파장이 틀리면 유효한 값 대신 설정 확인을 표시한다. 파장별 스펙트럼, 생화학 반응 속도, 기기 포화는 계산하지 않는다.",
+      "가상 실험은 표준과 미지 시료가 한 가지 기울기를 공유한다고 가정한다. 실제 시료에는 매트릭스 효과와 비선형성이 있을 수 있다."
+    ],
+    "unverified": [
+      "실제 장비의 검량 기울기와 응답 특성, LabAccess 사이트에서의 가져오기 및 렌더링"
+    ]
+  }
+}

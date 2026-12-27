@@ -1,0 +1,211 @@
+{
+  "rules": [
+    {
+      "id": "measurementFields",
+      "type": "required",
+      "label": "기록한 시험관 번호와 흡광도",
+      "goal": "oMeasure",
+      "severity": "missing",
+      "source": "매뉴얼 4쪽 단계 8–9 및 5쪽 표 2",
+      "why": "판독값을 어느 큐벳에서 얻었는지 연결해야 합니다. 7번은 농도를 비워 둡니다.",
+      "columns": [
+        "tube",
+        "absorbance"
+      ],
+      "affects": []
+    },
+    {
+      "id": "tubeRange",
+      "type": "range",
+      "label": "시험관 번호 1–7",
+      "goal": "oMeasure",
+      "severity": "error",
+      "source": "매뉴얼 4쪽 단계 8–9 및 5쪽 표 2",
+      "why": "시험관 번호는 1번 블랭크부터 7번 미지 시료까지입니다.",
+      "column": "tube",
+      "min": 1,
+      "max": 7,
+      "affects": []
+    },
+    {
+      "id": "absRange",
+      "type": "range",
+      "label": "흡광도 모드 및 입력값 확인",
+      "goal": "oMeasure",
+      "severity": "check",
+      "source": "기본값 (매뉴얼에 없음)",
+      "why": "이 범위를 벗어난 값은 %T를 입력했는지, 보정과 시료실 덮개가 올바른지 확인하세요. 이 범위는 장비의 사양이 아닙니다.",
+      "column": "absorbance",
+      "min": -0.1,
+      "max": 3.5,
+      "affects": []
+    },
+    {
+      "id": "blankOffset",
+      "type": "range",
+      "label": "블랭크가 0 A 부근인지 확인",
+      "goal": "oMeasure",
+      "severity": "check",
+      "source": "기본값 (매뉴얼에 없음)",
+      "why": "읽기 오차를 한 번에 약 0.01 A로 가정해 ±0.02 A를 넘으면 블랭크를 다시 확인하도록 안내합니다.",
+      "column": "blankA",
+      "min": -0.02,
+      "max": 0.02,
+      "affects": []
+    },
+    {
+      "id": "standardLabel",
+      "type": "range",
+      "label": "시험관 번호와 표준 농도 일치",
+      "goal": "oMeasure",
+      "severity": "error",
+      "source": "매뉴얼 4쪽 단계 8–9 및 5쪽 표 2",
+      "why": "표준의 농도는 발색 전 원용액 값입니다. g/50 mL 단위와 2–6번 라벨을 확인하세요. 표의 세 자리 소수 표기에 맞춰 ±0.0005 g/50 mL를 허용합니다.",
+      "column": "stdCDiff",
+      "min": -0.000500000001,
+      "max": 0.000500000001,
+      "affects": [
+        "curve",
+        "interpolate",
+        "ratio",
+        "compare",
+        "estimate"
+      ]
+    },
+    {
+      "id": "ratioSign",
+      "type": "range",
+      "label": "표준 농도 비례식의 분모 확인",
+      "goal": "oEstimate",
+      "severity": "check",
+      "source": "매뉴얼 2쪽 비례식 및 기본값 (매뉴얼에 없음)",
+      "why": "표준 흡광도가 0이면 나눌 수 없습니다. 음수이거나 약 0.01 A보다 작으면 보정과 시료를 확인하세요.",
+      "column": "stdA",
+      "min": 0.01,
+      "max": 3.5,
+      "affects": [
+        "ratio",
+        "compare"
+      ]
+    },
+    {
+      "id": "needTube2",
+      "type": "coverage",
+      "label": "2번 표준 0.125 g/50 mL의 농도와 흡광도",
+      "goal": "oEstimate",
+      "severity": "missing",
+      "source": "매뉴얼 4쪽 단계 8–9 및 5쪽 표 2",
+      "why": "2번 표준점이 있어야 매뉴얼이 요구하는 표준 5점으로 검량선을 만들 수 있습니다.",
+      "column": "measuredTube2",
+      "min": 2,
+      "max": 2,
+      "count": 1,
+      "affects": [
+        "curve",
+        "interpolate",
+        "ratio",
+        "compare",
+        "estimate"
+      ]
+    },
+    {
+      "id": "needTube3",
+      "type": "coverage",
+      "label": "3번 표준 0.250 g/50 mL의 농도와 흡광도",
+      "goal": "oEstimate",
+      "severity": "missing",
+      "source": "매뉴얼 4쪽 단계 8–9 및 5쪽 표 2",
+      "why": "3번 표준점이 있어야 매뉴얼이 요구하는 표준 5점으로 검량선을 만들 수 있습니다.",
+      "column": "measuredTube3",
+      "min": 3,
+      "max": 3,
+      "count": 1,
+      "affects": [
+        "curve",
+        "interpolate",
+        "ratio",
+        "compare",
+        "estimate"
+      ]
+    },
+    {
+      "id": "needTube4",
+      "type": "coverage",
+      "label": "4번 표준 0.500 g/50 mL의 농도와 흡광도",
+      "goal": "oEstimate",
+      "severity": "missing",
+      "source": "매뉴얼 4쪽 단계 8–9 및 5쪽 표 2",
+      "why": "4번 표준점이 있어야 매뉴얼이 요구하는 표준 5점으로 검량선을 만들 수 있습니다.",
+      "column": "measuredTube4",
+      "min": 4,
+      "max": 4,
+      "count": 1,
+      "affects": [
+        "curve",
+        "interpolate",
+        "ratio",
+        "compare",
+        "estimate"
+      ]
+    },
+    {
+      "id": "needTube5",
+      "type": "coverage",
+      "label": "5번 표준 0.750 g/50 mL의 농도와 흡광도",
+      "goal": "oEstimate",
+      "severity": "missing",
+      "source": "매뉴얼 4쪽 단계 8–9 및 5쪽 표 2",
+      "why": "5번 표준점이 있어야 매뉴얼이 요구하는 표준 5점으로 검량선을 만들 수 있습니다.",
+      "column": "measuredTube5",
+      "min": 5,
+      "max": 5,
+      "count": 1,
+      "affects": [
+        "curve",
+        "interpolate",
+        "ratio",
+        "compare",
+        "estimate"
+      ]
+    },
+    {
+      "id": "needTube6",
+      "type": "coverage",
+      "label": "6번 표준 1.000 g/50 mL의 농도와 흡광도",
+      "goal": "oEstimate",
+      "severity": "missing",
+      "source": "매뉴얼 4쪽 단계 8–9 및 5쪽 표 2",
+      "why": "6번 표준점이 있어야 매뉴얼이 요구하는 표준 5점으로 검량선을 만들 수 있습니다.",
+      "column": "measuredTube6",
+      "min": 6,
+      "max": 6,
+      "count": 1,
+      "affects": [
+        "curve",
+        "interpolate",
+        "ratio",
+        "compare",
+        "estimate"
+      ]
+    },
+    {
+      "id": "needUnknown",
+      "type": "coverage",
+      "label": "7번 미지 시료 흡광도",
+      "goal": "oMeasure",
+      "severity": "missing",
+      "source": "매뉴얼 4쪽 단계 8–9 및 5쪽 표 2",
+      "why": "미지 시료의 흡광도가 있어야 표준곡선과 비례식에 대입할 수 있습니다.",
+      "column": "unknownTube",
+      "min": 7,
+      "max": 7,
+      "count": 1,
+      "affects": [
+        "unknownRead",
+        "interpolate",
+        "ratio",
+        "compare"
+      ]
+    }
+  ]
+}

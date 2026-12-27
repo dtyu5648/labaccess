@@ -1,0 +1,3368 @@
+{
+  "bench": {
+    "size": [
+      101,
+      55
+    ],
+    "color": "#8290a0"
+  },
+  "views": [
+    {
+      "id": "all",
+      "label": "실험대 전체",
+      "position": [
+        29,
+        34,
+        83
+      ],
+      "target": [
+        0,
+        5.5,
+        0
+      ]
+    },
+    {
+      "id": "measure",
+      "label": "질량계와 치수",
+      "position": [
+        -33,
+        20,
+        41
+      ],
+      "target": [
+        -32,
+        2.0,
+        12
+      ]
+    },
+    {
+      "id": "mount",
+      "label": "천칭과 거치대",
+      "position": [
+        -18,
+        32,
+        57
+      ],
+      "target": [
+        -15,
+        5,
+        8
+      ]
+    },
+    {
+      "id": "wire",
+      "label": "전원과 단자",
+      "position": [
+        17,
+        22,
+        48
+      ],
+      "target": [
+        11,
+        4,
+        1
+      ]
+    },
+    {
+      "id": "trim",
+      "label": "조정나사와 센서",
+      "position": [
+        20,
+        14,
+        30
+      ],
+      "target": [
+        7.5,
+        7.4,
+        1.5
+      ]
+    },
+    {
+      "id": "ruler",
+      "label": "눈금 정면",
+      "position": [
+        13.95,
+        10,
+        18.5
+      ],
+      "target": [
+        13.95,
+        10,
+        1.63
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "type": "box",
+      "pos": [
+        -5.5,
+        0.42,
+        0
+      ],
+      "size": [
+        34,
+        0.84,
+        16.8
+      ],
+      "color": "#26354b",
+      "material": "metal",
+      "radius": 0.28
+    },
+    {
+      "type": "box",
+      "pos": [
+        -5.5,
+        0.92,
+        0
+      ],
+      "size": [
+        32.5,
+        0.14,
+        15.5
+      ],
+      "color": "#9eabb9",
+      "material": "metal",
+      "radius": 0.1
+    },
+    {
+      "type": "box",
+      "pos": [
+        -5.5,
+        1.12,
+        -6.6
+      ],
+      "size": [
+        32,
+        0.26,
+        0.36
+      ],
+      "color": "#56667a",
+      "material": "metal"
+    },
+    {
+      "type": "box",
+      "pos": [
+        -5.5,
+        1.12,
+        6.6
+      ],
+      "size": [
+        32,
+        0.26,
+        0.36
+      ],
+      "color": "#56667a",
+      "material": "metal"
+    },
+    {
+      "type": "group",
+      "id": "coil.left",
+      "pos": [
+        -14.225,
+        10,
+        0
+      ],
+      "parts": [
+        {
+          "type": "box",
+          "pos": [
+            0,
+            -5.9,
+            0
+          ],
+          "size": [
+            2.1,
+            6.2,
+            3.9
+          ],
+          "color": "#56667a",
+          "material": "metal",
+          "radius": 0.15
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            -8.6,
+            0
+          ],
+          "size": [
+            3.0,
+            0.55,
+            7.1
+          ],
+          "color": "#26354b",
+          "material": "metal",
+          "radius": 0.13
+        },
+        {
+          "type": "coil",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            -90
+          ],
+          "radius": 6.45,
+          "height": 1.45,
+          "turns": 18,
+          "tube": 0.069,
+          "color": "#b9703b",
+          "material": "copper"
+        },
+        {
+          "type": "torus",
+          "pos": [
+            -0.88,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            90,
+            0
+          ],
+          "radius": 6.46,
+          "tube": 0.22,
+          "color": "#d1a271",
+          "material": "plastic"
+        },
+        {
+          "type": "torus",
+          "pos": [
+            0.88,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            90,
+            0
+          ],
+          "radius": 6.46,
+          "tube": 0.22,
+          "color": "#d1a271",
+          "material": "plastic"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "coil.right",
+      "pos": [
+        -7.775,
+        10,
+        0
+      ],
+      "parts": [
+        {
+          "type": "box",
+          "pos": [
+            0,
+            -5.9,
+            0
+          ],
+          "size": [
+            2.1,
+            6.2,
+            3.9
+          ],
+          "color": "#56667a",
+          "material": "metal",
+          "radius": 0.15
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            -8.6,
+            0
+          ],
+          "size": [
+            3.0,
+            0.55,
+            7.1
+          ],
+          "color": "#26354b",
+          "material": "metal",
+          "radius": 0.13
+        },
+        {
+          "type": "coil",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            -90
+          ],
+          "radius": 6.45,
+          "height": 1.45,
+          "turns": 18,
+          "tube": 0.069,
+          "color": "#b9703b",
+          "material": "copper"
+        },
+        {
+          "type": "torus",
+          "pos": [
+            -0.88,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            90,
+            0
+          ],
+          "radius": 6.46,
+          "tube": 0.22,
+          "color": "#d1a271",
+          "material": "plastic"
+        },
+        {
+          "type": "torus",
+          "pos": [
+            0.88,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            90,
+            0
+          ],
+          "radius": 6.46,
+          "tube": 0.22,
+          "color": "#d1a271",
+          "material": "plastic"
+        }
+      ]
+    },
+    {
+      "type": "tube",
+      "path": [
+        [
+          -14.95,
+          11.75,
+          6.25
+        ],
+        [
+          -14.0,
+          12.0,
+          6.8
+        ],
+        [
+          -8.3,
+          12.0,
+          6.8
+        ],
+        [
+          -7.15,
+          11.8,
+          6.2
+        ]
+      ],
+      "radius": 0.095,
+      "color": "#b9703b",
+      "material": "copper"
+    },
+    {
+      "type": "group",
+      "id": "coil.box",
+      "pos": [
+        -12.7,
+        2.55,
+        5.9
+      ],
+      "parts": [
+        {
+          "type": "box",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            7.8,
+            3.1,
+            2.7
+          ],
+          "color": "#26354b",
+          "material": "metal",
+          "radius": 0.24
+        },
+        {
+          "type": "text",
+          "pos": [
+            0,
+            0.98,
+            1.42
+          ],
+          "text": "헬름홀츠 코일",
+          "textSize": 0.45,
+          "color": "#f4f6f1"
+        },
+        {
+          "type": "terminal",
+          "pos": [
+            -2.45,
+            -0.12,
+            1.5
+          ],
+          "id": "hc.a",
+          "kind": "banana",
+          "label": "코일 A"
+        },
+        {
+          "type": "terminal",
+          "pos": [
+            2.45,
+            -0.12,
+            1.5
+          ],
+          "id": "hc.b",
+          "kind": "banana",
+          "label": "코일 B"
+        },
+        {
+          "type": "text",
+          "pos": [
+            -2.45,
+            -1.0,
+            1.43
+          ],
+          "text": "A",
+          "textSize": 0.53,
+          "color": "#f4f6f1"
+        },
+        {
+          "type": "text",
+          "pos": [
+            2.45,
+            -1.0,
+            1.43
+          ],
+          "text": "B",
+          "textSize": 0.53,
+          "color": "#f4f6f1"
+        }
+      ]
+    },
+    {
+      "type": "tube",
+      "path": [
+        [
+          -14.7,
+          5.8,
+          4.9
+        ],
+        [
+          -15.15,
+          3.6,
+          5.35
+        ],
+        [
+          -15.15,
+          2.43,
+          6
+        ]
+      ],
+      "radius": 0.1,
+      "color": "#413244",
+      "material": "rubber"
+    },
+    {
+      "type": "tube",
+      "path": [
+        [
+          -7.25,
+          6.25,
+          5.2
+        ],
+        [
+          -7.7,
+          4.35,
+          5.65
+        ],
+        [
+          -10.25,
+          2.43,
+          6
+        ]
+      ],
+      "radius": 0.1,
+      "color": "#413244",
+      "material": "rubber"
+    },
+    {
+      "type": "box",
+      "pos": [
+        0,
+        1.35,
+        -2.75
+      ],
+      "size": [
+        4.15,
+        0.52,
+        1.6
+      ],
+      "color": "#56667a",
+      "material": "metal",
+      "radius": 0.16
+    },
+    {
+      "type": "box",
+      "pos": [
+        0,
+        5.47,
+        -2.75
+      ],
+      "size": [
+        1.03,
+        8.05,
+        1.08
+      ],
+      "color": "#becbd6",
+      "material": "metal",
+      "radius": 0.08
+    },
+    {
+      "type": "box",
+      "pos": [
+        0,
+        9.54,
+        -2.75
+      ],
+      "size": [
+        1.71,
+        0.4,
+        1.52
+      ],
+      "color": "#26354b",
+      "material": "metal",
+      "radius": 0.12
+    },
+    {
+      "type": "box",
+      "pos": [
+        0,
+        1.35,
+        2.75
+      ],
+      "size": [
+        4.15,
+        0.52,
+        1.6
+      ],
+      "color": "#56667a",
+      "material": "metal",
+      "radius": 0.16
+    },
+    {
+      "type": "box",
+      "pos": [
+        0,
+        5.47,
+        2.75
+      ],
+      "size": [
+        1.03,
+        8.05,
+        1.08
+      ],
+      "color": "#becbd6",
+      "material": "metal",
+      "radius": 0.08
+    },
+    {
+      "type": "box",
+      "pos": [
+        0,
+        9.54,
+        2.75
+      ],
+      "size": [
+        1.71,
+        0.4,
+        1.52
+      ],
+      "color": "#26354b",
+      "material": "metal",
+      "radius": 0.12
+    },
+    {
+      "type": "group",
+      "id": "stand.mount",
+      "pos": [
+        0,
+        10,
+        0
+      ],
+      "parts": [
+        {
+          "type": "slot",
+          "id": "stand.slot",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            6.0,
+            4.7
+          ],
+          "accepts": [
+            "balance"
+          ],
+          "label": "천칭의 축을 거치하는 자리"
+        }
+      ],
+      "motion": [
+        {
+          "target": "rotZ",
+          "value": "tilt"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "sensor.body",
+      "pos": [
+        0,
+        3.45,
+        6.3
+      ],
+      "parts": [
+        {
+          "type": "box",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            10.4,
+            4.6,
+            2.3
+          ],
+          "color": "#26354b",
+          "material": "metal",
+          "radius": 0.22
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            0.95,
+            1.14
+          ],
+          "size": [
+            6.25,
+            2.01,
+            0.14
+          ],
+          "color": "#101c2a",
+          "material": "metal",
+          "radius": 0.13
+        },
+        {
+          "type": "display",
+          "pos": [
+            0,
+            0.99,
+            1.31
+          ],
+          "size": [
+            5.8,
+            1.73
+          ],
+          "source": "optic",
+          "label": "광량 센서"
+        },
+        {
+          "type": "terminal",
+          "pos": [
+            -3.47,
+            -0.78,
+            1.3
+          ],
+          "id": "beam.a",
+          "kind": "banana",
+          "label": "천칭 A"
+        },
+        {
+          "type": "terminal",
+          "pos": [
+            3.47,
+            -0.78,
+            1.3
+          ],
+          "id": "beam.b",
+          "kind": "banana",
+          "label": "천칭 B"
+        },
+        {
+          "type": "text",
+          "pos": [
+            -3.47,
+            -1.59,
+            1.24
+          ],
+          "text": "A",
+          "textSize": 0.48,
+          "color": "#f4f6f1"
+        },
+        {
+          "type": "text",
+          "pos": [
+            3.47,
+            -1.59,
+            1.24
+          ],
+          "text": "B",
+          "textSize": 0.48,
+          "color": "#f4f6f1"
+        },
+        {
+          "type": "text",
+          "pos": [
+            0,
+            -1.19,
+            1.24
+          ],
+          "text": "광량 센서",
+          "textSize": 0.45,
+          "color": "#f4f6f1"
+        }
+      ]
+    },
+    {
+      "type": "tube",
+      "path": [
+        [
+          0,
+          9.55,
+          -2.75
+        ],
+        [
+          0,
+          8.2,
+          -3.0
+        ],
+        [
+          -3.46,
+          5.35,
+          5.2
+        ],
+        [
+          -3.46,
+          2.67,
+          6.5
+        ]
+      ],
+      "radius": 0.095,
+      "color": "#26354b",
+      "material": "rubber"
+    },
+    {
+      "type": "tube",
+      "path": [
+        [
+          0,
+          9.55,
+          2.75
+        ],
+        [
+          0,
+          8.2,
+          3.0
+        ],
+        [
+          3.46,
+          5.35,
+          5.2
+        ],
+        [
+          3.46,
+          2.67,
+          6.5
+        ]
+      ],
+      "radius": 0.095,
+      "color": "#26354b",
+      "material": "rubber"
+    },
+    {
+      "type": "box",
+      "pos": [
+        -0.77,
+        9.05,
+        2.25
+      ],
+      "size": [
+        0.65,
+        1.35,
+        0.5
+      ],
+      "color": "#26354b",
+      "material": "plastic"
+    },
+    {
+      "type": "cylinder",
+      "pos": [
+        -0.77,
+        9.75,
+        2.25
+      ],
+      "radius": 0.2,
+      "height": 0.095,
+      "color": "#40c7a8",
+      "material": "glass"
+    },
+    {
+      "type": "group",
+      "id": "ruler",
+      "pos": [
+        13.5,
+        0,
+        1.47
+      ],
+      "parts": [
+        {
+          "type": "box",
+          "pos": [
+            1.32,
+            10,
+            0
+          ],
+          "size": [
+            2.64,
+            5.65,
+            0.27
+          ],
+          "color": "#f4f6f1",
+          "material": "plastic",
+          "radius": 0.1
+        },
+        {
+          "type": "box",
+          "pos": [
+            1.32,
+            3.75,
+            -0.18
+          ],
+          "size": [
+            0.62,
+            7.6,
+            0.8
+          ],
+          "color": "#56667a",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            1.32,
+            0.39,
+            -0.35
+          ],
+          "size": [
+            4.65,
+            0.78,
+            4.1
+          ],
+          "color": "#26354b",
+          "material": "metal",
+          "radius": 0.16
+        },
+        {
+          "type": "text",
+          "pos": [
+            1.75,
+            13.46,
+            0.19
+          ],
+          "text": "눈금  mm",
+          "textSize": 0.45,
+          "color": "#243344"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.43,
+            7.5,
+            0.17
+          ],
+          "size": [
+            0.86,
+            0.031,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "text",
+          "pos": [
+            1.52,
+            7.5,
+            0.2
+          ],
+          "text": "0",
+          "textSize": 0.36,
+          "color": "#243344"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.17,
+            7.6,
+            0.17
+          ],
+          "size": [
+            0.34,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.23,
+            7.7,
+            0.17
+          ],
+          "size": [
+            0.46,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.17,
+            7.8,
+            0.17
+          ],
+          "size": [
+            0.34,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.23,
+            7.9,
+            0.17
+          ],
+          "size": [
+            0.46,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.43,
+            8.0,
+            0.17
+          ],
+          "size": [
+            0.86,
+            0.031,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "text",
+          "pos": [
+            1.52,
+            8.0,
+            0.2
+          ],
+          "text": "5",
+          "textSize": 0.36,
+          "color": "#243344"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.23,
+            8.1,
+            0.17
+          ],
+          "size": [
+            0.46,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.17,
+            8.2,
+            0.17
+          ],
+          "size": [
+            0.34,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.23,
+            8.3,
+            0.17
+          ],
+          "size": [
+            0.46,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.17,
+            8.4,
+            0.17
+          ],
+          "size": [
+            0.34,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.43,
+            8.5,
+            0.17
+          ],
+          "size": [
+            0.86,
+            0.031,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "text",
+          "pos": [
+            1.52,
+            8.5,
+            0.2
+          ],
+          "text": "10",
+          "textSize": 0.36,
+          "color": "#243344"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.17,
+            8.6,
+            0.17
+          ],
+          "size": [
+            0.34,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.23,
+            8.7,
+            0.17
+          ],
+          "size": [
+            0.46,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.17,
+            8.8,
+            0.17
+          ],
+          "size": [
+            0.34,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.23,
+            8.9,
+            0.17
+          ],
+          "size": [
+            0.46,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.43,
+            9.0,
+            0.17
+          ],
+          "size": [
+            0.86,
+            0.031,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "text",
+          "pos": [
+            1.52,
+            9.0,
+            0.2
+          ],
+          "text": "15",
+          "textSize": 0.36,
+          "color": "#243344"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.23,
+            9.1,
+            0.17
+          ],
+          "size": [
+            0.46,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.17,
+            9.2,
+            0.17
+          ],
+          "size": [
+            0.34,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.23,
+            9.3,
+            0.17
+          ],
+          "size": [
+            0.46,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.17,
+            9.4,
+            0.17
+          ],
+          "size": [
+            0.34,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.43,
+            9.5,
+            0.17
+          ],
+          "size": [
+            0.86,
+            0.031,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "text",
+          "pos": [
+            1.52,
+            9.5,
+            0.2
+          ],
+          "text": "20",
+          "textSize": 0.36,
+          "color": "#243344"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.17,
+            9.6,
+            0.17
+          ],
+          "size": [
+            0.34,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.23,
+            9.7,
+            0.17
+          ],
+          "size": [
+            0.46,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.17,
+            9.8,
+            0.17
+          ],
+          "size": [
+            0.34,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.23,
+            9.9,
+            0.17
+          ],
+          "size": [
+            0.46,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.43,
+            10.0,
+            0.17
+          ],
+          "size": [
+            0.86,
+            0.031,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "text",
+          "pos": [
+            1.52,
+            10.0,
+            0.2
+          ],
+          "text": "25",
+          "textSize": 0.36,
+          "color": "#1e996e"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.23,
+            10.1,
+            0.17
+          ],
+          "size": [
+            0.46,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.17,
+            10.2,
+            0.17
+          ],
+          "size": [
+            0.34,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.23,
+            10.3,
+            0.17
+          ],
+          "size": [
+            0.46,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.17,
+            10.4,
+            0.17
+          ],
+          "size": [
+            0.34,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.43,
+            10.5,
+            0.17
+          ],
+          "size": [
+            0.86,
+            0.031,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "text",
+          "pos": [
+            1.52,
+            10.5,
+            0.2
+          ],
+          "text": "30",
+          "textSize": 0.36,
+          "color": "#243344"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.17,
+            10.6,
+            0.17
+          ],
+          "size": [
+            0.34,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.23,
+            10.7,
+            0.17
+          ],
+          "size": [
+            0.46,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.17,
+            10.8,
+            0.17
+          ],
+          "size": [
+            0.34,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.23,
+            10.9,
+            0.17
+          ],
+          "size": [
+            0.46,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.43,
+            11.0,
+            0.17
+          ],
+          "size": [
+            0.86,
+            0.031,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "text",
+          "pos": [
+            1.52,
+            11.0,
+            0.2
+          ],
+          "text": "35",
+          "textSize": 0.36,
+          "color": "#243344"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.23,
+            11.1,
+            0.17
+          ],
+          "size": [
+            0.46,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.17,
+            11.2,
+            0.17
+          ],
+          "size": [
+            0.34,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.23,
+            11.3,
+            0.17
+          ],
+          "size": [
+            0.46,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.17,
+            11.4,
+            0.17
+          ],
+          "size": [
+            0.34,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.43,
+            11.5,
+            0.17
+          ],
+          "size": [
+            0.86,
+            0.031,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "text",
+          "pos": [
+            1.52,
+            11.5,
+            0.2
+          ],
+          "text": "40",
+          "textSize": 0.36,
+          "color": "#243344"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.17,
+            11.6,
+            0.17
+          ],
+          "size": [
+            0.34,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.23,
+            11.7,
+            0.17
+          ],
+          "size": [
+            0.46,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.17,
+            11.8,
+            0.17
+          ],
+          "size": [
+            0.34,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.23,
+            11.9,
+            0.17
+          ],
+          "size": [
+            0.46,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.43,
+            12.0,
+            0.17
+          ],
+          "size": [
+            0.86,
+            0.031,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "text",
+          "pos": [
+            1.52,
+            12.0,
+            0.2
+          ],
+          "text": "45",
+          "textSize": 0.36,
+          "color": "#243344"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.23,
+            12.1,
+            0.17
+          ],
+          "size": [
+            0.46,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.17,
+            12.2,
+            0.17
+          ],
+          "size": [
+            0.34,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.23,
+            12.3,
+            0.17
+          ],
+          "size": [
+            0.46,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.17,
+            12.4,
+            0.17
+          ],
+          "size": [
+            0.34,
+            0.017,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.43,
+            12.5,
+            0.17
+          ],
+          "size": [
+            0.86,
+            0.031,
+            0.02
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "text",
+          "pos": [
+            1.52,
+            12.5,
+            0.2
+          ],
+          "text": "50",
+          "textSize": 0.36,
+          "color": "#243344"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.12,
+            7.8,
+            0.18
+          ],
+          "size": [
+            0.22,
+            0.027,
+            0.03
+          ],
+          "color": "#b23840",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.12,
+            12.2,
+            0.18
+          ],
+          "size": [
+            0.22,
+            0.027,
+            0.03
+          ],
+          "color": "#b23840",
+          "material": "metal"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "ruler.cursor",
+      "pos": [
+        13.5,
+        10,
+        1.64
+      ],
+      "parts": [
+        {
+          "type": "box",
+          "pos": [
+            -0.39,
+            0,
+            0.2
+          ],
+          "size": [
+            1.32,
+            0.066,
+            0.09
+          ],
+          "color": "#b23840",
+          "material": "paint"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.22,
+            0,
+            0.2
+          ],
+          "size": [
+            0.07,
+            0.13,
+            0.09
+          ],
+          "color": "#b23840",
+          "material": "paint"
+        }
+      ],
+      "motion": [
+        {
+          "target": "posY",
+          "value": "cursorY"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "powerSupply",
+      "pos": [
+        33.5,
+        0,
+        -11.5
+      ],
+      "parts": [
+        {
+          "type": "box",
+          "pos": [
+            0,
+            5.55,
+            0
+          ],
+          "size": [
+            33.8,
+            10.3,
+            15.4
+          ],
+          "color": "#c1c8c8",
+          "material": "metal",
+          "radius": 0.56
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            5.55,
+            7.69
+          ],
+          "size": [
+            32.9,
+            9.2,
+            0.35
+          ],
+          "color": "#26354b",
+          "material": "plastic",
+          "radius": 0.3
+        },
+        {
+          "type": "text",
+          "pos": [
+            -9.26,
+            9.22,
+            7.95
+          ],
+          "text": "직류 이중 전원",
+          "textSize": 0.73,
+          "color": "#f4f6f1"
+        },
+        {
+          "type": "text",
+          "pos": [
+            9.7,
+            9.22,
+            7.95
+          ],
+          "text": "전류 조절",
+          "textSize": 0.61,
+          "color": "#f4f6f1"
+        },
+        {
+          "type": "box",
+          "pos": [
+            -6.6,
+            6.41,
+            7.92
+          ],
+          "size": [
+            18.1,
+            3.6,
+            0.19
+          ],
+          "color": "#172431",
+          "material": "plastic",
+          "radius": 0.22
+        },
+        {
+          "type": "display",
+          "pos": [
+            -11.0,
+            6.42,
+            8.06
+          ],
+          "size": [
+            7.5,
+            3.0
+          ],
+          "source": "coilMeter",
+          "label": "P1 코일 전류"
+        },
+        {
+          "type": "display",
+          "pos": [
+            -2.2,
+            6.42,
+            8.06
+          ],
+          "size": [
+            7.5,
+            3.0
+          ],
+          "source": "beamMeter",
+          "label": "P2 천칭 전류"
+        },
+        {
+          "type": "display",
+          "pos": [
+            13.3,
+            6.32,
+            8.04
+          ],
+          "size": [
+            5.0,
+            2.5
+          ],
+          "source": "setpoints",
+          "label": "전류 설정"
+        },
+        {
+          "type": "knob",
+          "pos": [
+            4.01,
+            6.14,
+            7.98
+          ],
+          "id": "ps.coilDial",
+          "radius": 1.05,
+          "height": 0.62,
+          "label": "P1 코일 전류 조절"
+        },
+        {
+          "type": "knob",
+          "pos": [
+            8.39,
+            6.14,
+            7.98
+          ],
+          "id": "ps.beamDial",
+          "radius": 1.05,
+          "height": 0.62,
+          "label": "P2 천칭 전류 조절"
+        },
+        {
+          "type": "text",
+          "pos": [
+            4.01,
+            4.61,
+            8
+          ],
+          "text": "P1",
+          "textSize": 0.51,
+          "color": "#f4f6f1"
+        },
+        {
+          "type": "text",
+          "pos": [
+            8.39,
+            4.61,
+            8
+          ],
+          "text": "P2",
+          "textSize": 0.51,
+          "color": "#f4f6f1"
+        },
+        {
+          "type": "button",
+          "pos": [
+            -14.32,
+            2.17,
+            7.98
+          ],
+          "id": "ps.power",
+          "size": [
+            1.85,
+            1.15,
+            0.36
+          ],
+          "color": "#1e996e",
+          "label": "전원"
+        },
+        {
+          "type": "button",
+          "pos": [
+            -10.86,
+            2.17,
+            7.98
+          ],
+          "id": "ps.output",
+          "size": [
+            1.85,
+            1.15,
+            0.36
+          ],
+          "color": "#3975ad",
+          "label": "출력 켜기 또는 끄기"
+        },
+        {
+          "type": "text",
+          "pos": [
+            -14.32,
+            3.26,
+            7.99
+          ],
+          "text": "전원",
+          "textSize": 0.48,
+          "color": "#f4f6f1"
+        },
+        {
+          "type": "text",
+          "pos": [
+            -10.86,
+            3.26,
+            7.99
+          ],
+          "text": "출력",
+          "textSize": 0.48,
+          "color": "#f4f6f1"
+        },
+        {
+          "type": "cylinder",
+          "pos": [
+            -5.3,
+            2.32,
+            7.94
+          ],
+          "radius": 0.68,
+          "height": 0.18,
+          "color": "#b23840",
+          "material": "plastic",
+          "rot": [
+            90,
+            0,
+            0
+          ]
+        },
+        {
+          "type": "terminal",
+          "pos": [
+            -5.3,
+            2.32,
+            8.06
+          ],
+          "id": "ps.p1plus",
+          "kind": "banana",
+          "label": "P1 +"
+        },
+        {
+          "type": "text",
+          "pos": [
+            -5.3,
+            3.56,
+            7.99
+          ],
+          "text": "P1 +",
+          "textSize": 0.5,
+          "color": "#f4f6f1"
+        },
+        {
+          "type": "cylinder",
+          "pos": [
+            -1.4,
+            2.32,
+            7.94
+          ],
+          "radius": 0.68,
+          "height": 0.18,
+          "color": "#4a97d9",
+          "material": "plastic",
+          "rot": [
+            90,
+            0,
+            0
+          ]
+        },
+        {
+          "type": "terminal",
+          "pos": [
+            -1.4,
+            2.32,
+            8.06
+          ],
+          "id": "ps.p1com",
+          "kind": "banana",
+          "label": "COM (P1)"
+        },
+        {
+          "type": "text",
+          "pos": [
+            -1.4,
+            3.56,
+            7.99
+          ],
+          "text": "COM",
+          "textSize": 0.5,
+          "color": "#f4f6f1"
+        },
+        {
+          "type": "cylinder",
+          "pos": [
+            4.5,
+            2.32,
+            7.94
+          ],
+          "radius": 0.68,
+          "height": 0.18,
+          "color": "#4a97d9",
+          "material": "plastic",
+          "rot": [
+            90,
+            0,
+            0
+          ]
+        },
+        {
+          "type": "terminal",
+          "pos": [
+            4.5,
+            2.32,
+            8.06
+          ],
+          "id": "ps.p2com",
+          "kind": "banana",
+          "label": "COM (P2)"
+        },
+        {
+          "type": "text",
+          "pos": [
+            4.5,
+            3.56,
+            7.99
+          ],
+          "text": "COM",
+          "textSize": 0.5,
+          "color": "#f4f6f1"
+        },
+        {
+          "type": "cylinder",
+          "pos": [
+            8.4,
+            2.32,
+            7.94
+          ],
+          "radius": 0.68,
+          "height": 0.18,
+          "color": "#20252e",
+          "material": "plastic",
+          "rot": [
+            90,
+            0,
+            0
+          ]
+        },
+        {
+          "type": "terminal",
+          "pos": [
+            8.4,
+            2.32,
+            8.06
+          ],
+          "id": "ps.p2minus",
+          "kind": "banana",
+          "label": "P2 −"
+        },
+        {
+          "type": "text",
+          "pos": [
+            8.4,
+            3.56,
+            7.99
+          ],
+          "text": "P2 −",
+          "textSize": 0.5,
+          "color": "#f4f6f1"
+        },
+        {
+          "type": "box",
+          "pos": [
+            3,
+            10.716,
+            -3.41
+          ],
+          "size": [
+            0.27,
+            0.06,
+            4.65
+          ],
+          "color": "#56667a",
+          "material": "metal",
+          "radius": 0.03
+        },
+        {
+          "type": "box",
+          "pos": [
+            4,
+            10.716,
+            -3.41
+          ],
+          "size": [
+            0.27,
+            0.06,
+            4.65
+          ],
+          "color": "#56667a",
+          "material": "metal",
+          "radius": 0.03
+        },
+        {
+          "type": "box",
+          "pos": [
+            5,
+            10.716,
+            -3.41
+          ],
+          "size": [
+            0.27,
+            0.06,
+            4.65
+          ],
+          "color": "#56667a",
+          "material": "metal",
+          "radius": 0.03
+        },
+        {
+          "type": "box",
+          "pos": [
+            6,
+            10.716,
+            -3.41
+          ],
+          "size": [
+            0.27,
+            0.06,
+            4.65
+          ],
+          "color": "#56667a",
+          "material": "metal",
+          "radius": 0.03
+        },
+        {
+          "type": "box",
+          "pos": [
+            7,
+            10.716,
+            -3.41
+          ],
+          "size": [
+            0.27,
+            0.06,
+            4.65
+          ],
+          "color": "#56667a",
+          "material": "metal",
+          "radius": 0.03
+        },
+        {
+          "type": "box",
+          "pos": [
+            8,
+            10.716,
+            -3.41
+          ],
+          "size": [
+            0.27,
+            0.06,
+            4.65
+          ],
+          "color": "#56667a",
+          "material": "metal",
+          "radius": 0.03
+        },
+        {
+          "type": "box",
+          "pos": [
+            -13,
+            0.2,
+            -5.4
+          ],
+          "size": [
+            2.7,
+            0.4,
+            2.4
+          ],
+          "color": "#344054",
+          "material": "rubber",
+          "radius": 0.12
+        },
+        {
+          "type": "box",
+          "pos": [
+            -13,
+            0.2,
+            5.4
+          ],
+          "size": [
+            2.7,
+            0.4,
+            2.4
+          ],
+          "color": "#344054",
+          "material": "rubber",
+          "radius": 0.12
+        },
+        {
+          "type": "box",
+          "pos": [
+            13,
+            0.2,
+            -5.4
+          ],
+          "size": [
+            2.7,
+            0.4,
+            2.4
+          ],
+          "color": "#344054",
+          "material": "rubber",
+          "radius": 0.12
+        },
+        {
+          "type": "box",
+          "pos": [
+            13,
+            0.2,
+            5.4
+          ],
+          "size": [
+            2.7,
+            0.4,
+            2.4
+          ],
+          "color": "#344054",
+          "material": "rubber",
+          "radius": 0.12
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "measuringBench",
+      "pos": [
+        -32,
+        0,
+        9.4
+      ],
+      "parts": [
+        {
+          "type": "box",
+          "pos": [
+            0,
+            0.52,
+            0
+          ],
+          "size": [
+            23,
+            1.04,
+            10.5
+          ],
+          "color": "#26354b",
+          "material": "metal",
+          "radius": 0.35
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            1.2,
+            -0.6
+          ],
+          "size": [
+            21.8,
+            0.34,
+            8.2
+          ],
+          "color": "#93a6b1",
+          "material": "metal",
+          "radius": 0.26
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            1.65,
+            -0.6
+          ],
+          "size": [
+            10.8,
+            0.55,
+            4.7
+          ],
+          "color": "#becbd6",
+          "material": "metal",
+          "radius": 0.26
+        },
+        {
+          "type": "slot",
+          "id": "mass.pan",
+          "pos": [
+            0,
+            2.42,
+            -0.6
+          ],
+          "size": [
+            10.5,
+            4.5
+          ],
+          "accepts": [
+            "balance"
+          ],
+          "label": "질량계 접시"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            2.53,
+            4.65
+          ],
+          "size": [
+            17.85,
+            3.0,
+            1.3
+          ],
+          "color": "#26354b",
+          "material": "plastic",
+          "radius": 0.24
+        },
+        {
+          "type": "display",
+          "pos": [
+            -1.95,
+            2.67,
+            5.44
+          ],
+          "size": [
+            8.3,
+            2.5
+          ],
+          "source": "geometry",
+          "label": "치수·질량 읽기"
+        },
+        {
+          "type": "button",
+          "pos": [
+            4.98,
+            2.7,
+            5.43
+          ],
+          "id": "station.sensor",
+          "size": [
+            1.85,
+            1.15,
+            0.36
+          ],
+          "color": "#23588b",
+          "label": "측정 항목 선택"
+        },
+        {
+          "type": "text",
+          "pos": [
+            4.98,
+            1.51,
+            5.44
+          ],
+          "text": "측정 항목",
+          "textSize": 0.53,
+          "color": "#f4f6f1"
+        },
+        {
+          "type": "text",
+          "pos": [
+            -6.85,
+            2.46,
+            5.44
+          ],
+          "text": "계측",
+          "textSize": 0.63,
+          "color": "#f4f6f1"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "caliper",
+      "pos": [
+        -31,
+        1.49,
+        11.6
+      ],
+      "parts": [
+        {
+          "type": "box",
+          "pos": [
+            0,
+            0.1,
+            0
+          ],
+          "size": [
+            12.8,
+            0.2,
+            0.66
+          ],
+          "color": "#becbd6",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            -5.83,
+            0.16,
+            -0.84
+          ],
+          "size": [
+            0.52,
+            0.26,
+            2.16
+          ],
+          "color": "#becbd6",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            -5.56,
+            0.16,
+            0.68
+          ],
+          "size": [
+            0.35,
+            0.25,
+            1.2
+          ],
+          "color": "#becbd6",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            -0.75,
+            0.23,
+            -0.84
+          ],
+          "size": [
+            0.5,
+            0.25,
+            2.17
+          ],
+          "color": "#becbd6",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.17,
+            0.31,
+            0.04
+          ],
+          "size": [
+            2.25,
+            0.48,
+            1.05
+          ],
+          "color": "#56667a",
+          "material": "metal",
+          "radius": 0.12
+        },
+        {
+          "type": "box",
+          "pos": [
+            -5.41,
+            0.218,
+            0.15
+          ],
+          "size": [
+            0.026,
+            0.032,
+            0.23
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            -4.84,
+            0.218,
+            0.15
+          ],
+          "size": [
+            0.026,
+            0.032,
+            0.23
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            -4.2700000000000005,
+            0.218,
+            0.15
+          ],
+          "size": [
+            0.026,
+            0.032,
+            0.23
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            -3.7,
+            0.218,
+            0.15
+          ],
+          "size": [
+            0.026,
+            0.032,
+            0.23
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            -3.1300000000000003,
+            0.218,
+            0.15
+          ],
+          "size": [
+            0.026,
+            0.032,
+            0.23
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            -2.5600000000000005,
+            0.218,
+            0.15
+          ],
+          "size": [
+            0.026,
+            0.032,
+            0.23
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            -1.9900000000000002,
+            0.218,
+            0.15
+          ],
+          "size": [
+            0.026,
+            0.032,
+            0.23
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            -1.4200000000000004,
+            0.218,
+            0.15
+          ],
+          "size": [
+            0.026,
+            0.032,
+            0.23
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            -0.8500000000000005,
+            0.218,
+            0.15
+          ],
+          "size": [
+            0.026,
+            0.032,
+            0.23
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            -0.28000000000000025,
+            0.218,
+            0.15
+          ],
+          "size": [
+            0.026,
+            0.032,
+            0.23
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.28999999999999915,
+            0.218,
+            0.15
+          ],
+          "size": [
+            0.026,
+            0.032,
+            0.23
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.8599999999999994,
+            0.218,
+            0.15
+          ],
+          "size": [
+            0.026,
+            0.032,
+            0.23
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            1.4299999999999997,
+            0.218,
+            0.15
+          ],
+          "size": [
+            0.026,
+            0.032,
+            0.23
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            1.9999999999999991,
+            0.218,
+            0.15
+          ],
+          "size": [
+            0.026,
+            0.032,
+            0.23
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            2.5699999999999994,
+            0.218,
+            0.15
+          ],
+          "size": [
+            0.026,
+            0.032,
+            0.23
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            3.139999999999999,
+            0.218,
+            0.15
+          ],
+          "size": [
+            0.026,
+            0.032,
+            0.23
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            3.709999999999999,
+            0.218,
+            0.15
+          ],
+          "size": [
+            0.026,
+            0.032,
+            0.23
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            4.279999999999999,
+            0.218,
+            0.15
+          ],
+          "size": [
+            0.026,
+            0.032,
+            0.23
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            4.85,
+            0.218,
+            0.15
+          ],
+          "size": [
+            0.026,
+            0.032,
+            0.23
+          ],
+          "color": "#243344",
+          "material": "metal"
+        },
+        {
+          "type": "box",
+          "pos": [
+            5.419999999999998,
+            0.218,
+            0.15
+          ],
+          "size": [
+            0.026,
+            0.032,
+            0.23
+          ],
+          "color": "#243344",
+          "material": "metal"
+        }
+      ],
+      "rot": [
+        0,
+        -8,
+        0
+      ]
+    }
+  ],
+  "components": [
+    {
+      "id": "balance",
+      "label": "전류 천칭",
+      "home": [
+        -32,
+        0.68,
+        21.6
+      ],
+      "parts": [
+        {
+          "type": "box",
+          "pos": [
+            1.48,
+            -0.45,
+            0
+          ],
+          "size": [
+            25.5,
+            0.2,
+            2.85
+          ],
+          "color": "#23588b",
+          "material": "plastic",
+          "radius": 0.07
+        },
+        {
+          "type": "box",
+          "pos": [
+            1.4,
+            -0.56,
+            0
+          ],
+          "size": [
+            25.1,
+            0.035,
+            2.77
+          ],
+          "color": "#173d60",
+          "material": "plastic"
+        },
+        {
+          "type": "cylinder",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "radius": 0.35,
+          "height": 5.92,
+          "color": "#becbd6",
+          "material": "metal",
+          "rot": [
+            90,
+            0,
+            0
+          ]
+        },
+        {
+          "type": "cylinder",
+          "pos": [
+            0,
+            0,
+            2.32
+          ],
+          "radius": 0.48,
+          "height": 0.31,
+          "color": "#56667a",
+          "material": "metal",
+          "rot": [
+            90,
+            0,
+            0
+          ]
+        },
+        {
+          "type": "cylinder",
+          "pos": [
+            0,
+            0,
+            -2.32
+          ],
+          "radius": 0.48,
+          "height": 0.31,
+          "color": "#56667a",
+          "material": "metal",
+          "rot": [
+            90,
+            0,
+            0
+          ]
+        },
+        {
+          "type": "box",
+          "pos": [
+            12.95,
+            -0.25,
+            1.15
+          ],
+          "size": [
+            0.9,
+            0.34,
+            0.25
+          ],
+          "color": "#56667a",
+          "material": "metal",
+          "radius": 0.05
+        },
+        {
+          "type": "box",
+          "pos": [
+            13.47,
+            0,
+            1.3
+          ],
+          "size": [
+            1.52,
+            0.07,
+            0.11
+          ],
+          "color": "#e36c58",
+          "material": "paint"
+        },
+        {
+          "type": "tube",
+          "path": [
+            [
+              11.2,
+              -0.565,
+              -1.1
+            ],
+            [
+              -11.0,
+              -0.565,
+              -1.1
+            ],
+            [
+              -11.0,
+              -0.565,
+              1.1
+            ],
+            [
+              11.2,
+              -0.565,
+              1.1
+            ]
+          ],
+          "radius": 0.044,
+          "color": "#f0ad58",
+          "material": "copper"
+        },
+        {
+          "type": "tube",
+          "path": [
+            [
+              10.649999999999999,
+              -0.565,
+              -0.9100000000000001
+            ],
+            [
+              -10.83,
+              -0.565,
+              -0.9100000000000001
+            ],
+            [
+              -10.83,
+              -0.565,
+              0.9100000000000001
+            ],
+            [
+              10.649999999999999,
+              -0.565,
+              0.9100000000000001
+            ]
+          ],
+          "radius": 0.044,
+          "color": "#f0ad58",
+          "material": "copper"
+        },
+        {
+          "type": "tube",
+          "path": [
+            [
+              10.1,
+              -0.565,
+              -0.7200000000000001
+            ],
+            [
+              -10.66,
+              -0.565,
+              -0.7200000000000001
+            ],
+            [
+              -10.66,
+              -0.565,
+              0.7200000000000001
+            ],
+            [
+              10.1,
+              -0.565,
+              0.7200000000000001
+            ]
+          ],
+          "radius": 0.044,
+          "color": "#f0ad58",
+          "material": "copper"
+        },
+        {
+          "type": "tube",
+          "path": [
+            [
+              11.2,
+              -0.342,
+              -1.1
+            ],
+            [
+              -11.0,
+              -0.342,
+              -1.1
+            ],
+            [
+              -11.0,
+              -0.342,
+              1.1
+            ],
+            [
+              11.2,
+              -0.342,
+              1.1
+            ]
+          ],
+          "radius": 0.044,
+          "color": "#f0ad58",
+          "material": "copper"
+        },
+        {
+          "type": "tube",
+          "path": [
+            [
+              10.649999999999999,
+              -0.342,
+              -0.9100000000000001
+            ],
+            [
+              -10.83,
+              -0.342,
+              -0.9100000000000001
+            ],
+            [
+              -10.83,
+              -0.342,
+              0.9100000000000001
+            ],
+            [
+              10.649999999999999,
+              -0.342,
+              0.9100000000000001
+            ]
+          ],
+          "radius": 0.044,
+          "color": "#f0ad58",
+          "material": "copper"
+        },
+        {
+          "type": "tube",
+          "path": [
+            [
+              10.1,
+              -0.342,
+              -0.7200000000000001
+            ],
+            [
+              -10.66,
+              -0.342,
+              -0.7200000000000001
+            ],
+            [
+              -10.66,
+              -0.342,
+              0.7200000000000001
+            ],
+            [
+              10.1,
+              -0.342,
+              0.7200000000000001
+            ]
+          ],
+          "radius": 0.044,
+          "color": "#f0ad58",
+          "material": "copper"
+        },
+        {
+          "type": "cylinder",
+          "pos": [
+            -8,
+            -0.34,
+            0
+          ],
+          "radius": 0.12,
+          "height": 0.06,
+          "color": "#dbe2df",
+          "material": "metal"
+        },
+        {
+          "type": "cylinder",
+          "pos": [
+            -5.7,
+            -0.34,
+            0
+          ],
+          "radius": 0.12,
+          "height": 0.06,
+          "color": "#dbe2df",
+          "material": "metal"
+        },
+        {
+          "type": "cylinder",
+          "pos": [
+            -3.4,
+            -0.34,
+            0
+          ],
+          "radius": 0.12,
+          "height": 0.06,
+          "color": "#dbe2df",
+          "material": "metal"
+        },
+        {
+          "type": "cylinder",
+          "pos": [
+            3.4,
+            -0.34,
+            0
+          ],
+          "radius": 0.12,
+          "height": 0.06,
+          "color": "#dbe2df",
+          "material": "metal"
+        },
+        {
+          "type": "cylinder",
+          "pos": [
+            5.7,
+            -0.34,
+            0
+          ],
+          "radius": 0.12,
+          "height": 0.06,
+          "color": "#dbe2df",
+          "material": "metal"
+        },
+        {
+          "type": "cylinder",
+          "pos": [
+            8,
+            -0.34,
+            0
+          ],
+          "radius": 0.12,
+          "height": 0.06,
+          "color": "#dbe2df",
+          "material": "metal"
+        },
+        {
+          "type": "cylinder",
+          "pos": [
+            10,
+            -0.34,
+            0
+          ],
+          "radius": 0.12,
+          "height": 0.06,
+          "color": "#dbe2df",
+          "material": "metal"
+        },
+        {
+          "type": "group",
+          "id": "trim.screw",
+          "pos": [
+            14.05,
+            -0.22,
+            0
+          ],
+          "parts": [
+            {
+              "type": "cylinder",
+              "pos": [
+                0.78,
+                0,
+                0
+              ],
+              "radius": 0.143,
+              "height": 2.02,
+              "color": "#becbd6",
+              "material": "metal",
+              "rot": [
+                0,
+                0,
+                90
+              ]
+            },
+            {
+              "type": "knob",
+              "pos": [
+                1.76,
+                0,
+                0
+              ],
+              "id": "trim.knob",
+              "radius": 0.51,
+              "height": 0.4,
+              "label": "천칭 조정나사",
+              "rot": [
+                0,
+                90,
+                0
+              ]
+            }
+          ],
+          "motion": [
+            {
+              "target": "posX",
+              "value": "screwShift"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

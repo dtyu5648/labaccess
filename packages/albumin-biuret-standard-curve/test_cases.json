@@ -1,0 +1,281 @@
+{
+  "cases": [
+    {
+      "name": "전원을 켰지만 예열 시간 미달",
+      "state": {
+        "power": true,
+        "wavelength": 550,
+        "filter550": true,
+        "lidClosed": true,
+        "zeroDial": 4,
+        "spanDial": 1,
+        "absMode": true
+      },
+      "wires": "middleLoaded",
+      "t": 0,
+      "expect": {
+        "elapsed": 0,
+        "absorbance": null,
+        "transmittance": null,
+        "tubeNo": null
+      },
+      "tol": 1e-10,
+      "source": "매뉴얼 3쪽 최소 15분 예열"
+    },
+    {
+      "name": "예열 후 빈 시료실: 0% 조정 전",
+      "state": {
+        "power": true,
+        "wavelength": 550,
+        "filter550": true,
+        "lidClosed": true,
+        "zeroDial": 0,
+        "spanDial": 0.88
+      },
+      "wires": "ready",
+      "t": 15,
+      "expect": {
+        "transmittance": 3.5,
+        "absorbance": null,
+        "tubeNo": null
+      },
+      "tol": 1e-10,
+      "source": "손계산: 4 × 0.88 = 3.52%를 화면 소수 첫째 자리로 읽음"
+    },
+    {
+      "name": "빈 시료실: 0% 조정 후",
+      "state": {
+        "power": true,
+        "wavelength": 550,
+        "filter550": true,
+        "lidClosed": true,
+        "zeroDial": 4,
+        "spanDial": 1
+      },
+      "wires": "ready",
+      "t": 15,
+      "expect": {
+        "transmittance": 0,
+        "absorbance": null,
+        "tubeNo": null
+      },
+      "tol": 1e-10,
+      "source": "손계산: 빈 시료실에서 4% 오프셋을 제거"
+    },
+    {
+      "name": "빈 시료실을 흡광도 모드로 둔 경우",
+      "state": {
+        "power": true,
+        "wavelength": 550,
+        "filter550": true,
+        "lidClosed": true,
+        "zeroDial": 4,
+        "spanDial": 1,
+        "absMode": true
+      },
+      "wires": "ready",
+      "t": 15,
+      "expect": {
+        "transmittance": 0,
+        "absorbance": null,
+        "tubeNo": null
+      },
+      "tol": 1e-10,
+      "source": "빈 시료실은 0% T이므로 유한한 흡광도가 없음"
+    },
+    {
+      "name": "1번 블랭크: 100% 조정 전",
+      "state": {
+        "power": true,
+        "wavelength": 550,
+        "filter550": true,
+        "lidClosed": true,
+        "zeroDial": 4,
+        "spanDial": 0.88
+      },
+      "wires": "blankLoaded",
+      "t": 15,
+      "expect": {
+        "transmittance": 88,
+        "absorbance": null
+      },
+      "tol": 1e-10,
+      "source": "손계산: 100 × 0.88 = 88%"
+    },
+    {
+      "name": "1번 블랭크: 100% 조정 후",
+      "state": {
+        "power": true,
+        "wavelength": 550,
+        "filter550": true,
+        "lidClosed": true,
+        "zeroDial": 4,
+        "spanDial": 1
+      },
+      "wires": "blankLoaded",
+      "t": 15,
+      "expect": {
+        "transmittance": 100,
+        "absorbance": null
+      },
+      "tol": 1e-10,
+      "source": "손계산: 100 × 1 = 100%"
+    },
+    {
+      "name": "4번 표준 흡광도 읽기",
+      "state": {
+        "power": true,
+        "wavelength": 550,
+        "filter550": true,
+        "lidClosed": true,
+        "zeroDial": 4,
+        "spanDial": 1,
+        "absMode": true
+      },
+      "wires": "middleLoaded",
+      "t": 15,
+      "expect": {
+        "absorbance": 0.4,
+        "knownC": 0.5,
+        "tubeNo": 4,
+        "transmittance": 39.8
+      },
+      "tol": 1e-10,
+      "source": "손계산: 0.80 × 0.500 = 0.400 A, 100 × 10^(−0.400) ≈ 39.8%"
+    },
+    {
+      "name": "표준 농도 최댓값",
+      "state": {
+        "power": true,
+        "wavelength": 550,
+        "filter550": true,
+        "lidClosed": true,
+        "zeroDial": 4,
+        "spanDial": 1,
+        "absMode": true
+      },
+      "wires": "highLoaded",
+      "t": 15,
+      "expect": {
+        "absorbance": 0.8,
+        "knownC": 1,
+        "tubeNo": 6
+      },
+      "tol": 1e-10,
+      "source": "손계산: 0.80 × 1.000 = 0.800 A"
+    },
+    {
+      "name": "미지 시료 흡광도 읽기",
+      "state": {
+        "power": true,
+        "wavelength": 550,
+        "filter550": true,
+        "lidClosed": true,
+        "zeroDial": 4,
+        "spanDial": 1,
+        "absMode": true
+      },
+      "wires": "unknownLoaded",
+      "t": 15,
+      "expect": {
+        "absorbance": 0.496,
+        "knownC": null,
+        "tubeNo": 7
+      },
+      "tol": 1e-10,
+      "source": "검량 기울기와 가상 미지 농도의 곱을 별도로 계산"
+    },
+    {
+      "name": "덮개를 연 7번 시료",
+      "state": {
+        "power": true,
+        "wavelength": 550,
+        "filter550": true,
+        "lidClosed": false,
+        "zeroDial": 4,
+        "spanDial": 1,
+        "absMode": true
+      },
+      "wires": "unknownLoaded",
+      "t": 15,
+      "expect": {
+        "absorbance": null,
+        "transmittance": null,
+        "tubeNo": null
+      },
+      "tol": 1e-10,
+      "source": "매뉴얼 4쪽 단계 9: 덮개를 닫고 판독"
+    },
+    {
+      "name": "550 nm용 필터가 아닌 위치",
+      "state": {
+        "power": true,
+        "wavelength": 550,
+        "filter550": false,
+        "lidClosed": true,
+        "zeroDial": 4,
+        "spanDial": 1,
+        "absMode": true
+      },
+      "wires": "middleLoaded",
+      "t": 15,
+      "expect": {
+        "absorbance": null,
+        "transmittance": null,
+        "tubeNo": null
+      },
+      "tol": 1e-10,
+      "source": "다른 필터에서의 흡광도 스펙트럼 정보가 없어 판독값을 주지 않음"
+    },
+    {
+      "name": "0% T 과조정의 극단 조건",
+      "state": {
+        "power": true,
+        "wavelength": 550,
+        "filter550": true,
+        "lidClosed": true,
+        "zeroDial": 10,
+        "spanDial": 1,
+        "absMode": true
+      },
+      "wires": "highLoaded",
+      "t": 15,
+      "expect": {
+        "absorbance": 1.007,
+        "transmittance": 9.8
+      },
+      "tol": 1e-10,
+      "source": "독립 Python 십진 계산: T = (100 × 10^(−0.8) + 4 − 10)%, A = log₁₀(100/T)"
+    },
+    {
+      "name": "What-if 기준 조건: 4번 표준과 보정 완료",
+      "state": {},
+      "explore": {
+        "id": "zeroBias",
+        "values": {}
+      },
+      "expect": {
+        "absorbance": 0.4,
+        "transmittance": 39.81071705534973
+      },
+      "tol": 1e-10,
+      "source": "독립 Python 십진 계산: 10의 거듭제곱으로 T를 구하고 100/T에 상용로그를 취함"
+    },
+    {
+      "name": "What-if: 0% T 보정을 건너뜀",
+      "state": {},
+      "explore": {
+        "id": "zeroBias",
+        "values": {
+          "zeroDial": 0
+        }
+      },
+      "expect": {
+        "absorbance": 0.35841963861289694,
+        "transmittance": 43.81071705534973
+      },
+      "tol": 1e-10,
+      "source": "독립 Python 십진 계산: 10의 거듭제곱으로 T를 구하고 100/T에 상용로그를 취함"
+    }
+  ]
+}

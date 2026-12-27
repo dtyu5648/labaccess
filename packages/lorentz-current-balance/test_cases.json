@@ -1,0 +1,217 @@
+{
+  "cases": [
+    {
+      "name": "수평 영점에서 두 회로의 전류가 0 A",
+      "state": {
+        "power": true,
+        "output": true,
+        "trim": 0,
+        "setCoil": 0,
+        "setBeam": 0
+      },
+      "wires": "ready",
+      "t": 0,
+      "expect": {
+        "coilAmp": 0,
+        "beamAmp": 0,
+        "rulerPosition": 25.0,
+        "light": 50.0
+      },
+      "tol": 1e-08,
+      "source": "식 (3)에서 자기 토크 0, 수평 눈금 25 mm 및 광량 기준 50 가정"
+    },
+    {
+      "name": "기준 전류에서 천칭 눈금",
+      "state": {
+        "power": true,
+        "output": true,
+        "trim": 0,
+        "setCoil": 0.5,
+        "setBeam": 1
+      },
+      "wires": "ready",
+      "t": 0,
+      "expect": {
+        "coilAmp": 0.5,
+        "beamAmp": 1,
+        "rulerPosition": 26.333271736017046,
+        "light": 51.13167940616681
+      },
+      "tol": 1e-08,
+      "source": "두 코일 축상 장을 각각 계산해 합산하고 토크 평형을 독립 이분법으로 계산"
+    },
+    {
+      "name": "천칭만 반전하면 수평 양쪽에서 부호가 바뀜",
+      "state": {
+        "power": true,
+        "output": true,
+        "trim": 0,
+        "setCoil": 0.5,
+        "setBeam": 1
+      },
+      "wires": "reverse",
+      "t": 0,
+      "expect": {
+        "coilAmp": 0.5,
+        "beamAmp": -1,
+        "rulerPosition": 23.666728263982954,
+        "light": 48.86832059383319
+      },
+      "tol": 1e-08,
+      "source": "그림 4 및 식 (3), 축상 장 합과 부호를 바꾼 토크 평형을 독립 계산"
+    },
+    {
+      "name": "수평에서 두 전류 최대",
+      "state": {
+        "power": true,
+        "output": true,
+        "trim": 0,
+        "setCoil": 2.5,
+        "setBeam": 2
+      },
+      "wires": "ready",
+      "t": 0,
+      "expect": {
+        "coilAmp": 2.5,
+        "beamAmp": 2,
+        "rulerPosition": 38.33271736017044,
+        "light": 61.28058106079235
+      },
+      "tol": 1e-08,
+      "source": "실험 노트 최대값, 축상 장을 합산하고 식 (3)·(5)의 근을 독립 계산"
+    },
+    {
+      "name": "영점이 기울어진 채 기준을 읽으면 눈금과 광량이 이동",
+      "state": {
+        "power": true,
+        "output": false,
+        "trim": 2,
+        "setCoil": 0.5,
+        "setBeam": 1
+      },
+      "wires": "ready",
+      "t": 0,
+      "expect": {
+        "coilAmp": 0,
+        "beamAmp": 0,
+        "rulerPosition": 29.714303881385945,
+        "light": 54.0
+      },
+      "tol": 1e-08,
+      "source": "L=135 mm에서 2° 기울어진 직선과 눈금자의 교차점, 광량 센서 가정"
+    },
+    {
+      "name": "극단 조건에서 위쪽 가동 한계",
+      "state": {
+        "power": true,
+        "output": true,
+        "trim": 5,
+        "setCoil": 2.5,
+        "setBeam": 2
+      },
+      "wires": "ready",
+      "t": 0,
+      "expect": {
+        "coilAmp": 2.5,
+        "beamAmp": 2,
+        "rulerPosition": 47,
+        "light": 68.51145548910443
+      },
+      "tol": 1e-08,
+      "source": "기울어진 영점의 복원 토크를 이분법으로 풀고 47 mm 스토퍼 범위 적용"
+    },
+    {
+      "name": "코일이 꺼진 대조 조건",
+      "state": {
+        "power": true,
+        "output": true,
+        "trim": 0,
+        "setCoil": 0,
+        "setBeam": 1
+      },
+      "wires": "ready",
+      "t": 0,
+      "expect": {
+        "coilAmp": 0,
+        "beamAmp": 1,
+        "rulerPosition": 25.0,
+        "light": 50.0
+      },
+      "tol": 1e-08,
+      "source": "코일 외부장이 0이면 식 (3)의 토크는 0"
+    },
+    {
+      "name": "배선과 천칭 장착이 모두 없는 상태",
+      "state": {
+        "power": true,
+        "output": true,
+        "trim": 2,
+        "setCoil": 2.5,
+        "setBeam": 2
+      },
+      "wires": "setup",
+      "t": 0,
+      "expect": {
+        "coilAmp": 0,
+        "beamAmp": 0,
+        "rulerPosition": null,
+        "light": null
+      },
+      "tol": 1e-08,
+      "source": "열린 회로의 전류는 0, 천칭이 없으면 눈금·광량을 읽을 수 없음"
+    },
+    {
+      "name": "What-if 기준 조건의 눈금 변화와 코일 중심장",
+      "state": {},
+      "explore": {
+        "id": "equilibrium",
+        "values": {}
+      },
+      "expect": {
+        "deltaMm": 1.333271736017044,
+        "fieldMt": 1.9517004648100746,
+        "theorySlope": 2.6665434720340873
+      },
+      "tol": 1e-08,
+      "source": "축상 장을 두 코일에서 각각 계산하고 독립적인 이분법으로 토크 평형을 계산"
+    },
+    {
+      "name": "What-if 코일을 역방향으로 연결하고 권수와 반지름 변경",
+      "state": {},
+      "explore": {
+        "id": "equilibrium",
+        "values": {
+          "ihc": -1.5,
+          "ib": 1.25,
+          "radius": 0.05,
+          "turns": 330,
+          "gain": 4.75
+        }
+      },
+      "expect": {
+        "deltaMm": -5.38783955518353,
+        "fieldMt": -8.901845227174809,
+        "theorySlope": 2.873514429431215
+      },
+      "tol": 1e-08,
+      "source": "축상 장을 두 코일에서 각각 계산하고 독립적인 이분법으로 토크 평형을 계산"
+    },
+    {
+      "name": "What-if 전류 하나가 0 A",
+      "state": {},
+      "explore": {
+        "id": "equilibrium",
+        "values": {
+          "ib": 0
+        }
+      },
+      "expect": {
+        "deltaMm": 0.0,
+        "fieldMt": 1.9517004648100746,
+        "theorySlope": 2.6665434720340873
+      },
+      "tol": 1e-08,
+      "source": "축상 장을 두 코일에서 각각 계산하고 독립적인 이분법으로 토크 평형을 계산"
+    }
+  ]
+}

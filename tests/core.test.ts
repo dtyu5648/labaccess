@@ -52,3 +52,7 @@ test('규격 문서의 experiment.json 예제가 실제 검사를 통과한다',
   Object.assign(x, w); const p = load('cooling-spec-example'), r = parsePkg({ ...p.files, 'experiment.json': new TextEncoder().encode(JSON.stringify(x)), 'manual_check.json': new TextEncoder().encode(blocks.find(b => b.includes('"checked"'))!) }, 'imported');
   expect(r.issues.filter(i => i.level === 'error' && ['experiment.json', 'manual_check.json'].includes(i.file))).toEqual([]);
 });
+test('JavaScript 없이 읽는 소개에 사이트의 실험이 모두 있음', async () => {
+  const { readFileSync } = await import('node:fs'), { RECORDS } = await import('../src/records'), html = readFileSync('index.html', 'utf8');
+  for (const r of RECORDS.filter(q => q.onSite)) { expect(html, r.id).toContain(r.title); expect(load(r.id).manifest.id).toBe(r.id); }
+});

@@ -1,0 +1,766 @@
+{
+  "objectives": [
+    {
+      "id": "direction",
+      "text": "한 회로의 전류만 뒤집어 천칭 평형 변위의 방향을 비교합니다.",
+      "source": "실험 방법 그림 4"
+    },
+    {
+      "id": "proportion",
+      "text": "한 쪽 전류를 고정한 측정과 두 전류의 곱을 사용해 변위의 전류 의존성을 확인합니다.",
+      "source": "실험 노트 기록표"
+    },
+    {
+      "id": "compare",
+      "text": "토크 평형에서 유도한 이론 기울기와 측정 기울기를 비교합니다.",
+      "source": "배경 이론 2, 식 (4)~(7)"
+    },
+    {
+      "id": "control",
+      "text": "코일이 꺼져 있을 때 천칭 전류만 바꾸어 대조 조건의 눈금을 비교합니다.",
+      "source": "실험 개요의 천칭 자기장 질문"
+    }
+  ],
+  "background": "코일에 전류를 흘리면 중심 부근에 축 방향의 자기장이 생깁니다. 도선 고리의 자기 토크와 중력의 복원 토크가 평형을 이루는 각도를 눈금자로 읽습니다.",
+  "variables": [
+    {
+      "id": "power",
+      "label": "전원",
+      "type": "toggle",
+      "default": false,
+      "group": "이중 전원"
+    },
+    {
+      "id": "output",
+      "label": "출력",
+      "type": "toggle",
+      "default": false,
+      "group": "이중 전원"
+    },
+    {
+      "id": "setCoil",
+      "label": "P1 코일 전류 설정",
+      "unit": "A",
+      "type": "number",
+      "min": 0,
+      "max": 2.5,
+      "step": 0.05,
+      "default": 0,
+      "group": "이중 전원"
+    },
+    {
+      "id": "setBeam",
+      "label": "P2 천칭 전류 설정",
+      "unit": "A",
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "step": 0.05,
+      "default": 0,
+      "group": "이중 전원"
+    },
+    {
+      "id": "trim",
+      "label": "조정나사에 따른 영점 기울기",
+      "unit": "°",
+      "type": "number",
+      "min": -5,
+      "max": 5,
+      "step": 0.1,
+      "default": 2,
+      "group": "천칭"
+    },
+    {
+      "id": "measureTarget",
+      "label": "계측 항목",
+      "type": "choice",
+      "group": "계측",
+      "default": "mass",
+      "values": [
+        {
+          "value": "mass",
+          "label": "천칭 질량 M"
+        },
+        {
+          "value": "width",
+          "label": "도선 고리 폭 w"
+        },
+        {
+          "value": "arm",
+          "label": "축에서 도선 끝까지 d"
+        },
+        {
+          "value": "lever",
+          "label": "축에서 눈금자까지 L"
+        },
+        {
+          "value": "thickness",
+          "label": "기판 두께 D"
+        },
+        {
+          "value": "diameter",
+          "label": "축의 지름 2r"
+        },
+        {
+          "value": "radius",
+          "label": "코일 반지름 R"
+        },
+        {
+          "value": "turns",
+          "label": "코일당 권수 NHC"
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "coilAmp",
+      "label": "부호 있는 코일 전류",
+      "unit": "A"
+    },
+    {
+      "id": "beamAmp",
+      "label": "부호 있는 천칭 전류",
+      "unit": "A"
+    },
+    {
+      "id": "rulerPosition",
+      "label": "천칭 끝 눈금",
+      "unit": "mm"
+    },
+    {
+      "id": "light",
+      "label": "광량 센서",
+      "unit": "상대값"
+    },
+    {
+      "id": "ready",
+      "label": "천칭 장착",
+      "unit": ""
+    },
+    {
+      "id": "atStop",
+      "label": "스토퍼 접촉",
+      "unit": ""
+    },
+    {
+      "id": "levelled",
+      "label": "수평 조정",
+      "unit": ""
+    },
+    {
+      "id": "wiringOK",
+      "label": "두 회로 연결",
+      "unit": ""
+    }
+  ],
+  "procedure": [
+    {
+      "id": "p1",
+      "text": "천칭의 질량과 치수를 먼저 잽니다. 도선 폭 w, 축에서 도선 끝까지 d, 축에서 눈금자까지 L, 기판 두께 D, 축 지름 2r을 기록하세요. 표에는 반지름 r과 SI 단위를 사용합니다. 가상에서는 천칭을 질량계 접시에 놓고 계측기의 측정 항목을 바꿔 읽으세요.",
+      "source": "실험 방법 그림 3 뒤 권장 실험 방법, 실험 노트 기록표"
+    },
+    {
+      "id": "p2",
+      "text": "천칭을 거치대에 올립니다. 전원과 출력을 끈 상태에서 P1 +와 P1 COM을 각각 코일 A와 B에, P2 COM과 P2 −를 각각 천칭 A와 B에 연결합니다. 각 회로는 이 연결에서 양의 전류로 기록합니다. A/B를 바꾸면 음의 전류입니다.",
+      "source": "실험 방법 그림 1 및 그림 4"
+    },
+    {
+      "id": "p3",
+      "text": "두 전류가 0 A일 때 천칭 끝의 조정나사를 돌려 수평을 맞춥니다. 눈금 y₀와 광량 기준값을 적으세요. 가상에서는 눈금자의 수평 기준 표시를 참고하고, 실제 장치에서는 수평이 되었을 때의 값을 직접 읽으세요.",
+      "source": "실험 방법 세팅 2, 그림 2"
+    },
+    {
+      "id": "p4",
+      "text": "전원과 출력을 켜고 P1을 0.50 A로, P2를 1.00 A 정도로 설정해 읽습니다. 출력을 끈 뒤 P2 쪽 연결 방향만 뒤집고, 같은 크기에서 다시 읽습니다. 두 경우의 Δy 부호를 비교한 뒤 원래 배선으로 되돌리세요.",
+      "source": "실험 방법 그림 3 뒤 권장 실험 방법, 그림 4"
+    },
+    {
+      "id": "p5",
+      "text": "두 전류가 모두 0 A인 행을 남깁니다. 코일은 0 A인 채 천칭에만 전류를 흘려 대조 행을 얻으세요. 동일한 영점에서 눈금 차이가 읽기 오차를 넘는지 확인하세요.",
+      "source": "실험 개요의 천칭 자기장 질문 (대조 조건은 추가)"
+    },
+    {
+      "id": "p6",
+      "text": "실제 실험에서는 코일 전류 0.50, 1.00, 1.50, 2.00, 2.50 A에서 각각 천칭 전류를 0부터 2.00 A까지 0.25 A 간격으로 바꿉니다. 천칭이 멈춘 뒤 정면에서 눈금 y를 읽으세요.",
+      "source": "실험 방법 그림 3 뒤 권장 실험 방법, 실험 노트 기록표"
+    },
+    {
+      "id": "p7",
+      "text": "한 전류를 고정한 그래프 두 종류와 Δy 대 I·iHC 그래프를 비교하세요. 같은 영점과 치수에서 얻은 자유 평형 데이터로 기울기를 구합니다. 이론 기울기와 비교할 때는 수평에서 시작한 자료를 사용하세요. 실험이 끝나면 출력을 끄세요.",
+      "source": "실험 노트 기록표 아래 그래프 안내, 배경 이론 2, 식 (4)~(7)"
+    }
+  ],
+  "columns": [
+    {
+      "id": "ihc",
+      "label": "코일 전류 iHC",
+      "unit": "A",
+      "role": "condition",
+      "required": true,
+      "record": "coilAmp",
+      "altUnits": {
+        "mA": 0.001
+      },
+      "recover": {
+        "from": "record",
+        "text": "P1 화면의 전류 크기와 당시 배선 방향을 기록해 두었다면 부호를 붙여 복원하세요."
+      }
+    },
+    {
+      "id": "ib",
+      "label": "천칭 전류 I",
+      "unit": "A",
+      "role": "measured",
+      "required": true,
+      "record": "beamAmp",
+      "altUnits": {
+        "mA": 0.001
+      },
+      "recover": {
+        "from": "record",
+        "text": "P2 화면의 전류 크기와 당시 배선 방향을 기록해 두었다면 부호를 붙여 복원하세요."
+      }
+    },
+    {
+      "id": "y",
+      "label": "눈금 y",
+      "unit": "mm",
+      "role": "measured",
+      "required": true,
+      "record": "rulerPosition",
+      "altUnits": {
+        "cm": 10,
+        "m": 1000
+      },
+      "recover": {
+        "from": "video",
+        "text": "천칭이 멈춘 뒤 정면에서 찍은 사진 또는 영상에서 눈금을 다시 읽으세요."
+      }
+    },
+    {
+      "id": "y0",
+      "label": "기준 눈금 y₀",
+      "unit": "mm",
+      "role": "measured",
+      "required": true,
+      "altUnits": {
+        "cm": 10,
+        "m": 1000
+      },
+      "recover": {
+        "from": "record",
+        "text": "조정나사를 건드리기 전 두 전류가 모두 0 A였을 때 같은 눈금자로 읽은 값을 찾으세요."
+      }
+    },
+    {
+      "id": "s0",
+      "label": "광량 기준 (선택)",
+      "unit": "상대값",
+      "role": "measured",
+      "required": false
+    },
+    {
+      "id": "w",
+      "label": "도선 폭 w",
+      "unit": "m",
+      "role": "measured",
+      "required": false,
+      "physical": [
+        0,
+        null
+      ],
+      "altUnits": {
+        "mm": 0.001,
+        "cm": 0.01
+      }
+    },
+    {
+      "id": "d",
+      "label": "축–도선 끝 d",
+      "unit": "m",
+      "role": "measured",
+      "required": false,
+      "physical": [
+        0,
+        null
+      ],
+      "altUnits": {
+        "mm": 0.001,
+        "cm": 0.01
+      }
+    },
+    {
+      "id": "L",
+      "label": "축–눈금자 L",
+      "unit": "m",
+      "role": "measured",
+      "required": false,
+      "physical": [
+        0,
+        null
+      ],
+      "altUnits": {
+        "mm": 0.001,
+        "cm": 0.01
+      }
+    },
+    {
+      "id": "D",
+      "label": "기판 두께 D",
+      "unit": "m",
+      "role": "measured",
+      "required": false,
+      "physical": [
+        0,
+        null
+      ],
+      "altUnits": {
+        "mm": 0.001,
+        "cm": 0.01
+      }
+    },
+    {
+      "id": "r",
+      "label": "축 반지름 r",
+      "unit": "m",
+      "role": "measured",
+      "required": false,
+      "physical": [
+        0,
+        null
+      ],
+      "altUnits": {
+        "mm": 0.001,
+        "cm": 0.01
+      }
+    },
+    {
+      "id": "R",
+      "label": "코일 반지름 R",
+      "unit": "m",
+      "role": "measured",
+      "required": false,
+      "physical": [
+        0,
+        null
+      ],
+      "altUnits": {
+        "mm": 0.001,
+        "cm": 0.01
+      }
+    },
+    {
+      "id": "M",
+      "label": "천칭 질량 M",
+      "unit": "kg",
+      "role": "measured",
+      "required": false,
+      "physical": [
+        0,
+        null
+      ],
+      "altUnits": {
+        "g": 0.001
+      }
+    },
+    {
+      "id": "NHC",
+      "label": "코일당 권수 NHC",
+      "unit": "회",
+      "role": "measured",
+      "required": false,
+      "physical": [
+        0,
+        null
+      ]
+    }
+  ],
+  "derived": [
+    {
+      "id": "product",
+      "label": "전류의 곱 I·iHC",
+      "unit": "A²",
+      "expr": "ib*ihc"
+    },
+    {
+      "id": "dy",
+      "label": "수직 변위 Δy",
+      "unit": "mm",
+      "expr": "y-y0"
+    },
+    {
+      "id": "dyFit",
+      "label": "자유 평형 변위 Δy",
+      "unit": "mm",
+      "expr": "dy"
+    },
+    {
+      "id": "fitProduct",
+      "label": "자유 평형 전류 곱",
+      "unit": "A²",
+      "expr": "product+0*dyFit"
+    },
+    {
+      "id": "angleDiff",
+      "label": "tanθ−tanθ₀",
+      "unit": "",
+      "expr": "dy/(1000*L)"
+    },
+    {
+      "id": "geomFactor",
+      "label": "천칭 기하계수 G",
+      "unit": "m²/kg",
+      "expr": "6*w*d*L/(M*(r+D/2))"
+    },
+    {
+      "id": "sTheory",
+      "label": "수평 이론 기울기",
+      "unit": "mm/A²",
+      "expr": "1000*pow(4/5,1.5)*0.000001256637061435917*NHC*geomFactor/(R*9.81)"
+    },
+    {
+      "id": "beamAt1",
+      "label": "코일 0.50 A일 때 천칭 전류",
+      "unit": "A",
+      "expr": "ib/(1-min(1,round(abs(ihc-0.50)/0.12)))+0*dyFit"
+    },
+    {
+      "id": "beamAt2",
+      "label": "코일 1.00 A일 때 천칭 전류",
+      "unit": "A",
+      "expr": "ib/(1-min(1,round(abs(ihc-1.00)/0.12)))+0*dyFit"
+    },
+    {
+      "id": "beamAt3",
+      "label": "코일 1.50 A일 때 천칭 전류",
+      "unit": "A",
+      "expr": "ib/(1-min(1,round(abs(ihc-1.50)/0.12)))+0*dyFit"
+    },
+    {
+      "id": "beamAt4",
+      "label": "코일 2.00 A일 때 천칭 전류",
+      "unit": "A",
+      "expr": "ib/(1-min(1,round(abs(ihc-2.00)/0.12)))+0*dyFit"
+    },
+    {
+      "id": "beamAt5",
+      "label": "코일 2.50 A일 때 천칭 전류",
+      "unit": "A",
+      "expr": "ib/(1-min(1,round(abs(ihc-2.50)/0.12)))+0*dyFit"
+    },
+    {
+      "id": "coilAtFixed",
+      "label": "I≈1 A의 코일 조건",
+      "unit": "A",
+      "expr": "0.50*round(ihc/0.50)/(1-min(1,round(abs(ib-1.00)/0.12)))+0*dyFit"
+    },
+    {
+      "id": "beamAtFixed",
+      "label": "iHC≈0.5 A의 천칭 조건",
+      "unit": "A",
+      "expr": "0.25*round(ib/0.25)/(1-min(1,round(abs(ihc-0.50)/0.12)))+0*dyFit"
+    },
+    {
+      "id": "zeroControl",
+      "label": "코일 무통전에서 천칭 전류 크기",
+      "unit": "A",
+      "expr": "abs(ib)/(1-min(1,round(abs(ihc)/0.12)))+0*dyFit"
+    },
+    {
+      "id": "wrongDirection",
+      "label": "예상과 반대 방향인 변위",
+      "unit": "mm",
+      "expr": "min(0,product*dy)/(0.000001+abs(product))"
+    },
+    {
+      "id": "zeroShift",
+      "label": "전류 곱이 0일 때의 변위",
+      "unit": "mm",
+      "expr": "dy*(1-min(1,round(abs(product)/0.01)))"
+    },
+    {
+      "id": "countFraction",
+      "label": "권수 입력의 정수 차이",
+      "unit": "",
+      "expr": "abs(NHC-round(NHC))"
+    }
+  ],
+  "plot": {
+    "x": "product",
+    "y": "dyFit"
+  },
+  "analysis": {
+    "x": "fitProduct",
+    "y": "dyFit",
+    "parameters": [
+      {
+        "id": "slope",
+        "label": "측정 기울기",
+        "unit": "mm/A²",
+        "init": 2.666543472034089,
+        "min": 0.03,
+        "max": 100,
+        "priorRel": 0.5
+      }
+    ],
+    "targets": [
+      {
+        "id": "slope",
+        "label": "수직 변위 대 전류 곱의 기울기",
+        "unit": "mm/A²",
+        "relSE": 0.1,
+        "goal": "compare"
+      }
+    ],
+    "relNoise": 0.02,
+    "absNoise": 0.8,
+    "candidates": {
+      "min": 0.125,
+      "max": 5,
+      "count": 40,
+      "round": 0.125,
+      "scale": "linear"
+    }
+  },
+  "analyses": [
+    {
+      "id": "grid",
+      "label": "실험 노트의 45개 조건 채우기",
+      "goal": "proportion",
+      "needs": [
+        "product",
+        "dyFit"
+      ],
+      "rows": 45
+    },
+    {
+      "id": "coilTrend",
+      "label": "천칭 전류를 고정하고 Δy–iHC 그래프 그리기",
+      "goal": "proportion",
+      "needs": [
+        "coilAtFixed",
+        "dyFit"
+      ],
+      "rows": 3,
+      "conditions": {
+        "column": "coilAtFixed",
+        "count": 3
+      }
+    },
+    {
+      "id": "beamTrend",
+      "label": "코일 전류를 고정하고 Δy–I 그래프 그리기",
+      "goal": "proportion",
+      "needs": [
+        "beamAtFixed",
+        "dyFit"
+      ],
+      "rows": 3,
+      "conditions": {
+        "column": "beamAtFixed",
+        "count": 3
+      }
+    },
+    {
+      "id": "productSlope",
+      "label": "자유 평형 자료의 Δy–I·iHC 기울기 구하기",
+      "goal": "compare",
+      "needs": [
+        "fitProduct",
+        "dyFit"
+      ],
+      "rows": 4,
+      "conditions": {
+        "column": "fitProduct",
+        "count": 4
+      }
+    },
+    {
+      "id": "signTest",
+      "label": "한 회로를 뒤집어 평형 변위의 부호 비교하기",
+      "goal": "direction",
+      "needs": [
+        "fitProduct",
+        "dyFit"
+      ],
+      "rows": 2
+    },
+    {
+      "id": "controlTest",
+      "label": "코일 0 A에서 천칭 무통전·통전 비교하기",
+      "goal": "control",
+      "needs": [
+        "zeroControl",
+        "dyFit"
+      ],
+      "rows": 2
+    },
+    {
+      "id": "theory",
+      "label": "기하 치수로 이론 기울기를 구하고 측정 기울기와 비교하기",
+      "goal": "compare",
+      "needs": [
+        "sTheory",
+        "dyFit",
+        "fitProduct"
+      ],
+      "rows": 1
+    }
+  ],
+  "whatIf": [
+    {
+      "id": "equilibrium",
+      "label": "코일과 천칭의 평형",
+      "question": "코일의 권수나 반지름을 바꾸면 같은 전류에서도 천칭이 얼마나 더 움직일까요?",
+      "inputs": [
+        {
+          "id": "ihc",
+          "label": "코일 전류 iHC",
+          "unit": "A",
+          "min": -2.5,
+          "max": 2.5,
+          "step": 0.05,
+          "manual": 0.5,
+          "valid": [
+            -2.5,
+            2.5
+          ],
+          "note": "부호는 기준 배선으로 정합니다."
+        },
+        {
+          "id": "ib",
+          "label": "천칭 전류 I",
+          "unit": "A",
+          "min": -2,
+          "max": 2,
+          "step": 0.05,
+          "manual": 1,
+          "valid": [
+            -2,
+            2
+          ],
+          "note": "부호는 기준 배선으로 정합니다."
+        },
+        {
+          "id": "radius",
+          "label": "코일 반지름",
+          "unit": "m",
+          "min": 0.03,
+          "max": 0.12,
+          "step": 0.0005,
+          "manual": 0.0645,
+          "valid": [
+            0.04,
+            0.1
+          ],
+          "note": "두 코일의 중심 간격도 이 반지름으로 함께 바꿉니다."
+        },
+        {
+          "id": "turns",
+          "label": "코일당 권수",
+          "unit": "회",
+          "min": 80,
+          "max": 500,
+          "step": 10,
+          "manual": 280,
+          "valid": [
+            100,
+            450
+          ],
+          "note": "두 코일의 권수가 같다고 둡니다."
+        },
+        {
+          "id": "gain",
+          "label": "천칭 기하계수 G",
+          "unit": "m²/kg",
+          "min": 1,
+          "max": 15,
+          "step": 0.01,
+          "manual": 6.70153846153846,
+          "valid": [
+            2,
+            10
+          ],
+          "note": "G = 6·w·d·L/[M·(r+D/2)]. 기준값은 가상 장비의 가정 치수와 질량으로 계산했습니다."
+        }
+      ],
+      "results": [
+        {
+          "id": "deltaMm",
+          "label": "수평 기준 변위",
+          "unit": "mm"
+        },
+        {
+          "id": "fieldMt",
+          "label": "코일 중심의 축 방향 자기장",
+          "unit": "mT"
+        },
+        {
+          "id": "theorySlope",
+          "label": "이론 기울기",
+          "unit": "mm/A²"
+        }
+      ],
+      "curve": {
+        "x": "천칭 전류 I",
+        "y": "수평 기준 변위 Δy",
+        "xUnit": "A",
+        "yUnit": "mm"
+      },
+      "assumptions": [
+        "처음에 천칭이 수평이고 코일 두 개는 같은 전류를 받습니다.",
+        "유효 도선 끝은 코일 중심에 가깝습니다. 나머지 구간이 만드는 토크 차이는 생략합니다."
+      ],
+      "limits": [
+        "권수·치수의 유효 범위는 교육용입니다. 도선 끝이 중심에서 멀 때의 비균일장과 발열은 계산하지 않습니다.",
+        "정지 구조물에 닿기 전의 자유 평형 해입니다. 실측 비교에는 수평에서 시작해 자유 평형을 이룬 행만 사용하세요."
+      ],
+      "match": {
+        "inputs": {
+          "ihc": "ihc",
+          "ib": "ib",
+          "radius": "R",
+          "turns": "NHC",
+          "gain": "geomFactor"
+        },
+        "results": {
+          "deltaMm": "dyFit"
+        }
+      }
+    }
+  ],
+  "model": {
+    "formulas": [
+      {
+        "text": "B₀ = (4/5)^(3/2) μ₀ NHC iHC / R",
+        "note": "축 방향 부호를 포함합니다. 코일 중심 간격은 R입니다."
+      },
+      {
+        "text": "τ자기 = 6·I·w·d·B₀·cosθ, τ복원 = M·g·(r+D/2)·sinθ",
+        "note": "수평 영점이며 두 식은 부호 있는 구동 토크와 그에 대응하는 복원 항입니다."
+      },
+      {
+        "text": "Δy = L·(tanθ−tanθ₀)",
+        "note": "수평 영점이면 Δy = L·tanθ입니다. 기울기는 mm/A²로 비교합니다."
+      },
+      {
+        "text": "S = 1000·(4/5)^(3/2)·μ₀·NHC·G/(R·g), G = 6·w·d·L/[M·(r+D/2)]",
+        "note": "첨부본 식 (6)과 (7)로 유도한 수평 기준 이론 기울기입니다."
+      }
+    ],
+    "assumptions": [
+      "가상 천칭의 w=22 mm, d=110 mm, L=135 mm, M=65 g, D=2.0 mm, r=3.5 mm이고 g=9.81 m/s²입니다.",
+      "눈금은 수평에서 25 mm이고 자유 이동 한계는 그 위아래 각 22 mm입니다. 광량 센서 값은 각도 1°당 2 상대값, 수평에서 50으로 놓았습니다.",
+      "조정나사는 유효 질량중심의 방향을 바꾼다고 근사합니다. 가상 전원은 P1·P2 전류를 직접 조절합니다."
+    ],
+    "limits": [
+      "정적 평형을 즉시 표시합니다. 축의 마찰과 흔들림, 고리 자체 자기장과 주변 장비의 상호작용, 열과 스파크는 계산하지 않습니다.",
+      "코일 중심값을 유효 도선 끝에 적용합니다. 실제 도선 위치나 턴별 면적 차이는 기울기에 영향을 줄 수 있습니다."
+    ],
+    "unverified": [
+      "실제 수업 장비의 치수·눈금 범위 및 광량 센서 보정",
+      "LabAccess 사이트에서의 장면 표시와 상호작용"
+    ]
+  }
+}

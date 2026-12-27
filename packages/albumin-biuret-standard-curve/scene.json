@@ -1,0 +1,2302 @@
+{
+  "bench": {
+    "size": [
+      82,
+      55
+    ],
+    "color": "#b6ada0"
+  },
+  "views": [
+    {
+      "id": "all",
+      "label": "실험대 전체",
+      "position": [
+        -2,
+        48,
+        76
+      ],
+      "target": [
+        -3,
+        5,
+        0
+      ]
+    },
+    {
+      "id": "prep",
+      "label": "시험관과 큐벳",
+      "position": [
+        -35,
+        30,
+        31
+      ],
+      "target": [
+        -20,
+        3,
+        0
+      ]
+    },
+    {
+      "id": "front",
+      "label": "설정과 계기 화면",
+      "position": [
+        9,
+        19,
+        36
+      ],
+      "target": [
+        9,
+        7,
+        6
+      ]
+    },
+    {
+      "id": "load",
+      "label": "큐벳 받침과 시료실",
+      "position": [
+        -7,
+        41,
+        50
+      ],
+      "target": [
+        -6,
+        6,
+        4
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "type": "group",
+      "pos": [
+        10,
+        0,
+        -5
+      ],
+      "id": "spectrometer",
+      "parts": [
+        {
+          "type": "box",
+          "pos": [
+            0,
+            0.62,
+            0
+          ],
+          "size": [
+            30.5,
+            1.24,
+            22.8
+          ],
+          "color": "#283943",
+          "material": "plastic",
+          "radius": 0.44
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            6.58,
+            0
+          ],
+          "size": [
+            30,
+            11.2,
+            22.1
+          ],
+          "color": "#e5e9e1",
+          "material": "plastic",
+          "radius": 0.65
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            6.65,
+            11.12
+          ],
+          "size": [
+            29.7,
+            10,
+            0.22
+          ],
+          "color": "#2e4856",
+          "material": "plastic",
+          "radius": 0.35
+        },
+        {
+          "type": "box",
+          "pos": [
+            -8.0,
+            8.72,
+            11.25
+          ],
+          "size": [
+            11.75,
+            4.85,
+            0.2
+          ],
+          "color": "#172e3b",
+          "material": "plastic",
+          "radius": 0.29
+        },
+        {
+          "type": "display",
+          "pos": [
+            -8.0,
+            8.72,
+            11.44
+          ],
+          "id": "spec.display",
+          "size": [
+            11.15,
+            4.38
+          ],
+          "source": "meter",
+          "label": "분광광도계 표시창"
+        },
+        {
+          "type": "text",
+          "pos": [
+            -8.0,
+            5.63,
+            11.28
+          ],
+          "text": "분광광도계",
+          "textSize": 0.69,
+          "color": "#eaf5f6"
+        },
+        {
+          "type": "box",
+          "pos": [
+            8.7,
+            12.33,
+            0.0
+          ],
+          "size": [
+            8.2,
+            0.35,
+            8.2
+          ],
+          "color": "#2b414d",
+          "material": "plastic",
+          "radius": 0.35
+        },
+        {
+          "type": "box",
+          "pos": [
+            8.7,
+            12.62,
+            0.0
+          ],
+          "size": [
+            3.27,
+            0.25,
+            3.27
+          ],
+          "color": "#536a73",
+          "material": "plastic",
+          "radius": 0.18
+        },
+        {
+          "type": "slot",
+          "pos": [
+            8.7,
+            12.82,
+            0.0
+          ],
+          "id": "sample",
+          "size": [
+            2.8,
+            2.8
+          ],
+          "accepts": [
+            "Q1",
+            "Q2",
+            "Q3",
+            "Q4",
+            "Q5",
+            "Q6",
+            "Q7"
+          ],
+          "label": "분광광도계 시료 홀더"
+        },
+        {
+          "type": "group",
+          "pos": [
+            8.7,
+            12.5,
+            0
+          ],
+          "id": "spec.hood",
+          "motion": [
+            {
+              "target": "posZ",
+              "value": "lidTravel"
+            }
+          ],
+          "parts": [
+            {
+              "type": "box",
+              "pos": [
+                0,
+                3.0,
+                -3.64
+              ],
+              "size": [
+                8.3,
+                6.0,
+                0.68
+              ],
+              "color": "#394d56",
+              "material": "plastic"
+            },
+            {
+              "type": "box",
+              "pos": [
+                0,
+                3.0,
+                3.64
+              ],
+              "size": [
+                8.3,
+                6.0,
+                0.68
+              ],
+              "color": "#394d56",
+              "material": "plastic"
+            },
+            {
+              "type": "box",
+              "pos": [
+                -3.85,
+                3.0,
+                0
+              ],
+              "size": [
+                0.6,
+                6.0,
+                7.0
+              ],
+              "color": "#394d56",
+              "material": "plastic"
+            },
+            {
+              "type": "box",
+              "pos": [
+                3.85,
+                3.0,
+                0
+              ],
+              "size": [
+                0.6,
+                6.0,
+                7.0
+              ],
+              "color": "#394d56",
+              "material": "plastic"
+            },
+            {
+              "type": "box",
+              "pos": [
+                0,
+                6.03,
+                0
+              ],
+              "size": [
+                8.45,
+                0.3,
+                8.0
+              ],
+              "color": "#5e7986",
+              "material": "plastic",
+              "radius": 0.18
+            },
+            {
+              "type": "box",
+              "pos": [
+                0,
+                6.28,
+                1.7
+              ],
+              "size": [
+                3.7,
+                0.42,
+                1.0
+              ],
+              "color": "#263843",
+              "material": "plastic",
+              "radius": 0.18
+            }
+          ]
+        },
+        {
+          "type": "button",
+          "pos": [
+            0.35,
+            9.66,
+            11.44
+          ],
+          "id": "spec.power",
+          "size": [
+            2.55,
+            0.9,
+            0.32
+          ],
+          "label": "전원",
+          "color": "#57965c"
+        },
+        {
+          "type": "text",
+          "pos": [
+            0.35,
+            8.530000000000001,
+            11.3
+          ],
+          "text": "전원",
+          "textSize": 0.65,
+          "color": "#eaf5f6"
+        },
+        {
+          "type": "button",
+          "pos": [
+            4.3,
+            9.66,
+            11.44
+          ],
+          "id": "spec.filter",
+          "size": [
+            2.55,
+            0.9,
+            0.32
+          ],
+          "label": "필터",
+          "color": "#7796a9"
+        },
+        {
+          "type": "text",
+          "pos": [
+            4.3,
+            8.530000000000001,
+            11.3
+          ],
+          "text": "필터",
+          "textSize": 0.65,
+          "color": "#eaf5f6"
+        },
+        {
+          "type": "button",
+          "pos": [
+            8.25,
+            9.66,
+            11.44
+          ],
+          "id": "spec.mode",
+          "size": [
+            2.55,
+            0.9,
+            0.32
+          ],
+          "label": "모드",
+          "color": "#7796a9"
+        },
+        {
+          "type": "text",
+          "pos": [
+            8.25,
+            8.530000000000001,
+            11.3
+          ],
+          "text": "모드",
+          "textSize": 0.65,
+          "color": "#eaf5f6"
+        },
+        {
+          "type": "button",
+          "pos": [
+            12.2,
+            9.66,
+            11.44
+          ],
+          "id": "spec.cover",
+          "size": [
+            2.55,
+            0.9,
+            0.32
+          ],
+          "label": "덮개",
+          "color": "#d09a5c"
+        },
+        {
+          "type": "text",
+          "pos": [
+            12.2,
+            8.530000000000001,
+            11.3
+          ],
+          "text": "덮개",
+          "textSize": 0.65,
+          "color": "#eaf5f6"
+        },
+        {
+          "type": "knob",
+          "pos": [
+            -9.0,
+            3.08,
+            11.45
+          ],
+          "id": "spec.wavelength",
+          "radius": 0.91,
+          "height": 0.6,
+          "label": "파장",
+          "color": "#5c717c"
+        },
+        {
+          "type": "text",
+          "pos": [
+            -9.0,
+            1.82,
+            11.3
+          ],
+          "text": "파장",
+          "textSize": 0.68,
+          "color": "#eaf5f6"
+        },
+        {
+          "type": "knob",
+          "pos": [
+            -2.9,
+            3.08,
+            11.45
+          ],
+          "id": "spec.zero",
+          "radius": 0.91,
+          "height": 0.6,
+          "label": "0% T",
+          "color": "#5c717c"
+        },
+        {
+          "type": "text",
+          "pos": [
+            -2.9,
+            1.82,
+            11.3
+          ],
+          "text": "0% T",
+          "textSize": 0.68,
+          "color": "#eaf5f6"
+        },
+        {
+          "type": "knob",
+          "pos": [
+            3.2,
+            3.08,
+            11.45
+          ],
+          "id": "spec.span",
+          "radius": 0.91,
+          "height": 0.6,
+          "label": "100% T",
+          "color": "#5c717c"
+        },
+        {
+          "type": "text",
+          "pos": [
+            3.2,
+            1.82,
+            11.3
+          ],
+          "text": "100% T",
+          "textSize": 0.68,
+          "color": "#eaf5f6"
+        },
+        {
+          "type": "text",
+          "pos": [
+            10.4,
+            3.15,
+            11.3
+          ],
+          "text": "550 nm",
+          "textSize": 0.86,
+          "color": "#c7e6e9"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "id": "tubeRack",
+      "parts": [
+        {
+          "type": "box",
+          "pos": [
+            -20,
+            0.48,
+            -6.9
+          ],
+          "size": [
+            29.8,
+            0.96,
+            5.4
+          ],
+          "color": "#78694f",
+          "material": "wood",
+          "radius": 0.2
+        },
+        {
+          "type": "box",
+          "pos": [
+            -20,
+            3.4,
+            -6.9
+          ],
+          "size": [
+            29.6,
+            0.37,
+            4.4
+          ],
+          "color": "#947b55",
+          "material": "wood",
+          "radius": 0.18
+        },
+        {
+          "type": "box",
+          "pos": [
+            -34.37,
+            1.88,
+            -6.9
+          ],
+          "size": [
+            0.57,
+            2.8,
+            4.7
+          ],
+          "color": "#947b55",
+          "material": "wood"
+        },
+        {
+          "type": "box",
+          "pos": [
+            -5.63,
+            1.88,
+            -6.9
+          ],
+          "size": [
+            0.57,
+            2.8,
+            4.7
+          ],
+          "color": "#947b55",
+          "material": "wood"
+        },
+        {
+          "type": "text",
+          "pos": [
+            -20,
+            1.14,
+            -3.96
+          ],
+          "text": "조제 시험관",
+          "textSize": 0.81,
+          "color": "#f0ebdd"
+        },
+        {
+          "type": "cylinder",
+          "pos": [
+            -31.4,
+            1.08,
+            -6.9
+          ],
+          "radius": 0.79,
+          "height": 0.47,
+          "color": "#dfeaf0",
+          "material": "glass"
+        },
+        {
+          "type": "pipe",
+          "pos": [
+            -31.4,
+            4.9,
+            -6.9
+          ],
+          "radius": 0.83,
+          "inner": 0.72,
+          "height": 7.8,
+          "color": "#dfeaf0",
+          "material": "glass"
+        },
+        {
+          "type": "cylinder",
+          "pos": [
+            -31.4,
+            3.1,
+            -6.9
+          ],
+          "radius": 0.7,
+          "height": 4.0,
+          "color": "#91b9c9",
+          "material": "plastic"
+        },
+        {
+          "type": "text",
+          "pos": [
+            -31.4,
+            5.81,
+            -6.01
+          ],
+          "text": "1",
+          "textSize": 0.8,
+          "color": "#304958"
+        },
+        {
+          "type": "cylinder",
+          "pos": [
+            -27.599999999999998,
+            1.08,
+            -6.9
+          ],
+          "radius": 0.79,
+          "height": 0.47,
+          "color": "#dfeaf0",
+          "material": "glass"
+        },
+        {
+          "type": "pipe",
+          "pos": [
+            -27.599999999999998,
+            4.9,
+            -6.9
+          ],
+          "radius": 0.83,
+          "inner": 0.72,
+          "height": 7.8,
+          "color": "#dfeaf0",
+          "material": "glass"
+        },
+        {
+          "type": "cylinder",
+          "pos": [
+            -27.599999999999998,
+            3.1,
+            -6.9
+          ],
+          "radius": 0.7,
+          "height": 4.0,
+          "color": "#9485bc",
+          "material": "plastic"
+        },
+        {
+          "type": "text",
+          "pos": [
+            -27.599999999999998,
+            5.81,
+            -6.01
+          ],
+          "text": "2",
+          "textSize": 0.8,
+          "color": "#304958"
+        },
+        {
+          "type": "cylinder",
+          "pos": [
+            -23.799999999999997,
+            1.08,
+            -6.9
+          ],
+          "radius": 0.79,
+          "height": 0.47,
+          "color": "#dfeaf0",
+          "material": "glass"
+        },
+        {
+          "type": "pipe",
+          "pos": [
+            -23.799999999999997,
+            4.9,
+            -6.9
+          ],
+          "radius": 0.83,
+          "inner": 0.72,
+          "height": 7.8,
+          "color": "#dfeaf0",
+          "material": "glass"
+        },
+        {
+          "type": "cylinder",
+          "pos": [
+            -23.799999999999997,
+            3.1,
+            -6.9
+          ],
+          "radius": 0.7,
+          "height": 4.0,
+          "color": "#8272ad",
+          "material": "plastic"
+        },
+        {
+          "type": "text",
+          "pos": [
+            -23.799999999999997,
+            5.81,
+            -6.01
+          ],
+          "text": "3",
+          "textSize": 0.8,
+          "color": "#304958"
+        },
+        {
+          "type": "cylinder",
+          "pos": [
+            -20.0,
+            1.08,
+            -6.9
+          ],
+          "radius": 0.79,
+          "height": 0.47,
+          "color": "#dfeaf0",
+          "material": "glass"
+        },
+        {
+          "type": "pipe",
+          "pos": [
+            -20.0,
+            4.9,
+            -6.9
+          ],
+          "radius": 0.83,
+          "inner": 0.72,
+          "height": 7.8,
+          "color": "#dfeaf0",
+          "material": "glass"
+        },
+        {
+          "type": "cylinder",
+          "pos": [
+            -20.0,
+            3.1,
+            -6.9
+          ],
+          "radius": 0.7,
+          "height": 4.0,
+          "color": "#7657a1",
+          "material": "plastic"
+        },
+        {
+          "type": "text",
+          "pos": [
+            -20.0,
+            5.81,
+            -6.01
+          ],
+          "text": "4",
+          "textSize": 0.8,
+          "color": "#304958"
+        },
+        {
+          "type": "cylinder",
+          "pos": [
+            -16.2,
+            1.08,
+            -6.9
+          ],
+          "radius": 0.79,
+          "height": 0.47,
+          "color": "#dfeaf0",
+          "material": "glass"
+        },
+        {
+          "type": "pipe",
+          "pos": [
+            -16.2,
+            4.9,
+            -6.9
+          ],
+          "radius": 0.83,
+          "inner": 0.72,
+          "height": 7.8,
+          "color": "#dfeaf0",
+          "material": "glass"
+        },
+        {
+          "type": "cylinder",
+          "pos": [
+            -16.2,
+            3.1,
+            -6.9
+          ],
+          "radius": 0.7,
+          "height": 4.0,
+          "color": "#654591",
+          "material": "plastic"
+        },
+        {
+          "type": "text",
+          "pos": [
+            -16.2,
+            5.81,
+            -6.01
+          ],
+          "text": "5",
+          "textSize": 0.8,
+          "color": "#304958"
+        },
+        {
+          "type": "cylinder",
+          "pos": [
+            -12.399999999999999,
+            1.08,
+            -6.9
+          ],
+          "radius": 0.79,
+          "height": 0.47,
+          "color": "#dfeaf0",
+          "material": "glass"
+        },
+        {
+          "type": "pipe",
+          "pos": [
+            -12.399999999999999,
+            4.9,
+            -6.9
+          ],
+          "radius": 0.83,
+          "inner": 0.72,
+          "height": 7.8,
+          "color": "#dfeaf0",
+          "material": "glass"
+        },
+        {
+          "type": "cylinder",
+          "pos": [
+            -12.399999999999999,
+            3.1,
+            -6.9
+          ],
+          "radius": 0.7,
+          "height": 4.0,
+          "color": "#573582",
+          "material": "plastic"
+        },
+        {
+          "type": "text",
+          "pos": [
+            -12.399999999999999,
+            5.81,
+            -6.01
+          ],
+          "text": "6",
+          "textSize": 0.8,
+          "color": "#304958"
+        },
+        {
+          "type": "cylinder",
+          "pos": [
+            -8.600000000000001,
+            1.08,
+            -6.9
+          ],
+          "radius": 0.79,
+          "height": 0.47,
+          "color": "#dfeaf0",
+          "material": "glass"
+        },
+        {
+          "type": "pipe",
+          "pos": [
+            -8.600000000000001,
+            4.9,
+            -6.9
+          ],
+          "radius": 0.83,
+          "inner": 0.72,
+          "height": 7.8,
+          "color": "#dfeaf0",
+          "material": "glass"
+        },
+        {
+          "type": "cylinder",
+          "pos": [
+            -8.600000000000001,
+            3.1,
+            -6.9
+          ],
+          "radius": 0.7,
+          "height": 4.0,
+          "color": "#6e5199",
+          "material": "plastic"
+        },
+        {
+          "type": "text",
+          "pos": [
+            -8.600000000000001,
+            5.81,
+            -6.01
+          ],
+          "text": "7",
+          "textSize": 0.8,
+          "color": "#304958"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "id": "cuvetteRack",
+      "parts": [
+        {
+          "type": "box",
+          "pos": [
+            -20,
+            0.45,
+            11.2
+          ],
+          "size": [
+            29.8,
+            0.9,
+            5.5
+          ],
+          "color": "#5e7e86",
+          "material": "plastic",
+          "radius": 0.18
+        },
+        {
+          "type": "text",
+          "pos": [
+            -20,
+            0.9,
+            14.08
+          ],
+          "text": "큐벳 받침",
+          "textSize": 0.83,
+          "color": "#263d46"
+        },
+        {
+          "type": "slot",
+          "pos": [
+            -31.4,
+            0.99,
+            11.2
+          ],
+          "id": "park1",
+          "size": [
+            3.02,
+            3.0
+          ],
+          "accepts": [
+            "Q1"
+          ],
+          "label": "1번 큐벳 받침"
+        },
+        {
+          "type": "text",
+          "pos": [
+            -31.4,
+            0.98,
+            13.38
+          ],
+          "text": "1번 블랭크",
+          "textSize": 0.48,
+          "color": "#e9f2f3",
+          "rot": [
+            -90,
+            0,
+            0
+          ]
+        },
+        {
+          "type": "slot",
+          "pos": [
+            -27.599999999999998,
+            0.99,
+            11.2
+          ],
+          "id": "park2",
+          "size": [
+            3.02,
+            3.0
+          ],
+          "accepts": [
+            "Q2"
+          ],
+          "label": "2번 큐벳 받침"
+        },
+        {
+          "type": "text",
+          "pos": [
+            -27.599999999999998,
+            0.98,
+            13.38
+          ],
+          "text": "2번 0.125",
+          "textSize": 0.48,
+          "color": "#e9f2f3",
+          "rot": [
+            -90,
+            0,
+            0
+          ]
+        },
+        {
+          "type": "slot",
+          "pos": [
+            -23.799999999999997,
+            0.99,
+            11.2
+          ],
+          "id": "park3",
+          "size": [
+            3.02,
+            3.0
+          ],
+          "accepts": [
+            "Q3"
+          ],
+          "label": "3번 큐벳 받침"
+        },
+        {
+          "type": "text",
+          "pos": [
+            -23.799999999999997,
+            0.98,
+            13.38
+          ],
+          "text": "3번 0.250",
+          "textSize": 0.48,
+          "color": "#e9f2f3",
+          "rot": [
+            -90,
+            0,
+            0
+          ]
+        },
+        {
+          "type": "slot",
+          "pos": [
+            -20.0,
+            0.99,
+            11.2
+          ],
+          "id": "park4",
+          "size": [
+            3.02,
+            3.0
+          ],
+          "accepts": [
+            "Q4"
+          ],
+          "label": "4번 큐벳 받침"
+        },
+        {
+          "type": "text",
+          "pos": [
+            -20.0,
+            0.98,
+            13.38
+          ],
+          "text": "4번 0.500",
+          "textSize": 0.48,
+          "color": "#e9f2f3",
+          "rot": [
+            -90,
+            0,
+            0
+          ]
+        },
+        {
+          "type": "slot",
+          "pos": [
+            -16.2,
+            0.99,
+            11.2
+          ],
+          "id": "park5",
+          "size": [
+            3.02,
+            3.0
+          ],
+          "accepts": [
+            "Q5"
+          ],
+          "label": "5번 큐벳 받침"
+        },
+        {
+          "type": "text",
+          "pos": [
+            -16.2,
+            0.98,
+            13.38
+          ],
+          "text": "5번 0.750",
+          "textSize": 0.48,
+          "color": "#e9f2f3",
+          "rot": [
+            -90,
+            0,
+            0
+          ]
+        },
+        {
+          "type": "slot",
+          "pos": [
+            -12.399999999999999,
+            0.99,
+            11.2
+          ],
+          "id": "park6",
+          "size": [
+            3.02,
+            3.0
+          ],
+          "accepts": [
+            "Q6"
+          ],
+          "label": "6번 큐벳 받침"
+        },
+        {
+          "type": "text",
+          "pos": [
+            -12.399999999999999,
+            0.98,
+            13.38
+          ],
+          "text": "6번 1.000",
+          "textSize": 0.48,
+          "color": "#e9f2f3",
+          "rot": [
+            -90,
+            0,
+            0
+          ]
+        },
+        {
+          "type": "slot",
+          "pos": [
+            -8.600000000000001,
+            0.99,
+            11.2
+          ],
+          "id": "park7",
+          "size": [
+            3.02,
+            3.0
+          ],
+          "accepts": [
+            "Q7"
+          ],
+          "label": "7번 큐벳 받침"
+        },
+        {
+          "type": "text",
+          "pos": [
+            -8.600000000000001,
+            0.98,
+            13.38
+          ],
+          "text": "7번 미지",
+          "textSize": 0.48,
+          "color": "#e9f2f3",
+          "rot": [
+            -90,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "id": "prepTools",
+      "parts": [
+        {
+          "type": "box",
+          "pos": [
+            -26,
+            0.26,
+            -14.25
+          ],
+          "size": [
+            18.7,
+            0.52,
+            4.25
+          ],
+          "color": "#4d6169",
+          "material": "plastic",
+          "radius": 0.21
+        },
+        {
+          "type": "text",
+          "pos": [
+            -26,
+            1.04,
+            -11.93
+          ],
+          "text": "시약용 및 시료용 피펫",
+          "textSize": 0.69,
+          "color": "#243946"
+        },
+        {
+          "type": "box",
+          "pos": [
+            -8.1,
+            1.2,
+            -13.3
+          ],
+          "size": [
+            5.0,
+            2.4,
+            4.0
+          ],
+          "color": "#e7eadf",
+          "material": "plastic",
+          "radius": 0.22
+        },
+        {
+          "type": "text",
+          "pos": [
+            -8.1,
+            1.46,
+            -11.24
+          ],
+          "text": "렌즈용 종이",
+          "textSize": 0.65,
+          "color": "#304958"
+        },
+        {
+          "type": "box",
+          "pos": [
+            -8.1,
+            2.44,
+            -13.3
+          ],
+          "size": [
+            2.9,
+            0.09,
+            2.3
+          ],
+          "color": "#ffffff",
+          "material": "plastic"
+        },
+        {
+          "type": "tube",
+          "pos": [
+            -24.9,
+            0.86,
+            -15.35
+          ],
+          "radius": 0.15,
+          "path": [
+            [
+              -6,
+              0,
+              0
+            ],
+            [
+              5,
+              0,
+              0
+            ],
+            [
+              6,
+              0,
+              0
+            ]
+          ],
+          "color": "#ccdce2",
+          "material": "glass"
+        },
+        {
+          "type": "sphere",
+          "pos": [
+            -31.2,
+            0.86,
+            -15.35
+          ],
+          "radius": 0.45,
+          "color": "#dedfd2",
+          "material": "rubber"
+        },
+        {
+          "type": "tube",
+          "pos": [
+            -24.9,
+            0.86,
+            -14.39
+          ],
+          "radius": 0.15,
+          "path": [
+            [
+              -6,
+              0,
+              0
+            ],
+            [
+              5,
+              0,
+              0
+            ],
+            [
+              6,
+              0,
+              0
+            ]
+          ],
+          "color": "#ccdce2",
+          "material": "glass"
+        },
+        {
+          "type": "sphere",
+          "pos": [
+            -31.2,
+            0.86,
+            -14.39
+          ],
+          "radius": 0.45,
+          "color": "#c2c3e4",
+          "material": "rubber"
+        },
+        {
+          "type": "tube",
+          "pos": [
+            -24.9,
+            0.86,
+            -13.43
+          ],
+          "radius": 0.15,
+          "path": [
+            [
+              -6,
+              0,
+              0
+            ],
+            [
+              5,
+              0,
+              0
+            ],
+            [
+              6,
+              0,
+              0
+            ]
+          ],
+          "color": "#ccdce2",
+          "material": "glass"
+        },
+        {
+          "type": "sphere",
+          "pos": [
+            -31.2,
+            0.86,
+            -13.43
+          ],
+          "radius": 0.45,
+          "color": "#9bbcc7",
+          "material": "rubber"
+        }
+      ]
+    }
+  ],
+  "components": [
+    {
+      "id": "Q1",
+      "label": "1번 큐벳 · 블랭크",
+      "home": [
+        -31.4,
+        0.99,
+        11.2
+      ],
+      "parts": [
+        {
+          "type": "box",
+          "pos": [
+            0,
+            0.105,
+            0
+          ],
+          "size": [
+            1.75,
+            0.21,
+            1.75
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            -0.8,
+            2.66,
+            0
+          ],
+          "size": [
+            0.15,
+            5.2,
+            1.75
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.8,
+            2.66,
+            0
+          ],
+          "size": [
+            0.15,
+            5.2,
+            1.75
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            2.66,
+            -0.8
+          ],
+          "size": [
+            1.45,
+            5.2,
+            0.15
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            2.66,
+            0.8
+          ],
+          "size": [
+            1.45,
+            5.2,
+            0.15
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            1.75,
+            0
+          ],
+          "size": [
+            1.35,
+            3.3,
+            1.35
+          ],
+          "color": "#91b9c9",
+          "material": "plastic"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            4.25,
+            0.89
+          ],
+          "size": [
+            1.24,
+            1.3,
+            0.08
+          ],
+          "color": "#eff0d7",
+          "material": "plastic"
+        },
+        {
+          "type": "text",
+          "pos": [
+            0,
+            4.24,
+            0.95
+          ],
+          "text": "1",
+          "textSize": 0.8,
+          "color": "#263d46"
+        }
+      ]
+    },
+    {
+      "id": "Q2",
+      "label": "2번 큐벳 · 0.125 g/50 mL",
+      "home": [
+        -27.599999999999998,
+        0.99,
+        11.2
+      ],
+      "parts": [
+        {
+          "type": "box",
+          "pos": [
+            0,
+            0.105,
+            0
+          ],
+          "size": [
+            1.75,
+            0.21,
+            1.75
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            -0.8,
+            2.66,
+            0
+          ],
+          "size": [
+            0.15,
+            5.2,
+            1.75
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.8,
+            2.66,
+            0
+          ],
+          "size": [
+            0.15,
+            5.2,
+            1.75
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            2.66,
+            -0.8
+          ],
+          "size": [
+            1.45,
+            5.2,
+            0.15
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            2.66,
+            0.8
+          ],
+          "size": [
+            1.45,
+            5.2,
+            0.15
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            1.75,
+            0
+          ],
+          "size": [
+            1.35,
+            3.3,
+            1.35
+          ],
+          "color": "#9485bc",
+          "material": "plastic"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            4.25,
+            0.89
+          ],
+          "size": [
+            1.24,
+            1.3,
+            0.08
+          ],
+          "color": "#eff0d7",
+          "material": "plastic"
+        },
+        {
+          "type": "text",
+          "pos": [
+            0,
+            4.24,
+            0.95
+          ],
+          "text": "2",
+          "textSize": 0.8,
+          "color": "#263d46"
+        }
+      ]
+    },
+    {
+      "id": "Q3",
+      "label": "3번 큐벳 · 0.250 g/50 mL",
+      "home": [
+        -23.799999999999997,
+        0.99,
+        11.2
+      ],
+      "parts": [
+        {
+          "type": "box",
+          "pos": [
+            0,
+            0.105,
+            0
+          ],
+          "size": [
+            1.75,
+            0.21,
+            1.75
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            -0.8,
+            2.66,
+            0
+          ],
+          "size": [
+            0.15,
+            5.2,
+            1.75
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.8,
+            2.66,
+            0
+          ],
+          "size": [
+            0.15,
+            5.2,
+            1.75
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            2.66,
+            -0.8
+          ],
+          "size": [
+            1.45,
+            5.2,
+            0.15
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            2.66,
+            0.8
+          ],
+          "size": [
+            1.45,
+            5.2,
+            0.15
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            1.75,
+            0
+          ],
+          "size": [
+            1.35,
+            3.3,
+            1.35
+          ],
+          "color": "#8272ad",
+          "material": "plastic"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            4.25,
+            0.89
+          ],
+          "size": [
+            1.24,
+            1.3,
+            0.08
+          ],
+          "color": "#eff0d7",
+          "material": "plastic"
+        },
+        {
+          "type": "text",
+          "pos": [
+            0,
+            4.24,
+            0.95
+          ],
+          "text": "3",
+          "textSize": 0.8,
+          "color": "#263d46"
+        }
+      ]
+    },
+    {
+      "id": "Q4",
+      "label": "4번 큐벳 · 0.500 g/50 mL",
+      "home": [
+        -20.0,
+        0.99,
+        11.2
+      ],
+      "parts": [
+        {
+          "type": "box",
+          "pos": [
+            0,
+            0.105,
+            0
+          ],
+          "size": [
+            1.75,
+            0.21,
+            1.75
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            -0.8,
+            2.66,
+            0
+          ],
+          "size": [
+            0.15,
+            5.2,
+            1.75
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.8,
+            2.66,
+            0
+          ],
+          "size": [
+            0.15,
+            5.2,
+            1.75
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            2.66,
+            -0.8
+          ],
+          "size": [
+            1.45,
+            5.2,
+            0.15
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            2.66,
+            0.8
+          ],
+          "size": [
+            1.45,
+            5.2,
+            0.15
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            1.75,
+            0
+          ],
+          "size": [
+            1.35,
+            3.3,
+            1.35
+          ],
+          "color": "#7657a1",
+          "material": "plastic"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            4.25,
+            0.89
+          ],
+          "size": [
+            1.24,
+            1.3,
+            0.08
+          ],
+          "color": "#eff0d7",
+          "material": "plastic"
+        },
+        {
+          "type": "text",
+          "pos": [
+            0,
+            4.24,
+            0.95
+          ],
+          "text": "4",
+          "textSize": 0.8,
+          "color": "#263d46"
+        }
+      ]
+    },
+    {
+      "id": "Q5",
+      "label": "5번 큐벳 · 0.750 g/50 mL",
+      "home": [
+        -16.2,
+        0.99,
+        11.2
+      ],
+      "parts": [
+        {
+          "type": "box",
+          "pos": [
+            0,
+            0.105,
+            0
+          ],
+          "size": [
+            1.75,
+            0.21,
+            1.75
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            -0.8,
+            2.66,
+            0
+          ],
+          "size": [
+            0.15,
+            5.2,
+            1.75
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.8,
+            2.66,
+            0
+          ],
+          "size": [
+            0.15,
+            5.2,
+            1.75
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            2.66,
+            -0.8
+          ],
+          "size": [
+            1.45,
+            5.2,
+            0.15
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            2.66,
+            0.8
+          ],
+          "size": [
+            1.45,
+            5.2,
+            0.15
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            1.75,
+            0
+          ],
+          "size": [
+            1.35,
+            3.3,
+            1.35
+          ],
+          "color": "#654591",
+          "material": "plastic"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            4.25,
+            0.89
+          ],
+          "size": [
+            1.24,
+            1.3,
+            0.08
+          ],
+          "color": "#eff0d7",
+          "material": "plastic"
+        },
+        {
+          "type": "text",
+          "pos": [
+            0,
+            4.24,
+            0.95
+          ],
+          "text": "5",
+          "textSize": 0.8,
+          "color": "#263d46"
+        }
+      ]
+    },
+    {
+      "id": "Q6",
+      "label": "6번 큐벳 · 1.000 g/50 mL",
+      "home": [
+        -12.399999999999999,
+        0.99,
+        11.2
+      ],
+      "parts": [
+        {
+          "type": "box",
+          "pos": [
+            0,
+            0.105,
+            0
+          ],
+          "size": [
+            1.75,
+            0.21,
+            1.75
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            -0.8,
+            2.66,
+            0
+          ],
+          "size": [
+            0.15,
+            5.2,
+            1.75
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.8,
+            2.66,
+            0
+          ],
+          "size": [
+            0.15,
+            5.2,
+            1.75
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            2.66,
+            -0.8
+          ],
+          "size": [
+            1.45,
+            5.2,
+            0.15
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            2.66,
+            0.8
+          ],
+          "size": [
+            1.45,
+            5.2,
+            0.15
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            1.75,
+            0
+          ],
+          "size": [
+            1.35,
+            3.3,
+            1.35
+          ],
+          "color": "#573582",
+          "material": "plastic"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            4.25,
+            0.89
+          ],
+          "size": [
+            1.24,
+            1.3,
+            0.08
+          ],
+          "color": "#eff0d7",
+          "material": "plastic"
+        },
+        {
+          "type": "text",
+          "pos": [
+            0,
+            4.24,
+            0.95
+          ],
+          "text": "6",
+          "textSize": 0.8,
+          "color": "#263d46"
+        }
+      ]
+    },
+    {
+      "id": "Q7",
+      "label": "7번 큐벳 · 미지",
+      "home": [
+        -8.600000000000001,
+        0.99,
+        11.2
+      ],
+      "parts": [
+        {
+          "type": "box",
+          "pos": [
+            0,
+            0.105,
+            0
+          ],
+          "size": [
+            1.75,
+            0.21,
+            1.75
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            -0.8,
+            2.66,
+            0
+          ],
+          "size": [
+            0.15,
+            5.2,
+            1.75
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0.8,
+            2.66,
+            0
+          ],
+          "size": [
+            0.15,
+            5.2,
+            1.75
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            2.66,
+            -0.8
+          ],
+          "size": [
+            1.45,
+            5.2,
+            0.15
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            2.66,
+            0.8
+          ],
+          "size": [
+            1.45,
+            5.2,
+            0.15
+          ],
+          "color": "#d0e2e8",
+          "material": "glass"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            1.75,
+            0
+          ],
+          "size": [
+            1.35,
+            3.3,
+            1.35
+          ],
+          "color": "#6e5199",
+          "material": "plastic"
+        },
+        {
+          "type": "box",
+          "pos": [
+            0,
+            4.25,
+            0.89
+          ],
+          "size": [
+            1.24,
+            1.3,
+            0.08
+          ],
+          "color": "#eff0d7",
+          "material": "plastic"
+        },
+        {
+          "type": "text",
+          "pos": [
+            0,
+            4.24,
+            0.95
+          ],
+          "text": "7",
+          "textSize": 0.8,
+          "color": "#263d46"
+        }
+      ]
+    }
+  ]
+}

@@ -419,8 +419,16 @@ export class LabScene {
   setView(id: string, auto = false) {
     if (this.held || this.tap || (auto && performance.now() - this.chose < 6000)) return; if (!auto) this.chose = performance.now();
     const v = this.pkg.scene.views.find(q => q.id === id); if (!v) return; const target = new THREE.Vector3(...v.target), pos = new THREE.Vector3(...v.position).sub(target);
-    const k = Math.max(1, 1.9 / this.cam.aspect); pos.multiplyScalar(k).add(target); // 좁은 화면에서는 뒤로 물러난다.
+    const k = Math.max(1, 1.9 / this.cam.aspect); pos.multiplyScalar(k); pos.multiplyScalar(this.roomFor(pos, target)).add(target); // 좁은 화면에서는 뒤로 물러난다.
     if (this.reduced) { this.cam.position.copy(pos); this.orbit.target.copy(target); this.orbit.update(); this.dirty = true; } else this.tween = { t: 0, p0: this.cam.position.clone(), p1: pos, q0: this.orbit.target.clone(), q1: target };
+  }
+  /** 시점의 가장자리에서 잘린 조작부나 부품이 있으면 다 보일 만큼(최대 1.3배) 물러난다. 멀리 벗어난 것은 그 시점에서 쓰지 않는 것으로 본다. */
+  private roomFor(off: THREE.Vector3, target: THREE.Vector3): number {
+    this.scene.updateMatrixWorld(true); const cam = this.cam.clone(), at = [...this.pickables, ...this.comps.values()].map(o => o.getWorldPosition(new THREE.Vector3()));
+    const edge = (k: number) => { cam.position.copy(off).multiplyScalar(k).add(target); cam.lookAt(target); cam.updateMatrixWorld(true); return at.map(p => { const q = p.clone().project(cam); return q.z < 1 ? Math.max(Math.abs(q.x), Math.abs(q.y)) : Infinity; }); };
+    const cut = edge(1).flatMap((e, i) => (e > 0.92 && e < 1.3 ? [i] : [])); let best = 1, most = 0;
+    for (let k = 1.05; cut.length && k < 1.31; k += 0.05) { const e = edge(k), n = cut.filter(i => e[i] <= 0.92).length; if (n > most) { most = n; best = k; } }
+    return best;
   }
   private resize() { const w = Math.max(1, this.el.clientWidth), h = Math.max(1, this.el.clientHeight); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.dirty = true; }
   private loop = (now: number) => {
