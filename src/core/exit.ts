@@ -1,6 +1,6 @@
 import { evaluate } from './expr';
 import { derive, fmt } from './data';
-import { analysesOf, axisOf, chain, judgeAnalyses, type AnaState, type Chain } from './goals';
+import { analysesOf, axisOf, chain, judgeAnalyses, short, type AnaState, type Chain } from './goals';
 import type { DesignResult, Experiment, FitResult, Row, Rule } from './types';
 
 /** 걸린 항목은 일곱 가지로 나눈다. 이론과 다르다는 이유만으로 오류로 부르지 않는다. */
@@ -124,8 +124,10 @@ export function exitCheck(x: Experiment, rules: Rule[], rows: Row[], fit: FitRes
           return s.bad.length ? no(`측정 한계 ${F(c, r.limit!)}에 닿은 값이 ${s.bad.length}개 있습니다: ${lines(s.bad)}. 화면 밖으로 잘렸는지 확인하세요.`, { rows: s.bad.map(d => d.row.id) }) : ok(`측정 한계 ${F(c, r.limit!)}에 닿은 값이 없습니다.`);
         }
         case 'coverage': {
-          const lo = Number(evaluate(r.min!, ref)), hi = Number(evaluate(r.max!, ref)); if (!(lo < hi)) return unk('기준 구간을 계산할 수 없습니다.');
-          const all = distinct(), inn = all.filter(v => v >= lo && v <= hi), text = `${F(c, lo)}~${F(c, hi)} (${from})`;
+          const lo = Number(evaluate(r.min!, ref)), hi = Number(evaluate(r.max!, ref)); if (!(lo <= hi)) return unk('기준 구간을 계산할 수 없습니다.');
+          // min과 max가 같으면 그 한 점을 쟀는지 본다. 식으로 계산한 열은 끝자리가 조금 다를 수 있다.
+          const e0 = 1e-9 * Math.max(1, Math.abs(lo), Math.abs(hi)), one = lo === hi, all = distinct(), inn = all.filter(v => v >= lo - e0 && v <= hi + e0), text = one ? `${F(c, lo)} (${from})` : `${F(c, lo)}~${F(c, hi)} (${from})`;
+          if (one) return inn.length ? ok(`${text}에서 쟀습니다.`) : no(`${text}에서 잰 값이 없습니다.`, { zone: [lo, hi], measure: [{ x: lo, times: 1, label: F(c, lo) }] });
           if (inn.length >= r.count!) return ok(`${text} 안에 서로 다른 측정점이 ${inn.length}개 있습니다.`);
           const pts = [...inn], add: number[] = [];
           while (add.length < r.count! - inn.length && add.length < 20) {
@@ -161,7 +163,7 @@ export function exitCheck(x: Experiment, rules: Rule[], rows: Row[], fit: FitRes
         case 'estimable': {
           if (!fit) return unk('추정 계산을 하지 못했습니다.');
           if (!fit.ok) return { ...base, status: r.severity === 'missing' ? 'missing' : 'unknown', detail: fit.reason ?? '추정할 수 없습니다.' };
-          if (fit.atBound?.length) return unk(`추정값이 허용 범위의 끝에 걸렸습니다 (${fit.atBound.join(', ')}). 데이터나 모델이 맞는지 확인하세요.`);
+          if (fit.atBound?.length) return unk(`추정값이 허용 범위의 끝에 걸렸습니다 (${fit.atBound.map(id => x.analysis!.parameters.find(q => q.id === id)?.label ?? id).join(', ')}). 단위나 자릿수가 다르게 적혔을 때도 이렇게 됩니다. ${[x.analysis!.y, x.analysis!.x].map(id => `${col(id)?.label ?? id}${col(id)?.unit ? `(${col(id)!.unit})` : ''}`).join(', ')}의 단위를 먼저 확인하세요.`);
           const t = x.analysis!.targets.map(q => ({ q, ...fit.targets[q.id] })), rel = (q: { value: number; se: number }) => q.se / Math.abs(q.value);
           const say = t.map(q => `${q.q.label} ${fmt(q.value, q.q.unit ?? '', 4)} (상대 표준오차 ${(rel(q) * 100).toFixed(1)}%, 기준 ${(q.q.relSE * 100).toFixed(1)}%)`).join(', ');
           return t.every(q => rel(q) <= q.q.relSE) ? ok(say) : no(`아직 기준보다 불확실합니다. ${say}`);
@@ -186,7 +188,7 @@ export function exitCheck(x: Experiment, rules: Rule[], rows: Row[], fit: FitRes
     const use = ds.filter(d => !excluded[d.row.id] && d.v[a.x] !== null && d.v[a.y] !== null).map(d => { const y = at(d.v[a.x]!); return { d, k: Math.abs(d.v[a.y]! - y) / Math.max(Math.hypot((a.relNoise ?? 0) * y, a.absNoise ?? 0), 1e-12) }; }), mid = [...use.map(q => q.k)].sort((p, q) => p - q), rough = Math.max(1, 1.4826 * ((mid[Math.floor((mid.length - 1) / 2)] + mid[Math.ceil((mid.length - 1) / 2)]) / 2)), far = use.filter(q => q.k > 5 * rough), base = { rule: 'residual', type: 'residual', label: '모델 곡선과의 차이', goal: a.targets.find(t => t.goal)?.goal ?? x.objectives[0].id, source: '패키지에 적힌 측정 잡음 (relNoise, absNoise)', measure: [] as Finding['measure'], column: a.y };
     // 자료 전체가 거칠면 적어 둔 잡음이 작은 것일 수 있다. 자료 스스로의 흩어짐(중앙값)과 견줘 유난히 벗어난 줄만 짚는다.
     const wide = rough > 2 ? `자료가 패키지에 적힌 잡음보다 약 ${rough.toFixed(1)}배 넓게 흩어져 있습니다. 잡음 가정이 작은지, 측정이 거친지는 이 데이터만으로 알 수 없습니다.` : '';
-    findings.push(!far.length && wide ? { ...base, status: 'unknown', rows: [], detail: `${wide} 유난히 벗어난 줄은 없습니다.` } : !far.length ? { ...base, status: 'normal', rows: [], detail: `모든 점이 데이터에 맞춘 곡선에서 예상 잡음의 ${Math.max(1, Math.ceil(Math.max(...use.map(q => q.k))))}배 안에 있습니다.` }
+    findings.push(fit.atBound?.length ? { ...base, status: 'unknown', rows: [], detail: '추정값이 허용 범위의 끝에 걸려, 맞춘 곡선과의 차이로는 측정이 괜찮은지 판단할 수 없습니다.' } : !far.length && wide ? { ...base, status: 'unknown', rows: [], detail: `${wide} 유난히 벗어난 줄은 없습니다.` } : !far.length ? { ...base, status: 'normal', rows: [], detail: `모든 점이 데이터에 맞춘 곡선에서 예상 잡음의 ${Math.max(1, Math.ceil(Math.max(...use.map(q => q.k))))}배 안에 있습니다.` }
       : far.length > use.length * 0.25 ? { ...base, status: 'unknown', rows: [], detail: `${wide ? `${wide} 그 흩어짐` : '예상 잡음'}의 5배 넘게 벗어난 점이 ${use.length}개 가운데 ${far.length}개입니다. 측정이 잘못됐는지, 모델에 넣지 않은 효과인지 이 데이터만으로는 알 수 없습니다.` }
       : { ...base, status: 'check', rows: far.map(q => q.d.row.id), detail: `곡선에서 ${wide ? '이 자료의 흩어짐' : '예상 잡음'}의 5배 넘게 벗어난 점이 있습니다: ${lines(far.map(q => q.d))}. 이것만으로 오류라고 할 수는 없습니다.${wide && ` ${wide}`}`, measure: !x.columns.some(c => c.id === a.x) ? [] : [...new Set(far.map(q => q.d.v[a.x]!))].map(v => ({ x: v, times: 1, label: F(a.x, v) })) });
   }
@@ -196,7 +198,7 @@ export function exitCheck(x: Experiment, rules: Rule[], rows: Row[], fit: FitRes
     return { id: g.id, text: g.text, status: f.length ? order.find(s => f.some(q => q.status === s))! : ('unknown' as Status) };
   });
   const analyses = judgeAnalyses(x, analysesOf(x, rules), rows, excluded, fit);
-  return { findings: chain(x, rules, analyses, findings, rows), analyses, goals, excluded, basis: useFit ? 'fit' : 'nominal' };
+  const linked = chain(x, rules, analyses, findings, rows); return { findings: linked, analyses: short(rules, analyses, linked), goals, excluded, basis: useFit ? 'fit' : 'nominal' };
 }
 /** 추천이 먼저 채울 조건. must는 빠진 필수 측정, next는 확인이 필요한 조건이다. 횟수만큼 되풀이해 넣는다. */
 export function mustX(x: Experiment, r: Report, cond: string, rules: Rule[]) {

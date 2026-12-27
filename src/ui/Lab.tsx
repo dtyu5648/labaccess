@@ -155,6 +155,8 @@ function PreStage({ pkg, session, update, box, run, x, rules }: StageProps) {
   const noteKey = notes.map(n => n.text).join(' ');
   useEffect(() => { if (noteKey) setSay(noteKey); }, [noteKey]);
 
+  // 열이 모두 record 없이 적힌 실험은 정확한 값을 보는 중에도 학생이 읽어 적는다.
+  const byDevice = exact && x.columns.some(c => c.record);
   const record = () => {
     const values: Record<string, number | null> = {};
     for (const c of x.columns) { const v = c.record ? (state[c.record] ?? sim?.outputs[c.record]) : null; values[c.id] = typeof v === 'number' ? Number(v.toPrecision(6)) : null; }
@@ -189,7 +191,7 @@ function PreStage({ pkg, session, update, box, run, x, rules }: StageProps) {
         {film ? <Scrubber clip={film.clip} frame={frame} go={go} /> : <div className="readout" aria-label="현재 측정값">{exact && X.outputs.filter(o => typeof sim?.outputs[o.id] !== 'boolean').map(o => <div key={o.id}><span>{o.label}</span><strong data-out={o.id}>{fmt(sim?.outputs[o.id], o.unit ?? '', digitsOf(o.digits) ?? 4)}</strong></div>)}
           <label className="exact"><input type="checkbox" checked={exact} onChange={e => { setExact(e.target.checked); localStorage.setItem('la-exact', e.target.checked ? '1' : '0'); }} />정확한 계산값 보기</label>
           <span className="acts">{canFilm && mode === '3d' && <button className={`btn${rec === 'on' ? ' rec' : ''}`} disabled={rec === 'busy' || !sim} onClick={() => (rec === 'on' ? stop.current() : start_())}>{rec === 'on' ? '촬영 끝내기' : '촬영 시작'}</button>}{films.has(filmKey) && mode === '3d' && rec === 'off' && <button className="btn" onClick={() => openFilm(films.get(filmKey)!)}>영상 분석</button>}
-            <button className="btn primary" onClick={() => (exact ? record() : (setSaved(false), setRead(read ?? {})))}>{exact ? '가상 측정값 기록' : '읽은 값 적기'}{virt.length > 0 && ` (${virt.length})`}</button></span></div>}
+            <button className="btn primary" onClick={() => (byDevice ? record() : (setSaved(false), setRead(read ?? {})))}>{byDevice ? '가상 측정값 기록' : '읽은 값 적기'}{virt.length > 0 && ` (${virt.length})`}</button></span></div>}
       </section>
       <aside className="panel">
         {film ? <div className="panel-body"><FilmPanel key={film.clip.id} clip={film.clip} w={film.work} set={setWork} frame={frame} go={go} tool={tool} setTool={setTool} track={track} setTrack={setTrack} x={x} auto={auto} msg={saved && <Saved x={x} rules={rules} rows={virt} id={pkg.manifest.id} />} close={() => { setFilm(null); setTool(null); }}

@@ -42,6 +42,8 @@ export async function runMany(call: Call, x: Experiment, w: WhatIf, run: string,
   });
 }
 /** 가설과 견준 결과. 1% 안의 변화는 거의 그대로라고 본다. */
+/** 두 값의 차. 계산기의 끝자리에서만 다른 값은 같은 값으로 본다. */
+export const gap = (from: number, to: number) => (Math.abs(to - from) <= 1e-9 * Math.max(Math.abs(from), Math.abs(to)) ? 0 : to - from);
 export function direction(base: number | null, now: number | null): Dir | null {
   if (base === null || now === null) return null; const d = now - base, s = Math.max(Math.abs(base), Math.abs(now));
   return s === 0 || Math.abs(d) <= 0.01 * s ? 'same' : d > 0 ? 'up' : 'down';

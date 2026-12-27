@@ -59,6 +59,11 @@ export function judgeAnalyses(x: Experiment, list: Ana[], rows: Row[], excluded:
   });
 }
 
+/** 규칙이 직접 가리킨(affects) 필수 측정이 빠졌으면, 계산은 되더라도 결론을 내기에는 모자란 분석으로 둔다. */
+export function short(rules: Rule[], anas: AnaState[], findings: Finding[]): AnaState[] {
+  return anas.map(a => { const miss = a.state === 'yes' || a.state === 'partial' ? findings.filter(f => f.status === 'missing' && rules.find(r => r.id === f.rule)?.affects?.includes(a.id)) : []; return miss.length ? { ...a, state: 'partial', text: `계산은 되지만 빠진 측정이 있어 결론을 내기에 모자랍니다: ${miss.map(f => f.label).join(', ')}` } : a; });
+}
+
 /** 걸린 항목마다 영향을 받는 분석, 해결 방법, 먼저 할 순서를 붙인다. */
 export function chain(x: Experiment, rules: Rule[], anas: AnaState[], findings: Finding[], rows: Row[]): (Finding & Chain)[] {
   const vs = new Map(rows.map(r => [r.id, derive(x, r)])), at = new Map(rows.map((r, i) => [r.id, i + 1]));

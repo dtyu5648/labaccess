@@ -2,10 +2,10 @@
 import { expect, test } from 'vitest';
 import { fmt } from '../src/core/data';
 import { exitCheck, screen } from '../src/core/exit';
-import { analysesOf, plan } from '../src/core/goals';
+import { analysesOf, plan, short } from '../src/core/goals';
 import { scoped } from '../src/core/library-scope';
 import type { Row } from '../src/core/types';
-import { direction, manualOf, measuredPairs, outsideOf, runMany, scenariosOf } from '../src/core/whatif';
+import { gap, direction, manualOf, measuredPairs, outsideOf, runMany, scenariosOf } from '../src/core/whatif';
 import { load, runner } from './helpers';
 
 const rowsOf = (l: Record<string, number | null>[], bad: Record<number, Record<string, string>> = {}): Row[] => l.map((v, i) => ({ id: `r${i}`, values: v, raw: '', ...(bad[i] && { bad: bad[i] }) }));
@@ -56,4 +56,20 @@ test('자릿수를 잘못 적은 패키지에서도 멈추지 않는다', () => 
 test('빠진 필수 측정은 계산으로만 고른 측정보다 먼저 한다', () => {
   const x = load('cooling-spec-example').experiment, f = { rule: 'm', type: 'coverage', label: '빠진 구간', status: 'missing', detail: '', goal: 'o1', source: '', rows: [], measure: [{ x: 300, label: '300 s', times: 1 }], affects: [], fixes: [], when: 'now', rank: 70 } as any, d = { suggestions: [{ x: 7, repeats: 2, reason: '', must: false }] } as any;
   const { steps, left } = plan(x, [{ id: 'm', type: 'coverage', column: 'other' } as any], [f], d, 2, 1); expect(steps.map(s => s.basis)).toEqual(['rule', 'math']); expect(left[0].basis).toBe('math'); expect(fmt(1500, 's')).toBe('1500 s'); expect(fmt(0.0015, 's')).toBe('1.5 ms');
+});
+test('구간의 처음과 끝이 같으면 그 한 점을 쟀는지 본다', () => {
+  const x = load('cooling-spec-example').experiment, rule = { id: 'z', type: 'coverage', label: '처음', goal: x.objectives[0].id, severity: 'missing', source: '', why: '', column: 'time', min: '0', max: '0', count: 1 } as any, look = (r: typeof good) => exitCheck(x, [rule], rowsOf(r), null, {}, screen(x, [rule], rowsOf(r))).findings.find(f => f.rule === 'z')!;
+  const zero = [{ ...good[0], time: 0 }, ...good.slice(1)], none = good.map(q => ({ ...q, time: q.time + 1 })); expect(look(zero).status).toBe('ok'); expect(look(none).status).toBe('missing'); expect(look(none).measure[0].x).toBe(0);
+});
+test('끝자리만 다른 두 값의 차이는 0으로 본다', () => { expect(gap(1, 1 - 3.3e-16)).toBe(0); expect(gap(1, 1.001)).toBeCloseTo(0.001, 12); expect(gap(0, 1e-12)).toBe(1e-12); });
+test('규칙이 가리킨 필수 측정이 빠지면 그 분석을 할 수 있다고 하지 않는다', () => {
+  const rules = [{ id: 'sign', affects: ['reverse'] }, { id: 'other' }] as any, anas = ['reverse', 'slope'].map(id => ({ id, label: id, state: 'yes', text: '모두 됩니다.' })) as any, f = (rule: string, status: string) => [{ rule, status, label: '음의 방향' }] as any;
+  const r = short(rules, anas, f('sign', 'missing')); expect(r.map(a => a.state)).toEqual(['partial', 'yes']); expect(r[0].text).toContain('음의 방향');
+  expect(short(rules, anas, f('sign', 'ok'))).toEqual(anas); expect(short(rules, anas, f('other', 'missing'))).toEqual(anas);
+});
+test('추정값이 허용 범위의 끝에 걸리면 단위를 확인하라고 하고, 곡선과의 차이를 정상이라고 하지 않는다', async () => {
+  const { x, rules, r } = await check('cooling-spec-example', 'main', rowsOf(good)); expect(r.findings.find(f => f.rule === 'residual')!.status).toBe('normal');
+  const rows = rowsOf(good), pre = screen(x, rules, rows), fit = await runner(load('cooling-spec-example'))('fit', { analysis: x.analysis, points: pre.points, run: 'main' }) as any, id = x.analysis!.parameters[0].id;
+  const est = { id: 'e', type: 'estimable', label: '추정', goal: x.objectives[0].id, severity: 'check', source: '', why: '' } as any, bad = exitCheck(x, [est], rows, { ...fit, atBound: [id] }, {}, pre).findings;
+  expect(bad.find(f => f.rule === 'residual')!.status).toBe('unknown'); expect(bad.find(f => f.rule === 'e')!.detail).toContain('단위');
 });
