@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { csv, download, fmt, uid } from '../core/data';
+import { csv, download, fmt, josa, uid } from '../core/data';
 import { gap, clampStep, direction, fit01, from01, manualOf, measuredPairs, outsideOf, runMany, scenariosOf, type Dir, type Outcome, type Trial } from '../core/whatif';
 import { scoped } from '../core/library-scope';
 import type { WhatIfInput } from '../core/types';
@@ -60,7 +60,7 @@ function Explore({ pkg, session, update, box, run, x, w, list, pick }: Omit<Stag
         <p className="note">{mode === 'manual' ? `${BASE}을 그대로 둡니다. 조건을 바꾸려면 자유 탐구로 가세요.` : '매뉴얼에 없는 조건도 바꿀 수 있습니다. 여기서 나온 값은 모델의 계산이며 실제 실험 결과가 아닙니다.'}</p>
         {mode === 'free' && <div><h2><b>1</b>가설 세우기</h2>
           <textarea aria-label="가설" value={question} maxLength={300} onChange={e => setQuestion(e.target.value)} placeholder="무엇을 바꾸면 결과가 어떻게 달라질 것 같나요? 까닭도 적어 보세요." />
-          <div className="guess"><select aria-label="지켜볼 결과" value={guess.result} onChange={e => setGuess({ ...guess, result: e.target.value })}>{w.results.map(q => <option key={q.id} value={q.id}>{q.label}</option>)}</select> 이(가) <select aria-label="예상하는 변화" value={guess.dir} onChange={e => setGuess({ ...guess, dir: e.target.value as Dir })}>{(Object.keys(DIR) as Dir[]).map(k => <option key={k} value={k}>{DIR[k]}</option>)}</select></div></div>}
+          <div className="guess"><select aria-label="지켜볼 결과" value={guess.result} onChange={e => setGuess({ ...guess, result: e.target.value })}>{w.results.map(q => <option key={q.id} value={q.id}>{q.label}</option>)}</select> {josa(w.results.find(q => q.id === guess.result)?.label ?? '', '이', '가').slice((w.results.find(q => q.id === guess.result)?.label ?? '').length)} <select aria-label="예상하는 변화" value={guess.dir} onChange={e => setGuess({ ...guess, dir: e.target.value as Dir })}>{(Object.keys(DIR) as Dir[]).map(k => <option key={k} value={k}>{DIR[k]}</option>)}</select></div></div>}
         <div className="wi"><h2>{mode === 'free' && <b>2</b>}{mode === 'free' ? '조건 바꾸기' : BASE}</h2>
           {w.inputs.some(guessed) && <p className="note">‘가정’이 붙은 값은 매뉴얼에 없어서 이 실험을 만들 때 정한 기준값입니다.</p>}
           {pairs.length > 0 && mode === 'free' && <label className="guess">실측한 조건으로 맞추기 <select value={pair} onChange={e => { const n = Number(e.target.value); setPair(n); if (n >= 0) setV({ ...manual, ...Object.fromEntries(Object.entries(pairs[n].inputs).map(([k, q]) => [k, clampStep(w.inputs.find(i => i.id === k)!, q)])) }); }}><option value={-1}>고르지 않음</option>{pairs.slice(0, 200).map((p, i) => <option key={p.row.id} value={i}>{p.line}번째 줄</option>)}</select></label>}
@@ -76,7 +76,7 @@ function Explore({ pkg, session, update, box, run, x, w, list, pick }: Omit<Stag
       <section className="wi" aria-live="polite">
         {!T ? <p className="empty">조건을 정하고 가상 실험을 하면 결과가 여기에 나옵니다. {mode === 'free' && '결과를 보기 전에 가설부터 적어 보세요.'}</p> : <>
           <h2>{mode === 'free' && <b>3</b>}결과 비교</h2>
-          {hyp && <p className={`hyp${hyp === T.guess.dir ? '' : ' no'}`}><b>{hyp === T.guess.dir ? '가설과 같습니다.' : '가설과 다릅니다.'}</b> 가설은 “{gLabel}이(가) {DIR[T.guess.dir]}”였고, 모델에서는 {WAS[hyp as 'up']}.</p>}
+          {hyp && <p className={`hyp${hyp === T.guess.dir ? '' : ' no'}`}><b>{hyp === T.guess.dir ? '가설과 같습니다.' : '가설과 다릅니다.'}</b> 가설은 “{josa(gLabel ?? '', '이', '가')} {DIR[T.guess.dir]}”였고, 모델에서는 {WAS[hyp as 'up']}.</p>}
           {T.outside.length > 0 && <p className="note warn">모델을 확인한 범위 밖의 조건이 있습니다: {T.outside.join(', ')}</p>}
           {done.mine.note && <p className="note">{done.mine.note}</p>}
           <div className="table-wrap"><table className="ba"><thead><tr><th></th><th>{BASE}</th>{!same && <th>바꾼 조건</th>}{!same && <th>차이</th>}{row && <th>실측 ({row.line}번째 줄)</th>}{row && <th>실측 − 모델</th>}</tr></thead><tbody>{w.results.map(q => { const a = T.base[q.id], b = T.results[q.id], m = row?.results[q.id] ?? null; return <tr key={q.id}><th>{q.label}</th><td>{fmt(a, q.unit ?? '')}</td>{!same && <td><b>{fmt(b, q.unit ?? '')}</b></td>}{!same && <td>{a === null || b === null ? '—' : `${gap(a, b) > 0 ? '+' : ''}${fmt(gap(a, b), q.unit ?? '', 3)}${a && q.unit !== '°C' && q.unit !== '℃' && q.unit !== '°F' ? ` (${((gap(a, b) / Math.abs(a)) * 100).toFixed(1).replace(/^-0\.0$/, '0.0')}%)` : ''}`}</td>}{row && <td>{fmt(m, q.unit ?? '')}</td>}{row && <td>{m === null || b === null ? '—' : fmt(gap(b, m), q.unit ?? '', 3)}</td>}</tr>; })}</tbody></table></div>

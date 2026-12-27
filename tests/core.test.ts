@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { derive, guessMapping, mapRows, parseCSV, csv } from '../src/core/data';
+import { josa, derive, guessMapping, mapRows, parseCSV, csv } from '../src/core/data';
 import { evaluate } from '../src/core/expr';
 import { exitCheck, screen } from '../src/core/exit';
 import { parsePkg, readZip, writeZip } from '../src/core/pkg';
@@ -55,4 +55,8 @@ test('규격 문서의 experiment.json 예제가 실제 검사를 통과한다',
 test('JavaScript 없이 읽는 소개에 사이트의 실험이 모두 있음', async () => {
   const { readFileSync } = await import('node:fs'), { RECORDS } = await import('../src/records'), html = readFileSync('index.html', 'utf8');
   for (const r of RECORDS.filter(q => q.onSite)) { expect(html, r.id).toContain(r.title); expect(load(r.id).manifest.id).toBe(r.id); }
+});
+
+test('조사가 앞말의 받침에 맞는다', () => {
+  expect([josa('가상 측정값', '으로', '로'), josa('시험용 가상 데이터', '으로', '로'), josa('실험실', '으로', '로'), josa('물체의 가운데', '을', '를'), josa('원점', '을', '를'), josa('눈금 (mm)', '이', '가'), josa('Δy', '이', '가'), josa('P1', '으로', '로')]).toEqual(['가상 측정값으로', '시험용 가상 데이터로', '실험실로', '물체의 가운데를', '원점을', '눈금 (mm)이', 'Δy이(가)', 'P1(으)로']);
 });

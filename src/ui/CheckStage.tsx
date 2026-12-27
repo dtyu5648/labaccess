@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { csv, download, fmt, derive } from '../core/data';
+import { csv, download, fmt, derive, josa } from '../core/data';
 import { designNote, mustX, exitCheck, screen, STATUS_LABEL, type Report, type Status } from '../core/exit';
 import { plan, waiting } from '../core/goals';
 import type { DesignResult, FitResult } from '../core/types';
@@ -59,7 +59,7 @@ export function CheckStage({ pkg, session, update, box, run, x, rules }: StagePr
     <div className="stage two">
       <section>
         <div className="bar"><KindTabs session={session} run={run} kind={kind} set={setKind} /></div>
-        {kind !== 'measured' && <p className="note warn">{KIND[kind]}로 확인한 결과입니다. 실제 실험의 완결성을 뜻하지 않습니다.</p>}
+        {kind !== 'measured' && <p className="note warn">{josa(KIND[kind], '으로', '로')} 확인한 결과입니다. 실제 실험의 완결성을 뜻하지 않습니다.</p>}
         <div className={`verdict ${need ? 'missing' : wrong || counts.unknown || !d.rows.length ? 'check' : 'ok'}`} role="status"><h2>{head}</h2><p>{(Object.keys(counts) as Status[]).filter(s => counts[s]).map(s => `${STATUS_LABEL[s]} ${counts[s]}`).join(' · ')}</p></div>
         {err && <p className="note warn" role="alert">추정 계산을 하지 못했습니다: {err}</p>}
         {d.rows.length > 0 && r.analyses.length > 0 && <><h2>지금 데이터로 할 수 있는 분석 <small>할 수 있음 {can('yes')} · 일부만 {can('partial')} · 할 수 없음 {can('no')}</small></h2>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { drawDisplay, readDisplay, norm, nudge, show, snap } from '../core/control';
+import { josa } from '../core/data';
 import type { Display, Pkg, Scalar, State, Variable, Wire } from '../core/types';
 
 function NumberControl({ v, value, set }: { v: Variable; value: number; set: (n: Scalar) => void }) {
@@ -49,7 +50,7 @@ export function WiringPanel({ pkg, wires, placements, setWires, setPlacements }:
       <label className="row"><span>한쪽 단자</span><select value={a} onChange={e => setA(e.target.value)}><option value="">고르기</option>{T.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}</select></label>
       <label className="row"><span>다른 쪽 단자</span><select value={b} onChange={e => setB(e.target.value)}><option value="">고르기</option>{T.filter(t => t.id !== a).map(t => <option key={t.id} value={t.id}>{t.label}</option>)}</select></label>
       <button className="btn small" disabled={!a || !b || a === b || wires.some(w => w.includes(a) && w.includes(b))} onClick={() => { setWires([...wires, [a, b]]); setA(''); setB(''); }}>전선 잇기</button>
-      <ul className="wires">{wires.map((w, i) => <li key={w.join()}><span>{name(w[0])} – {name(w[1])}</span><button className="link" aria-label={`${name(w[0])}와 ${name(w[1])} 사이 전선 뽑기`} onClick={() => setWires(wires.filter((_, k) => k !== i))}>뽑기</button></li>)}</ul></fieldset>}
+      <ul className="wires">{wires.map((w, i) => <li key={w.join()}><span>{name(w[0])} – {name(w[1])}</span><button className="link" aria-label={`${josa(name(w[0]), '과', '와')} ${name(w[1])} 사이 전선 뽑기`} onClick={() => setWires(wires.filter((_, k) => k !== i))}>뽑기</button></li>)}</ul></fieldset>}
   </div>;
 }
 export function Screen({ d, label }: { d?: Display; label: string }) {

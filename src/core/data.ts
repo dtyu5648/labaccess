@@ -93,3 +93,9 @@ export function fmt(v: unknown, unit = '', digits = 4): string {
   const n = Math.abs(v) >= 1e6 || (v !== 0 && Math.abs(v) < 1e-4) ? v.toExponential(digits - 1) : String(Number(v.toPrecision(digits)));
   return unit ? `${n} ${unit}` : n;
 }
+
+/** 앞말의 받침에 맞는 조사를 붙인다. josa('측정값', '으로', '로') → '측정값으로'. 한글로 끝나지 않아 알 수 없으면 '이(가)'처럼 둘 다 적는다. */
+export function josa(word: string, closed: string, open: string): string {
+  const c = (word.replace(/\s*\([^)]*\)\s*$/, '').at(-1) ?? '').charCodeAt(0) - 0xac00; if (!(c >= 0 && c < 11172)) return `${word}${closed === '으로' ? '(으)로' : `${closed}(${open})`}`;
+  const end = c % 28; return word + (end && !(closed === '으로' && end === 8) ? closed : open); // '실험실로'처럼 ㄹ 받침 뒤에는 '로'를 쓴다.
+}

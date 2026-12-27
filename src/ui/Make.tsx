@@ -5,7 +5,7 @@ import skill from '../../docs/skill/SKILL.md?raw';
 import { strToU8 } from 'fflate';
 import { builtins } from '../core/library';
 import { writeZip } from '../core/pkg';
-import { download } from '../core/data';
+import { download, josa } from '../core/data';
 import { db } from '../core/store';
 import type { Pkg } from '../core/types';
 import { ImportBox } from './Import';
@@ -29,5 +29,5 @@ export function Make({ list, reload }: { list: Pkg[]; reload: () => Promise<void
     </ol>
     <h2>나눠 주기와 관리</h2><p>가져온 실험은 이 브라우저에서만 보입니다. 다른 사람에게는 ‘ZIP 내보내기’로 파일을 보내세요. 매뉴얼의 그림이나 문장을 그대로 넣은 패키지는 저작권을 확인한 뒤 공유하세요.</p>
     <ul className="lib">{list.map(p => { const id = p.manifest.id; return <li key={id}><div className="lib-main"><h3><a href={`#/lab/${id}/pre`}>{p.manifest.title}</a></h3><p className="meta"><span className="chip">{MODEL[p.manifest.modelType]}</span>{p.manifest.devSample && <span className="chip amber">개발용 견본</span>}{p.origin === 'imported' && <span className="chip">가져온 실험</span>}<small>만든 도구: {p.manifest.generator}</small></p></div>
-      <div className="lib-act"><button className="link" aria-label={`${p.manifest.title} ZIP 내보내기`} onClick={() => download(`${id}.zip`, writeZip(p.files) as BlobPart, 'application/zip')}>ZIP 내보내기</button>{p.origin === 'imported' && <button className="link danger" onClick={async () => { if (confirm(`"${p.manifest.title}"을 이 브라우저에서 지울까요? 측정 기록도 함께 지워지며 되돌릴 수 없습니다.`)) { await db.delPackage(id); await db.delSession(id); await reload(); } }}>지우기</button>}</div></li>; })}</ul></div>;
+      <div className="lib-act"><button className="link" aria-label={`${p.manifest.title} ZIP 내보내기`} onClick={() => download(`${id}.zip`, writeZip(p.files) as BlobPart, 'application/zip')}>ZIP 내보내기</button>{p.origin === 'imported' && <button className="link danger" onClick={async () => { if (confirm(`${josa(p.manifest.title, '을', '를')} 이 브라우저에서 지울까요? 측정 기록도 함께 지워지며 되돌릴 수 없습니다.`)) { await db.delPackage(id); await db.delSession(id); await reload(); } }}>지우기</button>}</div></li>; })}</ul></div>;
 }

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { at, intoUnit, polyfit, toMeters, type Clip, type Fit, type P2, type Work } from '../core/film';
-import { fmt, toNumber } from '../core/data';
+import { josa, fmt, toNumber } from '../core/data';
 import { exitCheck, STATUS_LABEL } from '../core/exit';
 import type { Column, Experiment, Pkg, Row } from '../core/types';
 
@@ -15,7 +15,7 @@ export function KeyPoint({ tool, tap }: { tool: Tool; tap: (x: number, y: number
   // 다 찍고 십자선이 사라지면 키보드 초점을 다음 단계로 넘긴다.
   useEffect(() => { if (!tool && on) { setOn(false); document.getElementById('film-graph')?.focus(); } }, [tool, on]);
   if (!tool) return null;
-  return <div ref={ref} className="key-point" data-on={on} tabIndex={0} role="application" aria-roledescription="영상 십자선" aria-label={`${JOB[tool]}을 고르세요. 화살표로 옮기고, Shift를 함께 누르면 조금씩 움직이고, Enter로 찍습니다. 지금 가로 ${(p[0] * 100).toFixed(1)}%, 세로 ${(p[1] * 100).toFixed(1)}%`}
+  return <div ref={ref} className="key-point" data-on={on} tabIndex={0} role="application" aria-roledescription="영상 십자선" aria-label={`${josa(JOB[tool], '을', '를')} 고르세요. 화살표로 옮기고, Shift를 함께 누르면 조금씩 움직이고, Enter로 찍습니다. 지금 가로 ${(p[0] * 100).toFixed(1)}%, 세로 ${(p[1] * 100).toFixed(1)}%`}
     onFocus={() => setOn(true)} onBlur={() => setOn(false)} onKeyDown={e => {
       const b = ref.current!.getBoundingClientRect(), s = e.shiftKey ? 1 : 12, d = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[e.key];
       if (d) { e.preventDefault(); setP([Math.min(1, Math.max(0, p[0] + d[0] / b.width)), Math.min(1, Math.max(0, p[1] + d[1] / b.height))]); }
