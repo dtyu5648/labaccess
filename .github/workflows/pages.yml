@@ -16,7 +16,17 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npm run e2e
+      - name: 브라우저 시험과 접근성 자동 검사(axe)
+        run: |
+          set -o pipefail
+          npm run e2e 2>&1 | tee e2e.log
+      - name: 접근성 결과를 요약에 남김
+        if: always()
+        run: |
+          { echo '### 접근성 자동 검사'; echo; echo 'axe-core의 WCAG 2.1 A·AA 규칙만 본 결과다. 실제 화면 낭독기나 장애가 있는 사용자의 시험이 아니다.'; echo; echo '```'; grep -E '(PASS|FAIL) (axe|키보드|200%|십자선|경량)' e2e.log || echo '기록 없음'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: e2e-log, path: e2e.log, retention-days: 90 }
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }

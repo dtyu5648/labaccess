@@ -9,7 +9,7 @@ const units = await page.locator('.map tbody select[aria-label$="단위"]').eval
 await page.locator('.modal .btn.primary').click(); await page.waitForTimeout(200);
 ok('첫 줄이 기준 단위로 바뀜', (await page.locator('.data tbody tr').first().locator('input').evaluateAll(l => l.map(e => e.value))).filter(Boolean).slice(0, 2).join() === '3,0.49');
 await page.getByRole('link', { name: 'Exit Check로 확인' }).click(); await page.waitForSelector('.verdict'); await until(() => page.locator('.sug tbody tr').count());
-const say = await page.locator('.findings').innerText(); ok('빈칸을 찾음', say.includes('꼭 필요한 값이 빠진 줄이 1개')); ok('빠진 위치를 찾음', /8\.5 cm/.test(say)); ok('빠진 필수 측정을 먼저 추천', (await page.locator('.sug').innerText()).includes('빠진 필수 측정')); await t.shot('exit');
+const say = await page.locator('.findings').innerText(); ok('카드 제목이 빠진 것을 말함', say.includes('빠진 값: 자기장 x성분') && say.includes('모자란 측정: ') && !say.includes('빈칸 없음')); ok('빈칸을 찾음', say.includes('꼭 필요한 값이 빠진 줄이 1개')); ok('빠진 위치를 찾음', /8\.5 cm/.test(say)); ok('빠진 필수 측정을 먼저 추천', (await page.locator('.sug').innerText()).includes('빠진 필수 측정')); await t.shot('exit');
 await page.getByRole('button', { name: '이 결과 저장' }).click(); await page.getByRole('button', { name: '추천 측정을 기록표로 보내기' }).click(); await page.waitForSelector('.todo');
 // 추천받은 점을 실제로 채운다.
 for (let guard = 0; guard < 40; guard++) {

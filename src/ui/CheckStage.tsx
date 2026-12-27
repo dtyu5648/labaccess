@@ -39,9 +39,14 @@ export function CheckStage({ pkg, session, update, box, run, x, rules }: StagePr
   const wrong = counts.error + counts.check + counts.format + counts.impossible, can = (s: 'yes' | 'partial' | 'no') => r.analyses.filter(a => a.state === s).length;
   // 실제로 막힌 분석만 "못 하게 되는 분석"이라고 부른다. 위의 분석 목록과 어긋나지 않게 한다.
   const stopped = (f: Report['findings'][number]) => f.affects.filter(a => r.analyses.find(q => q.id === a.id)?.state === 'no'), touched = (f: Report['findings'][number]) => f.affects.filter(a => !stopped(f).includes(a)), names = (l: { label: string }[]) => l.map(a => a.label).join(' / ');
+  // 규칙의 이름은 "빈칸 없음"처럼 통과했을 때의 말일 수 있다. 걸렸을 때는 무엇이 모자란지를 제목으로 쓴다.
+  const titleOf = (f: Report['findings'][number]) => {
+    if (f.type === 'required') { const q = rules.find(k => k.id === f.rule)?.columns ?? [], hit = q.filter(c => d.rows.some(w => f.rows.includes(w.id) && derive(x, w)[c] === null)); return `${f.status === 'format' ? '숫자로 읽을 수 없는 값' : '빠진 값'}: ${(hit.length ? hit : q).map(c => colOf(x, c).label).join(', ')}`; }
+    return f.status === 'missing' ? `모자란 측정: ${f.label}` : f.label;
+  };
   const need = counts.missing, head = !d.rows.length ? '아직 확인할 데이터가 없습니다' : now.some(f => f.status === 'missing') ? '이대로 나가면 실험 목적을 이루기 어렵습니다' : bad.length ? '나가기 전에 확인할 것이 있습니다' : counts.unknown ? '일부 항목은 판단하지 못했습니다' : '정해 둔 점검 항목을 모두 통과했습니다';
   const { steps, left } = plan(x, rules, d.rows.length ? r.findings : [], design, budget, per), spent = steps.reduce((s, q) => s + q.minutes, 0);
-  const card = (f: Report['findings'][0], i: number) => <article key={f.rule}><header><b className="n">{i}</b><Badge s={f.status} /><h3>{f.label}</h3></header>
+  const card = (f: Report['findings'][0], i: number) => <article key={f.rule}><header><b className="n">{i}</b><Badge s={f.status} /><h3>{titleOf(f)}</h3></header>
     <dl className="chain"><dt>무엇이</dt><dd>{f.detail}</dd>
       {stopped(f).length > 0 && <><dt>못 하게 되는 분석</dt><dd>{names(stopped(f))}{f.why && <small> {f.why}</small>}</dd></>}
       {touched(f).length > 0 && <><dt>영향을 받는 분석</dt><dd>{names(touched(f))}{!stopped(f).length && f.why && <small> {f.why}</small>}</dd></>}
@@ -79,7 +84,7 @@ export function CheckStage({ pkg, session, update, box, run, x, rules }: StagePr
           {design?.own && <p className="note">이 추천은 패키지에 든 방법으로 계산했습니다. {design.note}</p>}
           <p className="note"><b>규칙</b>은 매뉴얼 절차에서 나온 기준이고, <b>계산</b>은 불확도가 가장 많이 줄어드는 조건을 수식으로 고른 것입니다.{!x.analysis && ' 이 세부 실험에는 계산할 모델이 없어 규칙에 따른 추천만 있습니다. 그래서 예상 효과를 숫자로 보여 주지 않습니다.'}</p></div>
         <div className="btns"><button className="btn primary" disabled={!steps.some(q => q.x !== null && q.col === cx.id)} onClick={addTodo}>추천 측정을 기록표로 보내기</button><button className="btn" disabled={!d.rows.length} onClick={save}>이 결과 저장</button>
-          <button className="btn" onClick={() => download(`${pkg.manifest.id}-${run}-exit-check.csv`, csv([['data_kind', 'priority', 'rule', 'status', 'detail', 'blocked_analyses', 'affected_analyses', 'how_to_fix', 'measure', 'goal', 'source'], ...r.findings.map((f, i) => [KIND[kind], i + 1, f.label, STATUS_LABEL[f.status], f.detail, names(stopped(f)), names(touched(f)), f.fixes.map(q => q.text).join(' '), f.measure.map(m => `${m.label} x${m.times}`).join('; '), f.goal, f.source])]))}>점검 결과 CSV</button></div>
+          <button className="btn" onClick={() => download(`${pkg.manifest.id}-${run}-exit-check.csv`, csv([['data_kind', 'priority', 'rule', 'status', 'detail', 'blocked_analyses', 'affected_analyses', 'how_to_fix', 'measure', 'goal', 'source'], ...r.findings.map((f, i) => [KIND[kind], i + 1, bad.includes(f) ? titleOf(f) : f.label, STATUS_LABEL[f.status], f.detail, names(stopped(f)), names(touched(f)), f.fixes.map(q => q.text).join(' '), f.measure.map(m => `${m.label} x${m.times}`).join('; '), f.goal, f.source])]))}>점검 결과 CSV</button></div>
         {last && fit?.ok && <table className="ba"><caption>저장한 점검과 비교</caption><thead><tr><th></th><th>저장 당시 ({last.n}줄)</th><th>지금 ({d.rows.length}줄)</th></tr></thead><tbody>{T.map(t => { const a = last.targets[t.id], b = fit.targets[t.id], s = (q?: { value: number; se: number }) => (q ? `${fmt(q.value, t.unit ?? '')} ± ${fmt(q.se, t.unit ?? '', 2)}` : '추정 불가'); return <tr key={t.id}><th>{t.label}</th><td>{s(a)}</td><td>{s(b)}</td></tr>; })}</tbody></table>}
       </section>
     </div>
