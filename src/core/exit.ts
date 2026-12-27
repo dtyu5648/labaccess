@@ -3,10 +3,10 @@ import { derive, fmt } from './data';
 import { analysesOf, axisOf, chain, judgeAnalyses, short, type AnaState, type Chain } from './goals';
 import type { DesignResult, Experiment, FitResult, Row, Rule } from './types';
 
-/** 걸린 항목은 일곱 가지로 나눈다. 이론과 다르다는 이유만으로 오류로 부르지 않는다. */
-export type Status = 'ok' | 'missing' | 'format' | 'impossible' | 'error' | 'check' | 'normal' | 'unknown';
+/** 걸린 항목은 일곱 가지로 나눈다. 이론과 다르다는 이유만으로 오류로 부르지 않는다. note는 기록의 문제가 아니라 알아 둘 일이다: 나중에 계산해 넣을 값(computed)과 매뉴얼에 없는 추가 측정(optional). */
+export type Status = 'ok' | 'missing' | 'format' | 'impossible' | 'error' | 'check' | 'normal' | 'unknown' | 'note';
 export const STATUS_LABEL: Record<Status, string> = {
-  missing: '데이터 누락', format: '단위·형식 오류', impossible: '불가능한 값', error: '측정 오류 가능성', check: '추가 확인 필요', unknown: '현재 정보로 판단 불가', normal: '정상적인 실험 오차', ok: '확보 완료',
+  missing: '데이터 누락', format: '단위·형식 오류', impossible: '불가능한 값', error: '측정 오류 가능성', check: '추가 확인 필요', unknown: '현재 정보로 판단 불가', normal: '정상적인 실험 오차', ok: '확보 완료', note: '참고',
 };
 export interface Finding {
   rule: string; type: string; label: string; status: Status; detail: string; goal: string; why?: string; source: string;
@@ -68,8 +68,8 @@ export function exitCheck(x: Experiment, rules: Rule[], rows: Row[], fit: FitRes
   const lineOf = (d: D) => `${rows.indexOf(d.row) + 1}번째 줄`;
   const lines = (b: D[]) => b.slice(0, 5).map(lineOf).join(', ') + (b.length > 5 ? ` 외 ${b.length - 5}개` : '');
 
-  // 범위 오류로 뺀 줄. 단위만 고치면 되살아나므로, 그 때문에 생긴 부족은 따로 재라고 하지 않는다.
-  const fixable = new Set(rules.filter(r => r.type === 'range').flatMap(r => screened.get(r.id)?.bad.map(d => d.row.id) ?? []));
+  // 범위 오류나 이상값으로 뺀 줄. 그 줄을 바로잡거나 다시 재라고 이미 알리므로, 그 때문에 생긴 부족을 빠뜨린 측정으로 또 세지 않는다.
+  const fixable = new Set(rules.filter(r => r.type === 'range' || r.type === 'outlier').flatMap(r => screened.get(r.id)?.bad.map(d => d.row.id) ?? []));
   const judge = (r: Rule, clean: D[]): Finding => {
     const base = { rule: r.id, type: r.type, label: r.label, goal: r.goal, why: r.why, source: r.source, rows: [] as string[], measure: [] as Finding['measure'] };
     const ok = (detail: string): Finding => ({ ...base, status: 'ok', detail });
@@ -81,7 +81,9 @@ export function exitCheck(x: Experiment, rules: Rule[], rows: Row[], fit: FitRes
     try {
       switch (r.type) {
         case 'required': {
-          const bad = ds.filter(d => r.columns!.some(k => d.v[k] === null));
+          // 다른 회차를 분석해야 나오는 값은 실험실에서 재는 값이 아니다. 비어 있어도 빠뜨린 측정으로 세지 않는다.
+          const wait = r.columns!.filter(k => x.columns.find(q => q.id === k)?.computed && ds.some(d => d.v[k] === null && !d.row.bad?.[k])), must = r.columns!.filter(k => !wait.includes(k)), bad = ds.filter(d => r.columns!.some(k => d.v[k] === null && (must.includes(k) || d.row.bad?.[k])));
+          if (!bad.length && wait.length) return { ...base, status: 'note', detail: `실험실에서 재는 값이 아니라 나중에 계산해 넣을 값입니다. ${wait.map(k => `${col(k)!.label}: ${x.columns.find(q => q.id === k)!.computed}`).join(' ')}` };
           if (!bad.length) return ok('필수 칸이 모두 채워져 있습니다.');
           const cx = x.columns.find(k => k.role === 'condition')?.id;
           // 글자가 들어 있는 칸은 재지 않은 것이 아니라 잘못 적은 것이다.
@@ -89,7 +91,7 @@ export function exitCheck(x: Experiment, rules: Rule[], rows: Row[], fit: FitRes
           if (odd.length && bad.every(d => r.columns!.every(k => d.v[k] !== null || d.row.bad?.[k]))) return no(`숫자로 읽을 수 없는 칸이 있습니다: ${odd.slice(0, 5).join(', ')}`, { status: 'format', rows: bad.map(d => d.row.id) });
           return no(`꼭 필요한 값이 빠진 줄이 ${bad.length}개 있습니다: ${lines(bad)}.${odd.length ? ` 숫자로 읽을 수 없는 칸도 있습니다: ${odd.slice(0, 3).join(', ')}` : ''}`, {
             rows: bad.map(d => d.row.id),
-            measure: bad.slice(0, 8).map(d => ({ x: cx ? d.v[cx] : null, times: 1, label: `${cx && d.v[cx] !== null ? F(cx, d.v[cx]!) + '의 ' : lineOf(d) + '의 '}${r.columns!.filter(k => d.v[k] === null).map(k => col(k)!.label).join(', ')}` })),
+            measure: bad.slice(0, 8).map(d => ({ x: cx ? d.v[cx] : null, times: 1, label: `${cx && d.v[cx] !== null ? F(cx, d.v[cx]!) + '의 ' : lineOf(d) + '의 '}${must.filter(k => d.v[k] === null).map(k => col(k)!.label).join(', ')}` })),
           });
         }
         case 'repeats': {
@@ -174,7 +176,7 @@ export function exitCheck(x: Experiment, rules: Rule[], rows: Row[], fit: FitRes
   };
   const kept = ds.filter(d => !excluded[d.row.id]), restored = ds.filter(d => !excluded[d.row.id] || fixable.has(d.row.id));
   const findings = rules.map((r): Finding => {
-    const f = judge(r, kept);
+    const f0 = judge(r, kept), f: Finding = r.optional && !['ok', 'unknown'].includes(f0.status) ? { ...f0, status: 'note', detail: `매뉴얼에 없는 추가 측정입니다. 하지 않아도 됩니다. ${f0.detail}` } : f0;
     if (!fixable.size || !['repeats', 'coverage', 'both_sides', 'spacing'].includes(r.type) || f.status === 'ok' || judge(r, restored).status !== 'ok') return f;
     return { ...f, status: 'unknown', detail: '오류 가능성이 있는 줄을 빼면 모자랍니다. 그 줄을 먼저 바로잡으면 채워집니다.', measure: [], zone: undefined };
   });
@@ -192,7 +194,7 @@ export function exitCheck(x: Experiment, rules: Rule[], rows: Row[], fit: FitRes
       : far.length > use.length * 0.25 ? { ...base, status: 'unknown', rows: [], detail: `${wide ? `${wide} 그 흩어짐` : '예상 잡음'}의 5배 넘게 벗어난 점이 ${use.length}개 가운데 ${far.length}개입니다. 측정이 잘못됐는지, 모델에 넣지 않은 효과인지 이 데이터만으로는 알 수 없습니다.` }
       : { ...base, status: 'check', rows: far.map(q => q.d.row.id), detail: `곡선에서 ${wide ? '이 자료의 흩어짐' : '예상 잡음'}의 5배 넘게 벗어난 점이 있습니다: ${lines(far.map(q => q.d))}. 이것만으로 오류라고 할 수는 없습니다.${wide && ` ${wide}`}`, measure: !x.columns.some(c => c.id === a.x) ? [] : [...new Set(far.map(q => q.d.v[a.x]!))].map(v => ({ x: v, times: 1, label: F(a.x, v) })) });
   }
-  const order: Status[] = ['missing', 'impossible', 'error', 'format', 'check', 'unknown', 'normal', 'ok'];
+  const order: Status[] = ['missing', 'impossible', 'error', 'format', 'check', 'unknown', 'note', 'normal', 'ok'];
   const goals = x.objectives.map(g => {
     const f = findings.filter(q => q.goal === g.id);
     return { id: g.id, text: g.text, status: f.length ? order.find(s => f.some(q => q.status === s))! : ('unknown' as Status) };

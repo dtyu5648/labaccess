@@ -133,6 +133,7 @@ export function parsePkg(files: Record<string, Uint8Array>, origin: Pkg['origin'
   });
   const physicalOf = (c: any, p: string) => {
     if (c.physical !== undefined && (!Array.isArray(c.physical) || c.physical.length !== 2 || c.physical.some((v: any) => v !== null && typeof v !== 'number') || c.physical.every((v: any) => v === null))) x.E(`${p}physical`, '[최소, 최대] 형식이고 한쪽은 null이어도 됩니다. 물리로 정해지는 한계만 적으세요.');
+    if (c.computed !== undefined) { x.str(c, 'computed', p); if (c.required) x.E(`${p}computed`, '나중에 계산해 넣는 값은 required일 수 없습니다. required를 빼세요.'); if (c.record !== undefined) x.E(`${p}computed`, '계기에서 읽는 값(record)에는 쓸 수 없습니다.'); }
     if (c.recover !== undefined) { x.one(c.recover, 'from', ['video', 'record', 'data'], `${p}recover.`); x.str(c.recover, 'text', `${p}recover.`); if (c.recover?.expr !== undefined) x.expr(c.recover.expr, `${p}recover.expr`, colIds); }
   };
   cols.forEach((c, i) => physicalOf(c, `columns[${i}].`));
@@ -283,6 +284,7 @@ export function parsePkg(files: Record<string, Uint8Array>, origin: Pkg['origin'
     if (q.type === 'both_sides') { r.expr(q.center, `${p}center`, known); r.num(q, 'minEach', p); }
     (q.runs ?? []).forEach?.((k: string) => { if (!runIds.has(k)) r.E(`${p}runs`, `experiment.json의 runs에 없는 이름입니다: ${k}`); });
     for (const k of Array.isArray(q.runs) && q.runs.length ? q.runs : [...runIds]) for (const c of [q.column, ...(Array.isArray(q.columns) ? q.columns : []), ...(Array.isArray(q.by) ? q.by : [])]) if (c && !inRun(c, k)) r.E(`${p}runs`, `${c}는 세부 실험 ${k}의 열이 아닙니다.`);
+    if (q.optional !== undefined && (typeof q.optional !== 'boolean' || (q.optional && (!['coverage', 'both_sides', 'spacing', 'repeats'].includes(q.type) || q.severity === 'missing')))) r.E(`${p}optional`, 'coverage, both_sides, spacing, repeats 규칙에 true로 적고, severity는 "check"로 둡니다.');
     if (q.affects !== undefined && (!Array.isArray(q.affects) || q.affects.some((k: any) => !anaIds.has(k)))) r.E(`${p}affects`, 'analyses의 이름 배열이어야 합니다. 매개변수 추정은 "estimate"입니다.');
     if (q.type === 'estimable' && !X.analysis && !X.runs?.some((k: any) => k.analysis)) r.E(`${p}type`, 'experiment.json에 analysis가 있어야 합니다.');
   });

@@ -64,7 +64,7 @@ export function suggest(cols: Column[], row: Record<string, string>, track: numb
 /** 한 줄을 저장한 자리에서 바로 빠진 것을 알려 준다. 자세한 판단은 Exit Check가 한다. */
 export function Saved({ x, rules, rows, id }: { x: Experiment; rules: Pkg['validation']['rules']; rows: Row[]; id: string }) {
   const last = rows.at(-1); if (!last) return null;
-  const blank = x.columns.filter(c => c.required && last.values[c.id] == null), more = exitCheck(x, rules, rows, null, {}).findings.filter(f => f.status !== 'ok' && f.status !== 'unknown' && f.type !== 'required');
+  const blank = x.columns.filter(c => c.required && last.values[c.id] == null), more = exitCheck(x, rules, rows, null, {}).findings.filter(f => f.status !== 'ok' && f.status !== 'unknown' && f.status !== 'note' && f.type !== 'required');
   return <div className={`note ${blank.length || more.length ? 'warn' : 'ok'} saved`} role="status" data-testid="saved"><p><b>{rows.length}번째 줄을 저장했습니다.</b>{blank.length > 0 && ` 꼭 필요한 빈칸: ${blank.map(c => c.label).join(', ')}.`}</p>
     {more.length > 0 && <ul>{more.slice(0, 3).map(f => <li key={f.label}>{STATUS_LABEL[f.status]}: {f.label}</li>)}{more.length > 3 && <li>그 밖에 {more.length - 3}가지</li>}</ul>}
     <div className="btns"><a className="btn small primary" href={`#/lab/${id}/exit`} onClick={() => sessionStorage.setItem('la-kind', 'virtual')}>Exit Check로 확인</a>{blank.length > 0 && <a className="btn small" href={`#/lab/${id}/in`} onClick={() => sessionStorage.setItem('la-kind', 'virtual')}>빈칸 채우기</a>}</div></div>;

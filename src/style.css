@@ -53,3 +53,4 @@ h1,h2,h3,p,ul,ol,dl,figure,fieldset{margin:0}h1{font-size:1.65rem;line-height:1.
 .hero .values small{color:#b9cdf0}.hero .values li{color:#fff}.foot{margin-top:1.2rem}
 
 .assumed{margin-left:.4rem;padding:.05rem .4rem;border-radius:4px;background:#fff0d6;color:#7a4300;font-size:.8rem;font-weight:700}
+.badge.note{background:#e6ebf2;color:#33445c}

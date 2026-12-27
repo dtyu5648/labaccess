@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { csv, download, fmt, derive } from '../core/data';
 import { designNote, mustX, exitCheck, screen, STATUS_LABEL, type Report, type Status } from '../core/exit';
-import { plan } from '../core/goals';
+import { plan, waiting } from '../core/goals';
 import type { DesignResult, FitResult } from '../core/types';
 import { Chart } from './Chart';
 import { asked, colOf, dataOf, KIND, KindTabs, seriesOf, type Kind } from './DataStage';
 import type { StageProps } from './Lab';
 
-const ICON: Record<Status, string> = { ok: '✓', missing: '＋', format: '✎', impossible: '✕', error: '!', check: '?', unknown: '–', normal: '≈' };
+const ICON: Record<Status, string> = { ok: '✓', missing: '＋', format: '✎', impossible: '✕', error: '!', check: '?', unknown: '–', normal: '≈', note: 'i' };
 const BASIS = { rule: '규칙', math: '계산', both: '규칙+계산' }, CAN = { yes: ['✓', '할 수 있음'], partial: ['△', '일부만'], no: ['✕', '할 수 없음'] } as const;
 export const Badge = ({ s }: { s: Status }) => <span className={`badge ${s}`}><i aria-hidden="true">{ICON[s]}</i>{STATUS_LABEL[s]}</span>;
 
@@ -25,7 +25,7 @@ export function CheckStage({ pkg, session, update, box, run, x, rules }: StagePr
       if (x.analysis) {
         nominal = await box.call('nominal', { analysis: x.analysis, run }); fit = pre.points.length ? await box.call('fit', { analysis: x.analysis, points: pre.points, run }, 8000) : null;
         const first = mustX(x, exitCheck(x, rules, d.rows, fit, nominal, pre), x.analysis.x, rules);
-        if (budget > 0) design = await box.call('design', { analysis: x.analysis, points: pre.points, budget, fitted: fit, run, ...first }, 8000);
+        if (budget > 0 && !(!pre.points.length && waiting(x, [x.analysis.x, x.analysis.y], pre.ds.map(q => q.v)).length)) design = await box.call('design', { analysis: x.analysis, points: pre.points, budget, fitted: fit, run, ...first }, 8000);
       }
       if (on) setRes({ report: exitCheck(x, rules, d.rows, fit, nominal, pre), fit, design });
     })().catch(e => { if (on && !box.dead) { setErr((e as Error).message); setRes({ report: exitCheck(x, rules, d.rows, null, {}), fit: null, design: null }); } });
@@ -35,13 +35,13 @@ export function CheckStage({ pkg, session, update, box, run, x, rules }: StagePr
   if (!res) return <p className="empty">확인하는 중입니다.</p>;
   const { report: r, fit, design } = res, X = colOf(x, x.plot.x), Y = colOf(x, x.plot.y), T = x.analysis?.targets ?? [], cx = x.columns.find(c => c.role === 'condition')!;
   const counts = Object.fromEntries((Object.keys(STATUS_LABEL) as Status[]).map(s => [s, r.findings.filter(f => f.status === s).length])) as Record<Status, number>;
-  const good = r.findings.filter(f => f.status === 'ok' || f.status === 'normal'), hazy = r.findings.filter(f => f.status === 'unknown'), bad = r.findings.filter(f => !good.includes(f) && !hazy.includes(f)), now = bad.filter(f => f.when === 'now'), later = bad.filter(f => f.when === 'later');
+  const good = r.findings.filter(f => f.status === 'ok' || f.status === 'normal'), hazy = r.findings.filter(f => f.status === 'unknown'), notes = r.findings.filter(f => f.status === 'note'), bad = r.findings.filter(f => !good.includes(f) && !hazy.includes(f) && !notes.includes(f)), now = bad.filter(f => f.when === 'now'), later = bad.filter(f => f.when === 'later');
   const wrong = counts.error + counts.check + counts.format + counts.impossible, can = (s: 'yes' | 'partial' | 'no') => r.analyses.filter(a => a.state === s).length;
   // 실제로 막힌 분석만 "못 하게 되는 분석"이라고 부른다. 위의 분석 목록과 어긋나지 않게 한다.
   const stopped = (f: Report['findings'][number]) => f.affects.filter(a => r.analyses.find(q => q.id === a.id)?.state === 'no'), touched = (f: Report['findings'][number]) => f.affects.filter(a => !stopped(f).includes(a)), names = (l: { label: string }[]) => l.map(a => a.label).join(' / ');
   // 규칙의 이름은 "빈칸 없음"처럼 통과했을 때의 말일 수 있다. 걸렸을 때는 무엇이 모자란지를 제목으로 쓴다.
   const titleOf = (f: Report['findings'][number]) => {
-    if (f.type === 'required') { const q = rules.find(k => k.id === f.rule)?.columns ?? [], hit = q.filter(c => d.rows.some(w => f.rows.includes(w.id) && derive(x, w)[c] === null)); return `${f.status === 'format' ? '숫자로 읽을 수 없는 값' : '빠진 값'}: ${(hit.length ? hit : q).map(c => colOf(x, c).label).join(', ')}`; }
+    if (f.type === 'required') { const q = rules.find(k => k.id === f.rule)?.columns ?? [], hit = q.filter(c => !x.columns.find(k => k.id === c)?.computed && d.rows.some(w => f.rows.includes(w.id) && derive(x, w)[c] === null)); return `${f.status === 'format' ? '숫자로 읽을 수 없는 값' : '빠진 값'}: ${(hit.length ? hit : q).map(c => colOf(x, c).label).join(', ')}`; }
     return f.status === 'missing' ? `모자란 측정: ${f.label}` : f.label;
   };
   const need = counts.missing, head = !d.rows.length ? '아직 확인할 데이터가 없습니다' : now.some(f => f.status === 'missing') ? '이대로 나가면 실험 목적을 이루기 어렵습니다' : bad.length ? '나가기 전에 확인할 것이 있습니다' : counts.unknown ? '일부 항목은 판단하지 못했습니다' : '정해 둔 점검 항목을 모두 통과했습니다';
@@ -66,6 +66,7 @@ export function CheckStage({ pkg, session, update, box, run, x, rules }: StagePr
           <ul className="can">{r.analyses.map(a => <li key={a.id} className={a.state}><b><i aria-hidden="true">{CAN[a.state][0]}</i> {CAN[a.state][1]}</b><span>{a.label}<small>{a.text}</small></span></li>)}</ul></>}
         {now.length > 0 && <><h2>나가기 전에 할 일</h2><div className="findings">{now.map((f, i) => card(f, i + 1))}</div></>}
         {later.length > 0 && <><h2>기록만 고치면 되는 일</h2><div className="findings">{later.map((f, i) => card(f, now.length + i + 1))}</div></>}
+        {notes.length > 0 && <><h2>문제는 아니지만 알아 둘 것</h2><div className="findings">{notes.map(f => <article key={f.rule}><header><Badge s={f.status} /><h3>{f.label}</h3></header><p>{f.detail}</p>{f.why && <p className="why">{f.why}</p>}</article>)}</div></>}
         {hazy.length > 0 && <details className="hazy" open={!bad.length}><summary>지금 데이터로 판단할 수 없는 항목 {hazy.length}개</summary>{hazy.map(f => <p key={f.rule}><b>{f.label}</b> {f.detail}</p>)}</details>}
         {good.length > 0 && <details className="hazy" open={!bad.length}><summary>문제없는 항목 {good.length}개</summary>{good.map(f => <p key={f.rule}><Badge s={f.status} /> <b>{f.label}</b> {f.detail}</p>)}</details>}
         <details className="hazy"><summary>실험 목적별 상태</summary><ul className="goals">{r.goals.map(g => <li key={g.id}><Badge s={g.status} /><span>{g.text}</span></li>)}</ul></details>

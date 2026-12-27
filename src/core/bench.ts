@@ -39,7 +39,7 @@ export async function checks(p: Pkg, cases: CheckCase[], call: Call): Promise<Ch
     const { x, rules } = scoped(p, c.run), rows: Row[] = c.rows.map((values, i) => ({ id: String(i), values, raw: '' })), pre = screen(x, rules, rows);
     let fit: FitResult | null = null, nominal = {};
     if (x.analysis) { nominal = await call('nominal', { analysis: x.analysis, run: c.run }); if (pre.points.length) fit = await call('fit', { analysis: x.analysis, points: pre.points, run: c.run }, 8000); }
-    const found = exitCheck(x, rules, rows, fit, nominal, pre).findings.filter(f => !['ok', 'unknown', 'normal'].includes(f.status)).map(f => f.rule);
+    const found = exitCheck(x, rules, rows, fit, nominal, pre).findings.filter(f => !['ok', 'unknown', 'normal', 'note'].includes(f.status)).map(f => f.rule);
     out.push({ id: c.id, pkg: c.pkg, expected: c.expected, detail: c.detail, found, ok: c.expected === 'normal' ? !found.length : found.includes(c.expected) });
   }
   return out;

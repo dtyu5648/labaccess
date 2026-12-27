@@ -21,6 +21,8 @@ export interface Column {
   /** 어떤 조건에서도 벗어날 수 없는 범위. 질량이 음수일 수 없는 것처럼 물리로 정해지는 값만 적는다. */
   physical?: [number | null, number | null];
   /** 이 칸이 비었을 때 다시 재지 않고 되살리는 방법. expr이 있으면 같은 줄의 다른 값으로 계산해 보여 준다. */
+  /** 실험실에서 재지 않고 다른 회차를 분석해 나중에 넣는 값. 어떻게 구하는지 적는다. */
+  computed?: string;
   recover?: { from: 'video' | 'record' | 'data'; text: string; expr?: string };
 }
 /** 데이터로 하려는 분석과 거기에 꼭 필요한 값. 없으면 derived와 analysis에서 사이트가 만든다. */
@@ -90,6 +92,8 @@ export interface Rule {
   column?: string; columns?: string[]; by?: string[]; min?: number | string; max?: number | string;
   count?: number; threshold?: number; limit?: number; center?: string; minEach?: number; maxRatio?: number; maxGap?: number;
   why?: string; runs?: string[]; affects?: string[];
+  /** 매뉴얼에 없지만 해 보면 좋은 측정. 하지 않아도 문제로 세지 않는다. */
+  optional?: boolean;
 }
 export interface TestCase { name: string; state: State; explore?: { id: string; values: Record<string, number> }; wires?: string; t?: number; expect: Record<string, number | null>; tol: number; source: string }
 export interface SourceItem { id: string; title: string; kind: string; locator?: string; url?: string; usedFor: string }

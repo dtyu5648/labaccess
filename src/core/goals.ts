@@ -19,6 +19,10 @@ export function baseOf(x: Experiment, id: string, seen = new Set<string>()): str
   seen.add(id); 
   return [...new Set(idsIn(d.expr).flatMap(i => baseOf(x, i, seen)))];
 }
+/** 이 값이 빈 까닭이 나중에 계산해 넣을 칸(computed)뿐이면 그 칸들을, 아니면 빈 배열을 돌려준다. */
+export function waiting(x: Experiment, ids: string[], vs: Record<string, number | null>[]): string[] {
+  const l = [...new Set(ids.flatMap(i => baseOf(x, i)))].filter(c => x.columns.some(q => q.id === c) && vs.every(v => v[c] === null)); return l.every(c => x.columns.find(q => q.id === c)!.computed) ? l : [];
+}
 /** 패키지가 분석 목록을 적지 않았으면, 필요한 칸이 같은 계산값끼리 묶어 목록을 만든다. */
 export function analysesOf(x: Experiment, rules: Rule[]): Ana[] {
   const out: Ana[] = [...(x.analyses ?? [])], only = [...new Set(rules.map(r => r.goal))], goal = only.length === 1 ? only[0] : undefined;
@@ -45,6 +49,7 @@ export function judgeAnalyses(x: Experiment, list: Ana[], rows: Row[], excluded:
     const done = (state: AnaState['state'], text: string): AnaState => ({ ...a, state, text, rowsOk: good.length, total: rows.length });
     if (!rows.length) return done('no', '아직 측정값이 없습니다.');
     const gone = a.needs.filter(n => ds.every(d => d.v[n] === null)), some = a.needs.filter(n => !gone.includes(n) && ds.some(d => d.v[n] === null)), name = (l: string[]) => l.map(n => labelOf(x, n)).join(', ');
+    const wait = gone.length ? waiting(x, gone, ds.map(d => d.v)) : []; if (wait.length) return done('no', `나중에 ${name(wait)} 값을 계산해 넣으면 할 수 있습니다.`);
     if (gone.length) return done('no', `${name(gone)} 값이 한 줄도 없습니다.`);
     if (!good.length) return done('no', out ? '쓸 수 있는 줄이 모두 점검에서 걸렸습니다.' : `필요한 값이 한 줄에 모두 있는 곳이 없습니다. 빈칸: ${name(some)}`);
     const need = a.rows ?? 1; if (good.length < need) return done('no', `${need}줄이 필요한데 ${good.length}줄뿐입니다.`);
@@ -71,12 +76,12 @@ export function short(rules: Rule[], anas: AnaState[], findings: Finding[]): Ana
 export function chain(x: Experiment, rules: Rule[], anas: AnaState[], findings: Finding[], rows: Row[]): (Finding & Chain)[] {
   const vs = new Map(rows.map(r => [r.id, derive(x, r)])), at = new Map(rows.map((r, i) => [r.id, i + 1]));
   const out = findings.map(f => {
-    const r = rules.find(q => q.id === f.rule), blank = f.type === 'required' ? (r?.columns ?? []).filter(c => f.rows.some(id => vs.get(id)?.[c] === null)) : [];
+    const r = rules.find(q => q.id === f.rule), blank = f.type === 'required' ? (r?.columns ?? []).filter(c => !x.columns.find(q => q.id === c)?.computed && f.rows.some(id => vs.get(id)?.[c] === null)) : [];
     const cols = f.type === 'required' ? (blank.length ? blank : r?.columns ?? []) : [r?.column, ...(r?.by ?? []), ...(r?.columns ?? []), ...(f.column ? [f.column] : [])].filter((c): c is string => !!c), base = new Set(cols.flatMap(c => [c, ...baseOf(x, c)]));
     const est = anas.filter(a => a.estimate), byX = ['coverage', 'both_sides', 'spacing', 'estimable'].includes(f.type), affects = (r?.affects ? anas.filter(a => r.affects!.includes(a.id)) : byX && est.length ? est : anas.filter(a => a.needs.some(n => base.has(n)))).map(a => ({ id: a.id, label: a.label }));
     const fixes: Fix[] = []; let when: Chain['when'] = 'later';
     const todo = f.measure.length ? f.measure.slice(0, 6).map(m => `${m.label}${m.times > 1 ? ` ${m.times}회` : ''}`).join(', ') + (f.measure.length > 6 ? ` 외 ${f.measure.length - 6}개` : '') : '';
-    if (!['ok', 'normal', 'unknown'].includes(f.status)) {
+    if (!['ok', 'normal', 'unknown', 'note'].includes(f.status)) {
       if (f.status === 'format') fixes.push({ kind: 'fix', text: '적은 값의 단위나 형식만 바로잡으면 됩니다. 다시 재지 않아도 됩니다.' });
       else if (f.type === 'required') {
         for (const c of blank) {
@@ -94,7 +99,7 @@ export function chain(x: Experiment, rules: Rule[], anas: AnaState[], findings: 
         fixes.push({ kind: 'measure', text: todo ? `맞게 적었다면 같은 조건에서 한 번 더 재서 견주세요: ${todo}` : '맞게 적었다면 같은 조건에서 한 번 더 재서 견주세요. 원래 값은 지우지 마세요.' });
       }
     }
-    const stop = affects.filter(a => anas.find(q => q.id === a.id)?.state === 'no').length, w: Record<Status, number> = { missing: 40, impossible: 35, error: 30, format: 20, check: 10, unknown: 0, normal: -50, ok: -60 };
+    const stop = affects.filter(a => anas.find(q => q.id === a.id)?.state === 'no').length, w: Record<Status, number> = { missing: 40, impossible: 35, error: 30, format: 20, check: 10, unknown: 0, note: -20, normal: -50, ok: -60 };
     return { ...f, affects, fixes, when, rank: w[f.status] + (when === 'now' ? 30 : 0) + Math.min(9, stop * 3 + affects.length) };
   });
   return out.sort((a, b) => b.rank - a.rank);
