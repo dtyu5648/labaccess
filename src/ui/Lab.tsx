@@ -11,6 +11,8 @@ import { uid } from '../core/data';
 import type { LabScene } from '../three/LabScene';
 import { Readings, Screen, VariablePanel, WiringPanel } from './Controls';
 import { FilmPanel, newWork, KeyPoint, Overlay, RowForm, Saved, Scrubber, type Tool } from './Film';
+import { ReadAloud } from './ReadAloud';
+import { hasCurrent, script } from './speech';
 import { DataStage } from './DataStage';
 import { CheckStage, PostStage } from './CheckStage';
 import { AboutStage } from './About';
@@ -190,7 +192,7 @@ function PreStage({ pkg, session, update, box, run, x, rules }: StageProps) {
         {err && <div className="v-err" role="alert"><p>{err}</p><button className="btn small" onClick={() => setTries(n => n + 1)}>다시 실행</button></div>}
         {film ? <Scrubber clip={film.clip} frame={frame} go={go} /> : <div className="readout" aria-label="현재 측정값">{exact && X.outputs.filter(o => typeof sim?.outputs[o.id] !== 'boolean').map(o => <div key={o.id}><span>{o.label}</span><strong data-out={o.id}>{fmt(sim?.outputs[o.id], o.unit ?? '', digitsOf(o.digits) ?? 4)}</strong></div>)}
           <label className="exact"><input type="checkbox" checked={exact} onChange={e => { setExact(e.target.checked); localStorage.setItem('la-exact', e.target.checked ? '1' : '0'); }} />정확한 계산값 보기</label>
-          <span className="acts">{canFilm && mode === '3d' && <button className={`btn${rec === 'on' ? ' rec' : ''}`} disabled={rec === 'busy' || !sim} onClick={() => (rec === 'on' ? stop.current() : start_())}>{rec === 'on' ? '촬영 끝내기' : '촬영 시작'}</button>}{films.has(filmKey) && mode === '3d' && rec === 'off' && <button className="btn" onClick={() => openFilm(films.get(filmKey)!)}>영상 분석</button>}
+          <span className="acts"><ReadAloud tell={m => { setHint(m); if (m) setSay(m); }} lines={() => script({ step: cur && { text: cur.g.text, at: steps.indexOf(cur) + 1, of: steps.length }, notes, displays: displays.map(d => ({ label: d.label, d: sim?.displays?.[d.source] })), ampere: hasCurrent(pkg), values: exact ? X.outputs.filter(o => typeof sim?.outputs[o.id] !== 'boolean').map(o => ({ label: o.label, value: sim?.outputs[o.id], unit: o.unit, digits: digitsOf(o.digits) })) : [] })} />{canFilm && mode === '3d' && <button className={`btn${rec === 'on' ? ' rec' : ''}`} disabled={rec === 'busy' || !sim} onClick={() => (rec === 'on' ? stop.current() : start_())}>{rec === 'on' ? '촬영 끝내기' : '촬영 시작'}</button>}{films.has(filmKey) && mode === '3d' && rec === 'off' && <button className="btn" onClick={() => openFilm(films.get(filmKey)!)}>영상 분석</button>}
             <button className="btn primary" onClick={() => (byDevice ? record() : (setSaved(false), setRead(read ?? {})))}>{byDevice ? '가상 측정값 기록' : '읽은 값 적기'}{virt.length > 0 && ` (${virt.length})`}</button></span></div>}
       </section>
       <aside className="panel">
