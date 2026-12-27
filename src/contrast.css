@@ -1,0 +1,52 @@
+/* 고대비 화면. 검은 바탕, 흰 글자, 노란 강조. 글자는 바탕과 7:1 이상, 테두리는 3:1 이상 차이를 둔다(tests/e2e/contrast.mjs가 확인).
+   새 화면은 style.css의 색 변수를 쓰면 여기에 더할 것이 없다. 색을 직접 적은 규칙만 아래에서 다시 정한다. */
+:root[data-contrast=on]{--navy:#000;--navy2:#000;--blue:#ffd60a;--blue-d:#ffe45c;--sky:#262626;--ink:#fff;--mut:#e3e3e3;--line:#9a9a9a;--bg:#000;--card:#000;--ok:#7dffb0;--ok-b:#00240f;--miss:#ffb8ae;--miss-b:#3d0600;--chk:#ffd98a;--chk-b:#302000;--unk:#e3e3e3;--unk-b:#262626;color-scheme:dark}
+[data-contrast=on]{
+  & :focus-visible{outline:4px solid #4de1ff;outline-offset:3px}
+  /* 바탕 */
+  & :is(.skip,.seg,.seg.light,.seg.dark,.btn,input[type=search],input[type=number],select,.num,.data input,.drop,.import-result,.lab-head,.runs,.runs button,.panel,.table-wrap,.chart,.chart-empty,.findings,.sug,.ba,.map,.formulas code,.modal>div,.film-graph,.can li,.wi textarea,.wi-in,.code,.flat,.screen2d,.viewer){background:#000;color:#fff}
+  & .hero{background:#000;border-bottom:1px solid var(--line)}
+  & .modal{background:#000d}& .modal>div{border:2px solid #fff}
+  & :is(.data th,.sug thead th,.ba thead th,.map thead th){background:#262626}
+  & :is(.data td,.sug th,.sug td,.ba th,.ba td,.map th,.map td){border-top-color:#6b6b6b}
+  & .btn:hover,& .runs button:hover,& .side nav a:hover,& .seg.dark button:hover{background:#262626}
+  /* 테두리로만 구분되던 곳 */
+  & :is(.btn,.seg,.seg.dark,.runs button,.chip.act,input[type=search],input[type=number],select,.num,.wi textarea,.drop){border-color:#fff}
+  & .side{border-right:1px solid var(--line)}& .side .sub{border-color:var(--line)}
+  & :is(.readout,.flat,.v-hint,.v-err,.note.warn,.note.ok,.todo,.hyp,.feedback li,.issues,.screen2d,.key-point p,.code){border:1px solid var(--line)}
+  & :is(.badge,.chip,.assumed,.basis){border:1px solid currentColor}
+  & .data input{border-color:#9a9a9a}& .data .blank input{border:2px solid var(--miss)}
+  & :is(.btn,.seg button):disabled{opacity:1;color:#b8b8b8;border-style:dashed}
+  /* 글자 */
+  & :is(.side,.side .sub p,.hero p,.path span,.readout span,.chart text,.film-graph text,.values small,.hero .values small,.hero .values li){color:#fff;opacity:1}
+  & :is(.chart text,.film-graph text){fill:#fff}
+  & :is(legend,.hero .tag,.chip){color:var(--blue-d)}
+  & ::placeholder{color:#c8c8c8;opacity:1}
+  & .btn.danger{color:var(--miss)}
+  & :is(.note.warn,.feedback .warn,.hyp.no,.assumed,.chip.amber){background:var(--chk-b);color:var(--chk)}
+  & :is(.feedback .error,.v-err){background:var(--miss-b);color:var(--miss)}
+  & .hyp:not(.no){background:#262626;color:#fff}
+  /* 고른 것: 노란 바탕에 검은 글자 */
+  & :is(.btn.primary,.seg button[aria-pressed=true],.runs button[aria-pressed=true],.side nav a[aria-current],.sub-tabs a[aria-current],.stages a[aria-current] b,.guide .now>span,.findings .n,.film .chip[aria-pressed=true]){background:var(--blue);color:#000;border-color:var(--blue)}
+  & .btn.primary:hover{background:#fff}& .seg button[aria-pressed=true] small{color:#000}
+  & .btn.primary:disabled{background:#000;color:#b8b8b8;border-color:#b8b8b8}
+  & .guide .done>span{background:var(--ok);color:#000}& .guide .now{outline:2px solid var(--blue);outline-offset:-2px}
+  & .stages b{background:#404040;color:#fff}
+  & .switch input{background:#000;border:2px solid #fff}& .switch input::after{top:.02rem;left:.05rem}
+  & .switch input:checked{background:var(--blue);border-color:var(--blue)}& .switch input:checked::after{left:1.03rem;background:#000}
+  /* 상태 */
+  & .verdict,& .verdict.missing,& .verdict.ok{background:#000;border:3px solid var(--chk)}& .verdict.missing{border-color:var(--miss)}& .verdict.ok{border-color:var(--ok)}
+  & :is(.badge.error,.badge.impossible){background:var(--miss-b);color:var(--miss)}
+  & :is(.badge.format,.badge.normal,.badge.note,.basis,.basis.math,.basis.both){background:#262626;color:#fff}
+  & :is(.can li.partial,.wi-in.out){border-left-color:var(--chk)}
+  & .v-rec,& .readout .btn.rec{background:#fff;color:#8c0000;border-color:#fff}
+  /* 그래프. 색과 함께 모양과 선 종류로도 구분한다. */
+  & .grid{stroke:#4a4a4a}& .axis,& .film-graph .ln{stroke:#fff}
+  & .line-theory{stroke:#fff}& .key-theory::before{border-color:#fff}
+  & .pt-measured circle{fill:#4de1ff;stroke:#000}& .key-measured::before{background:#4de1ff}
+  & .pt-virtual path:first-child{fill:#000;stroke:#e2b3ff}& .key-virtual::before{border-color:#e2b3ff}
+  & .pt-test rect{fill:#000;stroke:#ffb45c}& .key-test::before{border-color:#ffb45c}
+  & .pt .cross{stroke:#ff9184!important}& .key-flag::before{color:#ff9184}
+  & .mark,& .film-graph .now{stroke:#ffb45c}& .mark-head{fill:#ffb45c}& .key-mark::before{background:#ffb45c}
+  & .film-graph .in{fill:#4de1ff}& .film-graph .out{fill:#9a9a9a}& .film-graph .sel{fill:#333}
+}

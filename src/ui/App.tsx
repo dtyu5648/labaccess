@@ -1,4 +1,4 @@
-import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Component, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { library } from '../core/library';
 import { db, newSession, type Session } from '../core/store';
 import type { Pkg } from '../core/types';
@@ -40,11 +40,13 @@ function Home({ list, broken, sessions }: { list: Pkg[]; broken: string[]; sessi
   </div>;
 }
 export function App() {
-  const [page, id, stage] = useHash(), [lib, setLib] = useState<{ list: Pkg[]; broken: string[] } | null>(null), [ses, setSes] = useState<Record<string, Session>>({}), [zoom, setZoom] = useState(() => Number(localStorage.getItem('la-zoom')) || 100), [calm, setCalm] = useState(() => localStorage.getItem('la-calm') === '1'), [saveErr, setSaveErr] = useState('');
+  const [page, id, stage] = useHash(), [lib, setLib] = useState<{ list: Pkg[]; broken: string[] } | null>(null), [ses, setSes] = useState<Record<string, Session>>({}), [zoom, setZoom] = useState(() => Number(localStorage.getItem('la-zoom')) || 100), [calm, setCalm] = useState(() => localStorage.getItem('la-calm') === '1'), [saveErr, setSaveErr] = useState(''), [sharp, setSharp] = useState(() => { const s = localStorage.getItem('la-contrast'); return s === null ? matchMedia('(prefers-contrast: more)').matches : s === '1'; });
   const reload = useCallback(async () => { const [l, s] = await Promise.all([library(), db.sessions().catch(() => [])]); setSes(Object.fromEntries(s.map(q => [q.id, q]))); setLib(l); }, []);
   useEffect(() => { void reload(); }, [reload]);
   useEffect(() => { document.documentElement.style.fontSize = `${zoom}%`; localStorage.setItem('la-zoom', String(zoom)); }, [zoom]);
   useEffect(() => { document.documentElement.dataset.motion = calm ? 'off' : ''; localStorage.setItem('la-calm', calm ? '1' : ''); }, [calm]);
+  // 고른 적이 없으면 기기의 고대비 설정을 따른다.
+  useLayoutEffect(() => { document.documentElement.dataset.contrast = sharp ? 'on' : ''; }, [sharp]);
   const pkg = page === 'lab' ? lib?.list.find(p => p.manifest.id === id) : undefined, pid = pkg?.manifest.id;
   const timer = useRef<Record<string, number>>({});
   const update: Update = useCallback(f => { if (!pid) return; setSes(all => { const old = all[pid] ?? newSession(pid, ''), n = f(old); if (n === old) return all; const s = { ...n, at: Date.now() }; clearTimeout(timer.current[pid]); timer.current[pid] = window.setTimeout(() => db.putSession(s).then(() => setSaveErr(''), () => setSaveErr('브라우저에 저장하지 못했습니다. 데이터를 CSV로 내려받아 두세요.')), 250); return { ...all, [pid]: s }; }); }, [pid]);
@@ -56,7 +58,7 @@ export function App() {
     <aside className="side"><a className="logo" href="#/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16h5l3-9 6 18 4-13 2 4h4" /></svg>LabAccess</a>
       <nav aria-label="주 메뉴">{nav.map(([k, l]) => <a key={k} href={`#/${k}`} aria-current={(page ?? '') === k ? 'page' : undefined}>{l}</a>)}</nav>
       {pkg && <nav aria-label="지금 실험" className="sub"><p>{pkg.manifest.title}</p>{STAGES.map(([k, l]) => <a key={k} href={`#/lab/${pid}/${k}`} aria-current={((stage === 'whatif' ? 'post' : stage) || 'pre') === k ? 'page' : undefined}>{l}</a>)}</nav>}
-      <div className="prefs"><div className="row"><span>글자 크기</span><span className="seg dark" role="group" aria-label="글자 크기"><button aria-label="작게" disabled={zoom <= 90} onClick={() => setZoom(z => z - 10)}>−</button><output>{zoom}%</output><button aria-label="크게" disabled={zoom >= 150} onClick={() => setZoom(z => z + 10)}>+</button></span></div><label className="switch"><input type="checkbox" role="switch" checked={calm} onChange={e => setCalm(e.target.checked)} /><span>움직임 줄이기</span></label></div></aside>
+      <div className="prefs"><div className="row"><span>글자 크기</span><span className="seg dark" role="group" aria-label="글자 크기"><button aria-label="작게" disabled={zoom <= 90} onClick={() => setZoom(z => z - 10)}>−</button><output>{zoom}%</output><button aria-label="크게" disabled={zoom >= 150} onClick={() => setZoom(z => z + 10)}>+</button></span></div><label className="switch"><input type="checkbox" role="switch" checked={sharp} onChange={e => { setSharp(e.target.checked); localStorage.setItem('la-contrast', e.target.checked ? '1' : '0'); }} /><span>고대비 화면</span></label><label className="switch"><input type="checkbox" role="switch" checked={calm} onChange={e => setCalm(e.target.checked)} /><span>움직임 줄이기</span></label></div></aside>
     <main id="main" tabIndex={-1}>{saveErr && <p className="note warn" role="alert">{saveErr}</p>}
       {!lib ? <p className="empty">불러오는 중입니다.</p> : page === 'make' ? <Make list={lib.list} reload={reload} /> : page === 'verify' ? <Verify list={lib.list} /> : page === 'lab' ? (pkg ? <Guard key={`${pid}/${stage}`}><Lab key={pid} pkg={pkg} session={ses[pid!] ?? newSession(pid!, '')} update={update} stage={stage ?? 'pre'} /></Guard> : <p className="empty">실험을 찾을 수 없습니다. <a href="#/">실험 목록으로</a></p>) : <Home {...lib} sessions={ses} />}</main>
   </div>;
