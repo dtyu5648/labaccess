@@ -1,6 +1,6 @@
 /* 고대비 화면. 검은 바탕, 흰 글자, 노란 강조. 글자는 바탕과 7:1 이상, 테두리는 3:1 이상 차이를 둔다(tests/e2e/contrast.mjs가 확인).
    새 화면은 style.css의 색 변수를 쓰면 여기에 더할 것이 없다. 색을 직접 적은 규칙만 아래에서 다시 정한다. */
-:root[data-contrast=on]{--navy:#000;--navy2:#000;--blue:#ffd60a;--blue-d:#ffe45c;--sky:#262626;--ink:#fff;--mut:#e3e3e3;--line:#9a9a9a;--bg:#000;--card:#000;--ok:#7dffb0;--ok-b:#00240f;--miss:#ffb8ae;--miss-b:#3d0600;--chk:#ffd98a;--chk-b:#302000;--unk:#e3e3e3;--unk-b:#262626;color-scheme:dark}
+:root[data-contrast=on]{--navy:#000;--navy2:#000;--blue:#ffd60a;--blue-d:#ffe45c;--sky:#262626;--ink:#fff;--mut:#e3e3e3;--line:#9a9a9a;--bg:#000;--card:#000;--ok:#7dffb0;--ok-b:#00240f;--miss:#ffb8ae;--miss-b:#3d0600;--chk:#ffd98a;--chk-b:#302000;--unk:#e3e3e3;--unk-b:#262626;--zone:#2b2100;--zone-line:#8a6a00;color-scheme:dark}
 [data-contrast=on]{
   & :focus-visible{outline:4px solid #4de1ff;outline-offset:3px}
   /* 바탕 */

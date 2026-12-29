@@ -41,7 +41,7 @@ export function Chart({ series, lines = [], zones = [], marks = [], log, xLabel,
     <figure className="chart" ref={ref}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={alt}>
         <defs><clipPath id={id}><rect x={L} y={T} width={W - L - R} height={H - T - B} /></clipPath>
-          <pattern id={`${id}h`} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fff3d6" /><line x1="0" y1="0" x2="0" y2="7" stroke="#e2a21a" strokeWidth="2" /></pattern></defs>
+          <pattern id={`${id}h`} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" style={{ fill: 'var(--zone, #fff3d6)' }} /><line x1="0" y1="0" x2="0" y2="7" style={{ stroke: 'var(--zone-line, #e2a21a)' }} strokeWidth="2" /></pattern></defs>
         <g clipPath={`url(#${id})`}>{zones.map(([a, b], i) => { const p = X(Math.max(a, x0)), q = X(Math.min(b, x1)); return q > p ? <rect key={i} x={p} y={T} width={q - p} height={H - T - B} fill={`url(#${id}h)`} opacity=".75" /> : null; })}</g>
         {ty.map((v, i) => <g key={v}><line x1={L} x2={W - R} y1={Y(v)} y2={Y(v)} className={v === 0 ? 'axis' : 'grid'} /><text x={L - 7} y={Y(v) + 4.5 * k} textAnchor="end">{yText[i]}</text></g>)}
         {tx.map((v, i) => <g key={v}><line x1={X(v)} x2={X(v)} y1={T} y2={H - B} className="grid" />{seen[i] && <text x={X(v)} y={H - B + 18 * k} textAnchor="middle">{xText[i]}</text>}</g>)}
