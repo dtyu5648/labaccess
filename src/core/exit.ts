@@ -109,8 +109,10 @@ export function exitCheck(x: Experiment, rules: Rule[], rows: Row[], fit: FitRes
           const alt = Object.entries((col(c) as any)?.altUnits ?? {}) as [string, number][];
           const hit = alt.find(([, k]) => s.bad.every(d => d.v[c!]! * k >= Number(r.min) && d.v[c!]! * k <= Number(r.max)));
           const back = alt.find(([, k]) => s.bad.every(d => d.v[c!]! / k >= Number(r.min) && d.v[c!]! / k <= Number(r.max)));
-          const hint = hit ? ` ${hit[0]} 단위 값을 ${(col(c) as any).unit}로 적었을 가능성이 있습니다.` : back ? ` ${back[0]} 단위로 잘못 불러왔을 가능성이 있습니다.` : ' 실제로 그 조건에서 쟀는지 확인하세요.';
-          return no(`계획한 범위를 벗어난 값이 ${s.bad.length}개 있습니다: ${lines(s.bad)}.${hint}`, { rows: s.bad.map(d => d.row.id), ...((hit || back) && { status: 'format' as Status }) });
+          // 0이 들어 있는 범위에는 작은 값을 나눈 것이 늘 들어가므로, 단위 실수인지 정말 그런 값인지 가릴 수 없다.
+          const unsure = !!(hit || back) && Number(r.min) <= 0 && Number(r.max) >= 0, may = (s: string) => ` ${s} 수도 있고, 실제로 그런 값일 수도 있습니다. 단위를 먼저 확인하고, 단위가 맞으면 다시 재세요.`;
+          const hint = unsure ? may(hit ? `${hit[0]} 단위 값을 ${(col(c) as any).unit}로 적었을` : `${back![0]} 단위로 잘못 불러왔을`) : hit ? ` ${hit[0]} 단위 값을 ${(col(c) as any).unit}로 적었을 가능성이 있습니다.` : back ? ` ${back[0]} 단위로 잘못 불러왔을 가능성이 있습니다.` : ' 실제로 그 조건에서 쟀는지 확인하세요.';
+          return no(`계획한 범위를 벗어난 값이 ${s.bad.length}개 있습니다: ${lines(s.bad)}.${hint}`, { rows: s.bad.map(d => d.row.id), ...((hit || back) && !unsure && { status: 'format' as Status }) });
         }
         case 'outlier': {
           const s = screened.get(r.id)!;

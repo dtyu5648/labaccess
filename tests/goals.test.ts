@@ -82,3 +82,11 @@ test('빈칸 없이 조건이 달라 쓰지 않는 줄은 분석을 "일부만"�
   const x = { columns: [{ id: 'n' }, { id: 'y' }], derived: [{ id: 'std', label: '표준', expr: 'y/(1-min(1,abs(n-1)))' }] } as any, a = [{ id: 'a', label: 'a', needs: ['std'] }] as any, st = (l: any[]) => judgeAnalyses(x, a, rowsOf(l), {}, null)[0].state;
   expect(st([{ n: 1, y: 2 }, { n: 2, y: 3 }])).toBe('yes'); expect(st([{ n: 1, y: 2 }, { n: 1, y: null }])).toBe('partial'); expect(st([{ n: 2, y: 2 }])).toBe('no');
 });
+test('0이 들어 있는 범위에서는 단위 실수라고 단정하지 않는다', async () => {
+  // 멈춰 있어야 할 원판 2가 0.055 m/s로 움직인 기록(합성). 100으로 나누면 늘 범위에 들지만, 단위 실수가 아니라 다시 재야 할 수 있다.
+  const p = load('billiards-mechanics'), run = p.experiment.runs![2].id, cols = p.experiment.columns, row = Object.fromEntries(cols.map(c => [c.id, null])) as Record<string, number | null>;
+  const { rules, r } = await check('billiards-mechanics', run, rowsOf([{ ...row, m1: 0.05, m2: 0.05, u1x: 0.5, u1y: 0, v1x: 0.125, v1y: -0.217, u2x: 0.055, u2y: 0, v2x: 0.375, v2y: 0.217 }])), f = r.findings.find(q => q.rule === rules.find(k => k.id.startsWith('stationaryx'))!.id)!;
+  expect(f.status).toBe('check'); expect(f.detail).toContain('cm/s'); expect(f.detail).toContain('단위가 맞으면 다시 재세요'); expect(f.when).toBe('now'); expect(f.fixes.map(q => q.text).join()).not.toContain('다시 재지 않아도');
+  // 0이 들지 않은 범위는 전과 같다: 질량 50 g을 50 kg으로 적은 기록.
+  const g = (await check('billiards-mechanics', run, rowsOf([{ ...row, m1: 50 }]))).r.findings.find(q => q.column === 'm1' || (q.rows.length && q.status === 'format'))!; expect(g.status).toBe('format'); expect(g.fixes[0].text).toContain('다시 재지 않아도');
+});
