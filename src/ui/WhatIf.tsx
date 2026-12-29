@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useRef } from 'react';
 import { csv, download, fmt, josa, uid } from '../core/data';
 import { gap, clampStep, direction, fit01, from01, manualOf, measuredPairs, outsideOf, runMany, scenariosOf, type Dir, type Outcome, type Trial } from '../core/whatif';
 import { scoped } from '../core/library-scope';
@@ -36,6 +36,12 @@ function Explore({ pkg, session, update, box, run, x, w, list, pick }: Omit<Stag
       setDone({ trial, mine, base }); setOut(guess.result); if (changed.length === 1) setAxis(changed[0].id); save(t => [...t, trial]);
     } catch (e) { if (!box.dead) { setErr((e as Error).message); setDone(null); } } finally { setBusy(false); }
   };
+  // 결과가 화면 밖에 있으면 제목이 보이게 옮긴다. 이미 위쪽에 보이면 그대로 둔다.
+  const top = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    const h = top.current; if (!done || !h) return; const y = h.getBoundingClientRect().top; if (y >= 0 && y < innerHeight / 2) return;
+    h.scrollIntoView({ block: 'start', behavior: document.documentElement.dataset.motion === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }, [done?.trial.id]);
   // 한 조건만 범위 전체에서 바꿔 본 그래프. 나머지는 방금 실험한 조건으로 둔다.
   useEffect(() => {
     if (!done) return; let on = true; const xs = Array.from({ length: POINTS }, (_, i) => from01(A, i / (POINTS - 1)));
@@ -75,7 +81,7 @@ function Explore({ pkg, session, update, box, run, x, w, list, pick }: Omit<Stag
       </section>
       <section className="wi" aria-live="polite">
         {!T ? <p className="empty">조건을 정하고 가상 실험을 하면 결과가 여기에 나옵니다. {mode === 'free' && '결과를 보기 전에 가설부터 적어 보세요.'}</p> : <>
-          <h2>{mode === 'free' && <b>3</b>}결과 비교</h2>
+          <h2 ref={top}>{mode === 'free' && <b>3</b>}결과 비교</h2>
           {hyp && <p className={`hyp${hyp === T.guess.dir ? '' : ' no'}`}><b>{hyp === T.guess.dir ? '가설과 같습니다.' : '가설과 다릅니다.'}</b> 가설은 “{josa(gLabel ?? '', '이', '가')} {DIR[T.guess.dir]}”였고, 모델에서는 {WAS[hyp as 'up']}.</p>}
           {T.outside.length > 0 && <p className="note warn">모델을 확인한 범위 밖의 조건이 있습니다: {T.outside.join(', ')}</p>}
           {done.mine.note && <p className="note">{done.mine.note}</p>}

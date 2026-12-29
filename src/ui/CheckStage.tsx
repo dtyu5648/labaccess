@@ -73,12 +73,13 @@ export function CheckStage({ pkg, session, update, box, run, x, rules }: StagePr
   const need = counts.missing, head = !d.rows.length ? '아직 확인할 데이터가 없습니다' : now.some(f => f.status === 'missing') ? '이대로 나가면 실험 목적을 이루기 어렵습니다' : bad.length ? '나가기 전에 확인할 것이 있습니다' : counts.unknown ? '일부 항목은 판단하지 못했습니다' : '정해 둔 점검 항목을 모두 통과했습니다';
   const { steps, left } = plan(x, rules, d.rows.length ? r.findings : [], design, budget, per), spent = steps.reduce((s, q) => s + q.minutes, 0);
   const card = (f: Report['findings'][0], i: number) => <article key={f.rule}><header><b className="n">{i}</b><Badge s={f.status} /><h3>{titleOf(x, rules, d.rows, f)}</h3></header>
-    <dl className="chain"><dt>무엇이</dt><dd>{f.detail}</dd>
+    <dl className="chain"><dt>해결 방법</dt><dd className="fix">{f.fixes.length > 1 ? <ol>{f.fixes.map((q, k) => <li key={k}>{q.text}</li>)}</ol> : f.fixes[0]?.text}</dd>
+      <dt>무엇이</dt><dd>{f.detail}{!f.affects.length && f.why && <small> {f.why}</small>}</dd>
       {stopped(f).length > 0 && <><dt>못 하게 되는 분석</dt><dd>{names(stopped(f))}{f.why && <small> {f.why}</small>}</dd></>}
-      {touched(f).length > 0 && <><dt>영향을 받는 분석</dt><dd>{names(touched(f))}{!stopped(f).length && f.why && <small> {f.why}</small>}</dd></>}
-      <dt>실험 목적</dt><dd>{x.objectives.find(g => g.id === f.goal)?.text ?? f.goal}</dd>
-      <dt>해결 방법</dt><dd>{f.fixes.length > 1 ? <ol>{f.fixes.map((q, k) => <li key={k}>{q.text}</li>)}</ol> : f.fixes[0]?.text}</dd></dl>
-    <p className="why">{!f.affects.length && f.why} <small>근거: {f.source}</small></p></article>;
+      {touched(f).length > 0 && <><dt>영향을 받는 분석</dt><dd>{names(touched(f))}{!stopped(f).length && f.why && <small> {f.why}</small>}</dd></>}</dl>
+    <details className="why"><summary>실험 목적과 근거</summary><p>실험 목적: {x.objectives.find(g => g.id === f.goal)?.text ?? f.goal}</p><p>근거: {f.source}</p></details></article>;
+  // 막힌 분석은 펼쳐 두고, 되는 분석이 많으면 접는다. 고칠 것이 없으면 되는 분석이 곧 결과이므로 펼친다.
+  const fold = can('yes') >= 3, open = r.analyses.filter(a => a.state !== 'yes' || !fold), canList = (l: Report['analyses']) => <ul className="can">{l.map(a => <li key={a.id} className={a.state}><b><i aria-hidden="true">{CAN[a.state][0]}</i> {CAN[a.state][1]}</b><span>{a.label}<small>{a.text}</small></span></li>)}</ul>;
   const save = () => update(s => ({ ...s, checks: [...s.checks, { at: Date.now(), run, kind, n: d.rows.length, targets: fit?.ok ? fit.targets : {}, counts }] }));
   const addTodo = () => { const t = new Map<number, number>(); steps.forEach(q => q.x !== null && q.col === cx.id && t.set(q.x, (t.get(q.x) ?? 0) + q.times)); update(s => ({ ...s, todo: { ...s.todo, [run]: [...t].map(([x, times]) => ({ x, times })).sort((a, b) => a.x - b.x) } })); location.hash = `#/lab/${pkg.manifest.id}/in`; };
   return (
@@ -89,10 +90,10 @@ export function CheckStage({ pkg, session, update, box, run, x, rules }: StagePr
         <div className={`verdict ${need ? 'missing' : wrong || counts.unknown || !d.rows.length ? 'check' : 'ok'}`} role="status"><h2>{head}</h2><p>{(Object.keys(counts) as Status[]).filter(s => counts[s]).map(s => `${STATUS_LABEL[s]} ${counts[s]}`).join(' · ')}</p></div>
         {err && <p className="note warn" role="alert">추정 계산을 하지 못했습니다: {err}</p>}
         {cmp && <Compare d={cmp} />}
-        {d.rows.length > 0 && r.analyses.length > 0 && <><h2>지금 데이터로 할 수 있는 분석 <small>할 수 있음 {can('yes')} · 일부만 {can('partial')} · 할 수 없음 {can('no')}</small></h2>
-          <ul className="can">{r.analyses.map(a => <li key={a.id} className={a.state}><b><i aria-hidden="true">{CAN[a.state][0]}</i> {CAN[a.state][1]}</b><span>{a.label}<small>{a.text}</small></span></li>)}</ul></>}
         {now.length > 0 && <><h2>나가기 전에 할 일</h2><div className="findings">{now.map((f, i) => card(f, i + 1))}</div></>}
         {later.length > 0 && <><h2>기록만 고치면 되는 일</h2><div className="findings">{later.map((f, i) => card(f, now.length + i + 1))}</div></>}
+        {d.rows.length > 0 && r.analyses.length > 0 && <><h2>지금 데이터로 할 수 있는 분석 <small>할 수 있음 {can('yes')} · 일부만 {can('partial')} · 할 수 없음 {can('no')}</small></h2>
+          {open.length > 0 && canList(open)}{fold && <details className="hazy" open={!bad.length}><summary>할 수 있는 분석 {can('yes')}개 보기</summary>{canList(r.analyses.filter(a => a.state === 'yes'))}</details>}</>}
         {notes.length > 0 && <><h2>문제는 아니지만 알아 둘 것</h2><div className="findings">{notes.map(f => <article key={f.rule}><header><Badge s={f.status} /><h3>{f.label}</h3></header><p>{f.detail}</p>{f.why && <p className="why">{f.why}</p>}</article>)}</div></>}
         {hazy.length > 0 && <details className="hazy" open={!bad.length}><summary>지금 데이터로 판단할 수 없는 항목 {hazy.length}개</summary>{hazy.map(f => <p key={f.rule}><b>{f.label}</b> {f.detail}</p>)}</details>}
         {good.length > 0 && <details className="hazy" open={!bad.length}><summary>문제없는 항목 {good.length}개</summary>{good.map(f => <p key={f.rule}><Badge s={f.status} /> <b>{f.label}</b> {f.detail}</p>)}</details>}
