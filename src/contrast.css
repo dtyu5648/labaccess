@@ -1,11 +1,11 @@
 /* 고대비 화면. 검은 바탕, 흰 글자, 노란 강조. 글자는 바탕과 7:1 이상, 테두리는 3:1 이상 차이를 둔다(tests/e2e/contrast.mjs가 확인).
    새 화면은 style.css의 색 변수를 쓰면 여기에 더할 것이 없다. 색을 직접 적은 규칙만 아래에서 다시 정한다. */
-:root[data-contrast=on]{--navy:#000;--navy2:#000;--blue:#ffd60a;--blue-d:#ffe45c;--sky:#262626;--ink:#fff;--mut:#e3e3e3;--line:#9a9a9a;--bg:#000;--card:#000;--ok:#7dffb0;--ok-b:#00240f;--miss:#ffb8ae;--miss-b:#3d0600;--chk:#ffd98a;--chk-b:#302000;--unk:#e3e3e3;--unk-b:#262626;--zone:#2b2100;--zone-line:#8a6a00;color-scheme:dark}
+:root[data-contrast=on]{--navy:#000;--navy2:#000;--blue:#ffd60a;--blue-d:#ffe45c;--sky:#262626;--ink:#fff;--mut:#e3e3e3;--line:#9a9a9a;--bg:#000;--card:#000;--ok:#7dffb0;--ok-b:#00240f;--miss:#ffb8ae;--miss-b:#3d0600;--chk:#ffd98a;--chk-b:#302000;--unk:#e3e3e3;--unk-b:#262626;--zone:#2b2100;--zone-line:#8a6a00;--mint:#262626;--edge:#9a9a9a;--band:#000;color-scheme:dark}
 [data-contrast=on]{
   & :focus-visible{outline:4px solid #4de1ff;outline-offset:3px}
   /* 바탕 */
   & :is(.skip,.seg,.seg.light,.seg.dark,.btn,input[type=search],input[type=number],select,.num,.data input,.drop,.import-result,.lab-head,.runs,.runs button,.panel,.table-wrap,.chart,.chart-empty,.findings,.sug,.ba,.map,.formulas code,.modal>div,.film-graph,.can li,.wi textarea,.wi-in,.code,.flat,.screen2d,.viewer){background:#000;color:#fff}
-  & .hero{background:#000;border-bottom:1px solid var(--line)}
+  & .hero{background:#000;border-bottom:1px solid var(--line)}& .values li{border-top-color:#5f97f5}& .logo svg{stroke:#66a9ff}
   & .modal{background:#000d}& .modal>div{border:2px solid #fff}
   & :is(.data th,.sug thead th,.ba thead th,.map thead th){background:#262626}
   & :is(.data td,.sug th,.sug td,.ba th,.ba td,.map th,.map td){border-top-color:#6b6b6b}
@@ -35,7 +35,7 @@
   & .switch input{background:#000;border:2px solid #fff}& .switch input::after{top:.02rem;left:.05rem}
   & .switch input:checked{background:var(--blue);border-color:var(--blue)}& .switch input:checked::after{left:1.03rem;background:#000}
   /* 상태 */
-  & .verdict,& .verdict.missing,& .verdict.ok{background:#000;border:3px solid var(--chk)}& .verdict.missing{border-color:var(--miss)}& .verdict.ok{border-color:var(--ok)}
+  & .verdict,& .verdict.missing,& .verdict.ok{background:#000;color:#fff;border:3px solid var(--chk)}& .verdict.missing{border-color:var(--miss)}& .verdict.ok{border-color:var(--ok)}
   & :is(.badge.error,.badge.impossible){background:var(--miss-b);color:var(--miss)}
   & :is(.badge.format,.badge.normal,.badge.note,.basis,.basis.math,.basis.both){background:#262626;color:#fff}
   & :is(.can li.partial,.wi-in.out){border-left-color:var(--chk)}
