@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { open } from './common.mjs';
 const t = await open(), { page, ok, until } = t;
 await t.go('lab/magnetic-field/in');
@@ -27,4 +28,7 @@ await t.go('lab/magnetic-field/in'); const [d] = await Promise.all([page.waitFor
 await t.go('lab/magnetic-field/post'); await page.waitForSelector('.chart svg'); await page.waitForTimeout(500); ok('이론값과의 차이를 계산', (await page.locator('main').innerText()).includes('RMSE')); await t.shot('post');
 await t.go('lab/magnetic-field/about'); await page.waitForTimeout(400); await t.shot('about');
 await t.go('make'); await t.shot('make'); const [z] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'LabAccess 스킬 내려받기' }).click()]); ok('스킬을 내려받음', z.suggestedFilename() === 'labaccess-kit.zip'); if (process.env.SHOTS) await z.saveAs(`${process.env.SHOTS}/labaccess-kit.zip`);
+// 그래프의 빗금은 규칙이 보는 열이 가로축과 같을 때만 그린다. 로렌츠힘의 가로축은 전류의 곱이라 천칭 전류의 빈 구간을 칠하면 틀린 자리가 된다.
+{ const at = async (id, name) => { await t.go(`lab/${id}/in`); await page.waitForFunction(() => document.querySelector('.lab-head h1')?.textContent.includes('로렌츠힘')); await page.waitForTimeout(300); await page.locator('input[type=file]').setInputFiles({ name: 'mine.csv', mimeType: 'text/csv', buffer: readFileSync(name) }); await page.waitForSelector('.modal'); await page.locator('.modal .btn.primary').click(); await page.waitForTimeout(300); await t.go(`lab/${id}/exit`); await page.waitForSelector('.verdict'); await page.waitForTimeout(800); return page.locator('.key-zone').count(); };
+  const n = await at('lorentz-current-balance', 'packages/lorentz-current-balance/assets/합성-누락된조건.csv'); ok('가로축이 다른 규칙은 빗금을 그리지 않음', n === 0 && /1\.50? A/.test(await page.locator('.findings').first().innerText())); await t.shot('zone-lorentz'); }
 ok('콘솔 오류 없음', !t.errors.length, t.errors.join(' | ')); await t.close();

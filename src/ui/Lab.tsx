@@ -34,7 +34,7 @@ export function Lab({ pkg, session, update, stage }: { pkg: Pkg; session: Sessio
   useEffect(() => { update(s => (s.stage === st ? s : { ...s, stage: st })); }, [st, update]);
   const p = { pkg, session, update, box, run, x, rules };
   return (
-    <div className="lab">
+    <div className={`lab${st === 'pre' ? ' fill' : ''}`}>
       <header className="lab-head">
         <div><h1>{pkg.manifest.title}</h1><p>{pkg.manifest.field} · <span className="chip">{MODEL[pkg.manifest.modelType]}</span>{pkg.manifest.devSample && <span className="chip amber">개발용 견본</span>}{pkg.origin === 'imported' && <span className="chip">가져온 실험</span>}</p></div>
         <nav aria-label="실험 단계" className="stages">{STAGES.map(([id, l], i) => <a key={id} href={`#/lab/${pkg.manifest.id}/${id}`} aria-current={id === top ? 'step' : undefined}>{i < 4 && <b>{i + 1}</b>}{l}</a>)}</nav>

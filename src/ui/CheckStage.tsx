@@ -17,6 +17,11 @@ function titleOf(x: Experiment, rules: Rule[], rows: Row[], f: Report['findings'
   if (f.type === 'required') { const q = rules.find(k => k.id === f.rule)?.columns ?? [], hit = q.filter(c => !x.columns.find(k => k.id === c)?.computed && rows.some(w => f.rows.includes(w.id) && derive(x, w)[c] === null)); return `${f.status === 'format' ? '숫자로 읽을 수 없는 값' : '빠진 값'}: ${(hit.length ? hit : q).map(c => colOf(x, c).label).join(', ')}`; }
   return f.status === 'missing' ? `모자란 측정: ${f.label}` : f.label;
 }
+/** 규칙이 보는 열이 그래프의 가로축과 같은 값인가. 조건만 거른 계산값(550 mL 자료의 시각)은 단위와 값이 가로축과 같으므로 그려도 된다. */
+const onAxis = (x: Experiment, c: string | undefined, rows: Row[]) => {
+  if (!c || c === x.plot.x) return !!c; if ((colOf(x, c).unit ?? '') !== (colOf(x, x.plot.x).unit ?? '')) return false;
+  const l = rows.map(w => derive(x, w)).filter(v => v[c] !== null && v[x.plot.x] !== null); return l.some(v => v[c] !== 0) && l.every(v => Math.abs(v[c]! - v[x.plot.x]!) < 1e-9);
+};
 /** 학생이 할 일이 있는 항목. 문제없음, 판단 불가, 참고는 뺀다. */
 const todoOf = (r: Report) => r.findings.filter(f => !['ok', 'normal', 'unknown', 'note'].includes(f.status));
 /** 고치기 전과 후. 달라진 것만 짧게 보여 준다. */
@@ -96,7 +101,7 @@ export function CheckStage({ pkg, session, update, box, run, x, rules }: StagePr
       </section>
       <section>
         <h2>측정점과 부족한 구간</h2>
-        <Chart series={[seriesOf(x, d, r.excluded)]} lines={fit?.ok && x.plot.x === x.analysis?.x && x.plot.y === x.analysis?.y ? [{ points: fit.curve, label: '데이터에 맞춘 곡선', kind: 'fit' }] : []} zones={bad.filter(f => f.zone).map(f => f.zone!)} marks={x.plot.x === x.analysis?.x ? design?.suggestions.map(s => ({ x: s.x, label: '' })) ?? [] : []} log={x.plot.xScale === 'log'} xLabel={X.label} yLabel={Y.label} xUnit={X.unit} yUnit={Y.unit} alt="측정점, 추정 곡선, 부족한 구간과 추천 측정점. 같은 내용이 글과 표에 있습니다." />
+        <Chart series={[seriesOf(x, d, r.excluded)]} lines={fit?.ok && x.plot.x === x.analysis?.x && x.plot.y === x.analysis?.y ? [{ points: fit.curve, label: '데이터에 맞춘 곡선', kind: 'fit' }] : []} zones={bad.filter(f => f.zone && onAxis(x, rules.find(q => q.id === f.rule)?.column, d.rows)).map(f => f.zone!)} marks={x.plot.x === x.analysis?.x ? design?.suggestions.map(s => ({ x: s.x, label: '' })) ?? [] : []} log={x.plot.xScale === 'log'} xLabel={X.label} yLabel={Y.label} xUnit={X.unit} yUnit={Y.unit} alt="측정점, 추정 곡선, 부족한 구간과 추천 측정점. 같은 내용이 글과 표에 있습니다." />
         <div className="design"><h2>남은 시간에 무엇을 더 잴까</h2>
           <div className="budget"><label>남은 시간 <input type="number" min="0" max="600" value={min} onChange={e => setMin(Math.max(0, Number(e.target.value)))} /> 분</label><label>한 번 재는 시간 <input type="number" min="0.1" max="60" step="0.5" value={per} onChange={e => setPer(Math.max(0.1, Number(e.target.value)))} /> 분</label><label>최대 <input type="number" min="0" max="30" value={cap} onChange={e => setCap(Math.max(0, Math.min(30, Number(e.target.value))))} /> 회</label></div>
           {steps.length > 0 ? <><div className="table-wrap"><table className="sug"><thead><tr><th className="nw">순서</th><th className="nw">{cx.label}</th><th className="nw">횟수</th><th className="nw">근거</th><th>이유와 나아지는 분석</th></tr></thead><tbody>{steps.map((s, i) => <tr key={i}><td>{i + 1}</td><td><b>{s.label}</b></td><td className="nw">{s.times}회<small> {fmt(s.minutes, '', 3)}분</small></td><td className="nw"><span className={`basis ${s.basis}`}>{BASIS[s.basis]}</span></td><td>{s.why}{s.improves.length > 0 && <small> 나아지는 분석: {s.improves.join(' / ')}</small>}</td></tr>)}</tbody></table></div>
