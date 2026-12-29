@@ -138,6 +138,10 @@ export function exitCheck(x: Experiment, rules: Rule[], rows: Row[], fit: FitRes
           const e0 = 1e-9 * Math.max(1, Math.abs(lo), Math.abs(hi)), one = lo === hi, all = distinct(), inn = all.filter(v => v >= lo - e0 && v <= hi + e0), tag = one && !col(c)?.unit ? r.label : F(c, lo), text = one ? (tag === r.label ? '이 조건' : `${F(c, lo)} (${from})`) : `${F(c, lo)}~${F(c, hi)} (${from})`;
           if (one) return inn.length ? ok(`${text}에서 쟀습니다.`) : no(`${text}에서 잰 값이 없습니다.`, { zone: [lo, hi], measure: [{ x: lo, times: 1, label: tag }] });
           if (inn.length >= r.count!) return ok(`${text} 안에 서로 다른 측정점이 ${inn.length}개 있습니다.`);
+          // 직접 정할 수 없는 계산값(온도 상승, 진행도)은 넓은 구간의 한가운데를 권해도 할 일이 되지 않는다. 숫자 대신 규칙의 이름과 이유로 알린다.
+          if (lo > 0 && hi >= 10 * lo && x.derived?.some(q => q.id === c)) return no(`${col(c)!.unit ? `${text} 안에` : '이 조건에 드는'} 측정점이 ${inn.length}개뿐입니다. 최소 ${r.count}개가 필요합니다.`, { zone: [lo, hi], measure: [{ x: null, times: r.count! - inn.length, label: r.label }] });
+          // 0에서 시작하는 구간에서 한 점이면 된다는 것은 시작값이나 대조점이라는 뜻이다. 가운데가 아니라 0을 권한다.
+          if (lo === 0 && r.count === 1) return no(`${text} 안에 측정점이 0개뿐입니다. 최소 1개가 필요합니다.`, { zone: [lo, hi], measure: [{ x: 0, times: 1, label: F(c, 0) }] });
           const pts = [...inn], add: number[] = [];
           while (add.length < r.count! - inn.length && add.length < 20) {
             const e = [lo, ...pts, hi].sort((a, b) => a - b); let g = 0, at = (lo + hi) / 2;

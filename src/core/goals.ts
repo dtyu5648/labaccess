@@ -36,7 +36,7 @@ export function analysesOf(x: Experiment, rules: Rule[]): Ana[] {
     [...g].filter(([k]) => !end.size || end.has(k)).map(([, q]) => q).forEach((q, i) => out.push({ id: `auto${i}`, needs: q.needs, goal, label: q.labels.length > 2 ? `${q.labels[0]}, ${q.labels[1]} 외 ${q.labels.length - 2}개 계산` : `${q.labels.join(', ')} 계산` }));
   }
   const a = x.analysis;
-  if (a) out.push({ id: 'estimate', estimate: true, label: `${a.targets.map(t => t.label).join(', ')} 추정`, goal: a.targets.find(t => t.goal)?.goal ?? goal, needs: [...new Set([...baseOf(x, a.x), ...baseOf(x, a.y)])], conditions: { column: a.x, count: a.parameters.length } });
+  if (a) out.push({ id: 'estimate', estimate: true, label: `${a.targets.map(t => t.label.replace(/ ?추정$/, '')).join(', ')} 추정`, goal: a.targets.find(t => t.goal)?.goal ?? goal, needs: [...new Set([...baseOf(x, a.x), ...baseOf(x, a.y)])], conditions: { column: a.x, count: a.parameters.length } });
   return out;
 }
 const labelOf = (x: Experiment, id: string) => x.columns.find(c => c.id === id)?.label ?? x.derived?.find(d => d.id === id)?.label ?? id;

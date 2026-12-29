@@ -48,3 +48,9 @@ test('에너지 1.2.0: 다른 물량의 시작 온도와 가열 중 바뀐 전�
   const bad = (v: any[]) => look(p, 'heat', v).findings.filter(q => !['ok', 'normal', 'unknown', 'note'].includes(q.status)).map(q => `${q.rule}@${q.rows.join('/')}`);
   expect(bad(rows())).toEqual([]); expect(bad(rows(v => { if (v.water === 600) v.startTemp = 21.4; }))).toEqual(['heatStartGap@38']); expect(bad(rows(v => { if (v.water === 550 && v.time >= 150) v.amps = 1.55; }))).toEqual(['heatCurrentStability@19/20/21/22/23']);
 });
+test('에너지: 정할 수 없는 계산값은 구간의 가운데 숫자를 권하지 않고, 시작 기록은 0초를 권한다', () => {
+  // 500 mL만 0~300초를 30초마다 잰 합성 기록
+  const p = load('energy-calorimetry'), rows = Array.from({ length: 11 }, (_, i) => ({ time: i * 30, water: 500, startTemp: 22, temp: Number((22 + (13.8 * 2 * i * 30) / 2270).toFixed(1)), volts: 13.8, amps: 2, roomTemp: 22 })), F = look(p, 'heat', rows).findings, by = (id: string) => F.find(f => f.rule === id)!;
+  expect(by('heatRise550').measure[0].label).toBe('550 mL 약 5 K 상승 기록'); expect(by('heatLate550').detail).not.toContain('20'); expect(by('heatEarly550').measure[0]).toMatchObject({ x: 0, label: '0 s' });
+  for (const id of ['heatRise550', 'heatLate550', 'heatRise600', 'heatLate600']) { expect(by(id).status).toBe('missing'); expect(JSON.stringify(by(id))).not.toMatch(/27\.5|10\.5/); }
+});
