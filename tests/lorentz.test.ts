@@ -41,3 +41,8 @@ test('로렌츠힘: 넣은 문제를 찾고, 정상인 자료는 의심하지 �
   await has(['missing plan_3'], undefined, r => r.filter(q => q.values.ihc !== 1.5)); await has(['missing polarity'], undefined, r => r.filter((_, k) => k !== 2)); await has(['note control_on', 'note control_off'], undefined, r => r.slice(2)); await has(['error beam_units'], (v: any) => ({ ...v, ib: v.ib * 1000 }));
   await has(['missing fixed_coil_low'], undefined, r => r.filter(q => !(q.values.ihc === 0.5 && q.values.ib === 0))); await has(['missing reference'], (v: any) => ({ ...v, y0: null })); await has(['format w_units', 'format M_units'], (v: any, k: number) => (k ? v : { ...v, w: 22, M: 65 })); await has(['missing plan_5'], undefined, r => r.slice(0, 41));
 });
+test('로렌츠힘: 치수를 비우면 계산값의 구간이 아니라 적을 칸을 알려 준다', async () => {
+  const blank = Object.fromEntries(Object.keys(dims).map(k => [k, null])), see = async (first: Record<string, number | null>) => (await check(await table((v, k) => ({ ...v, ...(k ? blank : first) })))).bad.find(f => f.rule === 'geometry')!;
+  const f = await see(blank); expect(f.status).toBe('missing'); expect(f.fixes.at(-1)!.text).toContain('도선 폭 w'); expect(f.fixes.at(-1)!.text).toContain('코일당 권수 NHC'); expect(JSON.stringify(f)).not.toMatch(/mm\/A²/);
+  const g = await see({ ...dims, M: null }); expect(g.detail).toContain('천칭 질량 M.'); expect(g.detail).not.toContain('도선 폭');
+});

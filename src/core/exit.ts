@@ -1,6 +1,6 @@
 import { evaluate } from './expr';
 import { derive, fmt } from './data';
-import { analysesOf, axisOf, chain, judgeAnalyses, short, type AnaState, type Chain } from './goals';
+import { analysesOf, axisOf, baseOf, chain, judgeAnalyses, short, type AnaState, type Chain } from './goals';
 import type { DesignResult, Experiment, FitResult, Row, Rule } from './types';
 
 /** 걸린 항목은 일곱 가지로 나눈다. 이론과 다르다는 이유만으로 오류로 부르지 않는다. note는 기록의 문제가 아니라 알아 둘 일이다: 나중에 계산해 넣을 값(computed)과 매뉴얼에 없는 추가 측정(optional). */
@@ -129,6 +129,11 @@ export function exitCheck(x: Experiment, rules: Rule[], rows: Row[], fit: FitRes
         }
         case 'coverage': {
           const lo = Number(evaluate(r.min!, ref)), hi = Number(evaluate(r.max!, ref)); if (!(lo <= hi)) return unk('기준 구간을 계산할 수 없습니다.');
+          // 식에 드는 선택 칸이 모든 줄에서 비어 값을 하나도 계산하지 못했으면, 계산값의 구간이 아니라 적을 칸을 알려 준다.
+          const parts = x.derived?.some(q => q.id === c) ? baseOf(x, c!).flatMap(k => x.columns.filter(q => q.id === k)) : [], gaps = ds.map(d => parts.filter(k => d.v[k.id] === null)), few = gaps.reduce((a, b) => (b.length < a.length ? b : a), parts);
+          if (few.length && ds.every(d => d.v[c!] === null) && gaps.every(g => g.length) && few.every(k => !k.required && !k.computed)) {
+            const names = few.map(k => k.label).join(', '); return no(`${col(c)!.label} 계산에 필요한 칸이 비어 있습니다. 한 줄에 함께 적으세요: ${names}.`, { measure: [{ x: null, times: r.count!, label: `${names} (한 줄에 함께)` }] });
+          }
           // min과 max가 같으면 그 한 점을 쟀는지 본다. 식으로 계산한 열은 끝자리가 조금 다를 수 있다.
           const e0 = 1e-9 * Math.max(1, Math.abs(lo), Math.abs(hi)), one = lo === hi, all = distinct(), inn = all.filter(v => v >= lo - e0 && v <= hi + e0), tag = one && !col(c)?.unit ? r.label : F(c, lo), text = one ? (tag === r.label ? '이 조건' : `${F(c, lo)} (${from})`) : `${F(c, lo)}~${F(c, hi)} (${from})`;
           if (one) return inn.length ? ok(`${text}에서 쟀습니다.`) : no(`${text}에서 잰 값이 없습니다.`, { zone: [lo, hi], measure: [{ x: lo, times: 1, label: tag }] });

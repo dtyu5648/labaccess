@@ -40,7 +40,7 @@ export class LabScene {
   private launchers = new Map<string, { c: Control; o: THREE.Object3D; rest: THREE.Vector3; arrow: THREE.Group }>();
   private pull: { id: string; from: THREE.Vector3; plane: THREE.Plane; moved: boolean; x: number; y: number; off: THREE.Vector3; back?: number; full?: THREE.Vector3; speed: number } | null = null;
   private outputs: SimResult['outputs'] = {};
-  private raf = 0; private dirty = true; private tween: { t: number; p0: THREE.Vector3; p1: THREE.Vector3; q0: THREE.Vector3; q1: THREE.Vector3 } | null = null;
+  private raf = 0; private dirty = true; private tween: { t: number; p0: THREE.Vector3; p1: THREE.Vector3; q0: THREE.Vector3; q1: THREE.Vector3 } | null = null; /** 누르느라 멈춘 시점 이동. 놓으면 이어 가고, 끌어서 시점을 돌렸으면 그만둔다. */ private rest: LabScene['tween'] = null;
   private ro: ResizeObserver; private wireKey = ''; private last = 0; private urls: string[] = []; private closed = false;
   private down: { x: number; y: number; hit: Hit | null } | null = null;
   private reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'off';
@@ -294,14 +294,18 @@ export class LabScene {
   /** 화면 높이를 1로, 가운데를 원점으로 본 좌표. 창 크기가 바뀌어도 같은 점을 가리킨다. */
   private screenAt(e: { clientX: number; clientY: number }): P2 { const b = this.r.domElement.getBoundingClientRect(); return [(e.clientX - b.left - b.width / 2) / b.height, (b.height / 2 - (e.clientY - b.top)) / b.height]; }
   /** 삼각대에 올린 것처럼 카메라를 고정한다. */
-  hold(on: boolean) { this.held = on; this.tween = null; this.orbit.enabled = !on && !this.tap; }
+  /** 시점이 옮겨 가는 중이면 도착할 자리로 바로 보낸다. 중간에서 멈추면 비스듬한 화면을 찍게 된다. */
+  hold(on: boolean) {
+    const q = this.tween ?? this.rest; this.tween = this.rest = null; if (q) { this.cam.position.copy(q.p1); this.orbit.target.copy(q.q1); this.orbit.update(); this.dirty = true; }
+    this.held = on; this.orbit.enabled = !on && !this.tap;
+  }
   pose(): Pose { return { p: this.cam.position.toArray() as Pose['p'], q: this.orbit.target.toArray() as Pose['q'] }; }
   /** 키보드로 옮긴 십자선 자리를 마우스로 누른 것과 똑같이 다룬다. */
   tapAt(clientX: number, clientY: number) { const e = { clientX, clientY }; this.tap?.(this.screenAt(e), e); }
   /** 촬영한 자리에서 영상을 본다. tap은 화면을 누른 자리를 받는다. */
   film(pose: Pose | null, tap?: (p: P2, e: { clientX: number; clientY: number }) => void) {
     if (pose) { this.before ??= this.pose(); this.cam.position.set(...pose.p); this.orbit.target.set(...pose.q); } else if (this.before) { this.cam.position.set(...this.before.p); this.orbit.target.set(...this.before.q); this.before = null; }
-    this.tap = pose ? tap ?? (() => {}) : null; this.tween = null; this.orbit.enabled = !pose && !this.held; this.orbit.update(); this.r.domElement.style.cursor = pose ? 'crosshair' : ''; this.ev.hint(''); this.dirty = true;
+    this.tap = pose ? tap ?? (() => {}) : null; this.tween = this.rest = null; this.orbit.enabled = !pose && !this.held; this.orbit.update(); this.r.domElement.style.cursor = pose ? 'crosshair' : ''; this.ev.hint(''); this.dirty = true;
   }
   private chose = -1e9; private before: Pose | null = null; private held = false; private tap: ((p: P2, e: { clientX: number; clientY: number }) => void) | null = null;
   /** 누른 자리에 있는 움직이는 물체의 표면 점을 잡아 모든 프레임에서 따라간다. 화면을 벗어나면 끊긴다. */
@@ -321,7 +325,7 @@ export class LabScene {
   private onDown = (e: PointerEvent) => {
     if (e.button !== 0 || this.pull || this.carry) return;
     if (this.tap) { e.stopImmediatePropagation(); this.tap(this.screenAt(e), e); return; }
-    const h = this.hitAt(e), g = h?.hit.kind === 'control' ? null : this.launchAt(e); this.down = { x: e.clientX, y: e.clientY, hit: h?.hit ?? null }; this.tween = null;
+    const h = this.hitAt(e), g = h?.hit.kind === 'control' ? null : this.launchAt(e); this.down = { x: e.clientX, y: e.clientY, hit: h?.hit ?? null }; this.rest = this.tween; this.tween = null;
     if (g) { // 누르기만 하면 평소처럼 고리를 놓거나 빼고, 끌면 당기기가 된다.
       e.stopImmediatePropagation(); this.r.domElement.setPointerCapture(e.pointerId);
       this.pull = { id: g.id, from: g.p, plane: new THREE.Plane(new THREE.Vector3(0, 1, 0), -g.p.y), moved: false, x: e.clientX, y: e.clientY, off: new THREE.Vector3(), speed: 0 }; return;
@@ -362,7 +366,7 @@ export class LabScene {
     const p = o.getWorldPosition(new THREE.Vector3()), q = p.clone().add(a); p.project(this.cam); q.project(this.cam); return new THREE.Vector2(((q.x - p.x) * b.width) / 2, ((p.y - q.y) * b.height) / 2);
   }
   private onUp = (e: PointerEvent) => {
-    const d = this.down; this.down = null;
+    const d = this.down; this.down = null; if (this.rest) { if (this.pull || this.carry || this.drag || (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) <= 5)) this.tween = { ...this.rest, t: 0, p0: this.cam.position.clone(), q0: this.orbit.target.clone() }; this.rest = null; }
     if (this.pull) {
       const q = this.pull; if (q.back !== undefined) return; if (this.r.domElement.hasPointerCapture(e.pointerId)) this.r.domElement.releasePointerCapture(e.pointerId);
       if (!q.moved) this.pull = null; else { if (e.type === 'pointercancel') q.speed = 0; if (this.reduced) this.letGo(); else { q.back = performance.now(); q.full = q.off.clone(); } return; }
@@ -419,7 +423,7 @@ export class LabScene {
   setView(id: string, auto = false) {
     if (this.held || this.tap || (auto && performance.now() - this.chose < 6000)) return; if (!auto) this.chose = performance.now();
     const v = this.pkg.scene.views.find(q => q.id === id); if (!v) return; const target = new THREE.Vector3(...v.target), pos = new THREE.Vector3(...v.position).sub(target);
-    const k = Math.max(1, 1.9 / this.cam.aspect); pos.multiplyScalar(k); pos.multiplyScalar(this.roomFor(pos, target)).add(target); // 좁은 화면에서는 뒤로 물러난다.
+    this.rest = null; const k = Math.max(1, 1.9 / this.cam.aspect); pos.multiplyScalar(k); pos.multiplyScalar(this.roomFor(pos, target)).add(target); // 좁은 화면에서는 뒤로 물러난다.
     if (this.reduced) { this.cam.position.copy(pos); this.orbit.target.copy(target); this.orbit.update(); this.dirty = true; } else this.tween = { t: 0, p0: this.cam.position.clone(), p1: pos, q0: this.orbit.target.clone(), q1: target };
   }
   /** 시점의 가장자리에서 잘린 조작부나 부품이 있으면 다 보일 만큼(최대 1.3배) 물러난다. 멀리 벗어난 것은 그 시점에서 쓰지 않는 것으로 본다. */

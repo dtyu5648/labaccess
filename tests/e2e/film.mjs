@@ -29,6 +29,14 @@ await t.go('lab/billiards-mechanics/in'); await page.getByRole('button', { name:
 await t.go('lab/billiards-mechanics/pre'); await page.waitForFunction(() => window.__lab); await page.waitForTimeout(500); ok('다녀와도 영상이 남음', await B('영상 분석').count() === 1);
 // 늦게 켠 촬영
 await view('전체 장치'); await press('timer.reset'); await view(/수직 위/); await still(); await pull('puck1', -14, 1); ok('놓은 원판이 움직임', await until(async () => page.evaluate(() => window.__lab.outputs.elapsed > 0.2), 20000)); await B('촬영 시작').click(); await until(async () => page.getByTestId('film').count(), 45000); { const a = await page.evaluate(() => window.__lab.outputs.elapsed); ok('늦게 켜면 앞부분이 없음', a > 0.15, `${a.toFixed(2)}초부터`); }
+// 시점이 옮겨 가는 도중에 촬영하거나 물체를 잡아도 화면이 비스듬히 굳지 않는다. 움직임을 줄이지 않은 화면에서만 생기는 일이라 따로 연다.
+{ const u = await open({ exact: false, calm: false }), q = u.page; await u.go('lab/billiards-mechanics/pre'); await q.waitForFunction(() => window.__lab); await q.waitForTimeout(500); await q.locator('.runs button').nth(2).click(); await q.waitForTimeout(500);
+  const go = l => q.locator('.v-top .seg').first().getByRole('button', { name: l }).click(), pose = () => q.evaluate(() => { const a = window.__lab.locate('puck1'), b = window.__lab.locate('puck2'); return [a.x, a.y, b.x, b.y]; }), far = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
+  const rest = async () => { let a = await pose(); for (let i = 0; i < 40; i++) { await q.waitForTimeout(300); const b = await pose(); if (far(a, b) < 0.01) return b; a = b; } return a; };
+  await go(/수직 위/); const want = await rest(); await go('전자저울'); await rest();
+  // 두 번의 누름 사이에 장면이 몇 번만 그려지게 한 번에 누른다.
+  await q.evaluate(async () => { const b = r => [...document.querySelectorAll('button')].find(e => r.test(e.textContent)); b(/수직 위/).click(); for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame); b(/^촬영 시작$/).click(); });
+  await q.waitForTimeout(400); const got = await pose(); ok('시점이 옮겨 가는 도중에 촬영해도 반듯함', far(want, got) < 1, far(want, got).toFixed(1)); await u.close(false); }
 // 계기를 읽어 적는 실험
 await t.go('lab/magnetic-field/pre'); await page.waitForFunction(() => window.__lab?.pkg.manifest.id === 'magnetic-field'); ok('움직임이 없는 실험에는 촬영이 없음', !(await B('촬영 시작').count()));
 await page.getByRole('button', { name: /읽은 값 적기/ }).click(); await page.locator('.rowform input').first().fill('10'); await page.locator('.rowform input').last().fill('0.8'); await t.shot('read'); await B('이 줄을 표에 저장').click(); ok('읽은 값이 저장됨', await page.getByRole('button', { name: '읽은 값 적기 (1)' }).count() === 1);

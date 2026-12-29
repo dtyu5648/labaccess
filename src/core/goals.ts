@@ -115,7 +115,7 @@ export function plan(x: Experiment, rules: Rule[], list: (Finding & Chain)[], de
   const rule: Step[] = [], urgent = new Set<Step>(); // 계산이 다루지 못하는 열에서 빠진 필수 측정은 계산으로만 고른 것보다 먼저 한다.
   for (const f of list.filter(q => q.when === 'now')) for (const m of f.measure) {
     const col = axisOf(x, f, rules), o = m.x === null ? undefined : [...all, ...rule].find(q => q.x === m.x && q.col === col), why = `${f.label}: ${f.status === 'missing' ? '꼭 필요한 측정이 빠졌습니다.' : '확인이 필요합니다.'}`, improves = f.affects.map(a => a.label);
-    if (!o) { const q: Step = { x: m.x, col, label: named(f, col, m.label), times: m.times, basis: 'rule', why, improves, minutes: 0 }; rule.push(q); if (f.status === 'missing') urgent.add(q); continue; }
+    if (!o) { const q: Step = { x: m.x, col, label: m.x === null ? m.label : named(f, col, m.label), times: m.times, basis: 'rule', why, improves, minutes: 0 }; rule.push(q); if (f.status === 'missing') urgent.add(q); continue; }
     if (o.basis === 'math') o.basis = 'both'; o.improves = [...new Set([...o.improves, ...improves])]; if (!o.why.includes(why)) o.why = `${why} ${o.why}`; if (named(f, col, m.label).length > o.label.length) o.label = named(f, col, m.label); if (o.basis === 'rule') o.times = Math.max(o.times, m.times);
   }
   const steps: Step[] = [], left: Step[] = []; let n = budget;
